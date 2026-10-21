@@ -208,3 +208,16 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
    - Al desplazarse por la barra lateral para acceder a módulos inferiores como *Rotación de Servicios* o *Cuentas por Cobrar*, el menú retiene de forma continua su posición exacta de desplazamiento entre navegaciones, evitando molestos saltos a la parte superior.
 6. **Tarjetas de Métricas e Indicadores Homogéneos:**
    - Todas las tarjetas de métricas cuantitativas (KPIs) en la página de Inicio, el Dashboard de Ingresos, Cuentas por Cobrar y Rotación comparten exactamente la misma anatomía visual, superficie neutra y jerarquía tipográfica audaz, asegurando que el color resalte exclusivamente la información operativa relevante.
+
+---
+
+## 10. Paleta de Comandos Global (`Ctrl + K`), Filtros de Píldoras y Directorio (Fase 43)
+
+1. **Paleta de Comandos Instantánea (`Ctrl + K` / `Cmd + K`):**
+   - Desde cualquier pantalla de la aplicación puedes presionar `Ctrl + K` (o pulsar el acceso en la barra lateral o cabecera móvil) para desplegar la paleta de comandos.
+   - Permite saltar en milisegundos a *Nueva Orden*, *Tablero de Taller*, *Directorio de Clientes*, *Cuentas por Cobrar*, *Tasas BCV* y *Dashboard Financiero*.
+   - Cuenta con navegación completa por flechas (`↑` y `↓`), selección con `Enter` y cierre con `Escape`, con bloqueo de desplazamiento de fondo para una experiencia fluida.
+2. **Conmutadores de Filtro en Píldoras Homogéneas:**
+   - Los selectores de período ("Hoy", "Esta semana", "Este mes", "Todo") en el Dashboard y Rotación de Servicios, así como los filtros de antigüedad en Cuentas por Cobrar y las alertas de Recordatorios comparten idéntica altura, tamaño de tipografía, pista oscura unificada y micro-animación al tacto.
+3. **Navegación Ágil en Directorio de Clientes:**
+   - Al explorar clientes en `/clientes`, el clic sobre la tarjeta de un cliente abre su historial con una transición suave y elegante, eliminando el rebote excesivo en pantallas de escritorio.
