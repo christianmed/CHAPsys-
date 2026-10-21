@@ -103,6 +103,7 @@ export default async function ClientesPage({
                 <li key={cliente.id}>
                   <Card
                     href={`/clientes/${cliente.id}`}
+                    disableScale
                     className="p-4"
                   >
                     <div className="flex items-start justify-between gap-3">

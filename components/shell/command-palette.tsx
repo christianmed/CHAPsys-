@@ -147,7 +147,7 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     };
   }, [abierto]);
 
-  // Reset y autoenfoque al abrir
+  // Reset y autoenfoque al abrir, y bloqueo estricto de scroll de fondo (previene scroll bleed)
   useEffect(() => {
     if (abierto) {
       setBusqueda("");
@@ -155,6 +155,16 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
       setTimeout(() => {
         inputRef.current?.focus();
       }, 50);
+
+      const originalOverflow = document.body.style.overflow;
+      const originalOverscroll = document.body.style.overscrollBehavior;
+      document.body.style.overflow = "hidden";
+      document.body.style.overscrollBehavior = "contain";
+
+      return () => {
+        document.body.style.overflow = originalOverflow;
+        document.body.style.overscrollBehavior = originalOverscroll;
+      };
     }
   }, [abierto]);
 
@@ -246,7 +256,7 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
         </div>
 
         {/* Lista de resultados */}
-        <div className="max-h-80 overflow-y-auto p-2 scrollbar-none">
+        <div className="max-h-80 overflow-y-auto overscroll-contain p-2 scrollbar-none">
           {comandosFiltrados.length === 0 ? (
             <div className="py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
               No se encontraron comandos o pantallas para &quot;{busqueda}&quot;

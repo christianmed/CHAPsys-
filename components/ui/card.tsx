@@ -7,21 +7,31 @@ export type CardProps = {
   className?: string;
   onClick?: () => void;
   href?: string;
+  disableScale?: boolean;
 };
 
 /**
  * Contenedor universal de tarjeta bajo estándares Impeccable & Taste Skill.
  * Superficie neutra (blanca en claro, #1a1b26 en oscuro), micro-borde sutil y sombra mínima.
  */
-export function Card({ children, className = "", onClick, href }: CardProps) {
+export function Card({
+  children,
+  className = "",
+  onClick,
+  href,
+  disableScale = false,
+}: CardProps) {
   const baseClasses =
     "rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]";
+  const interactionClasses = disableScale
+    ? "hover:border-zinc-300 dark:hover:border-[#2f3654] hover:bg-zinc-50/50 dark:hover:bg-[#1f202c]/30 active:opacity-95"
+    : "hover:border-zinc-300 dark:hover:border-[#2f3654] active:scale-[0.97]";
 
   if (href) {
     return (
       <Link
         href={href}
-        className={`block w-full text-left transition-all duration-150 touch-manipulation hover:border-zinc-300 dark:hover:border-[#2f3654] active:scale-[0.97] ${baseClasses} ${className}`}
+        className={`block w-full text-left transition-all duration-150 touch-manipulation ${interactionClasses} ${baseClasses} ${className}`}
       >
         {children}
       </Link>
@@ -33,7 +43,7 @@ export function Card({ children, className = "", onClick, href }: CardProps) {
       <button
         type="button"
         onClick={onClick}
-        className={`w-full text-left transition-all duration-150 touch-manipulation hover:border-zinc-300 dark:hover:border-[#2f3654] active:scale-[0.97] ${baseClasses} ${className}`}
+        className={`w-full text-left transition-all duration-150 touch-manipulation ${interactionClasses} ${baseClasses} ${className}`}
       >
         {children}
       </button>
