@@ -420,7 +420,7 @@ export function TallerTablero({ pedidosIniciales, rolUsuario }: Props) {
               <article
                 key={pedido.id}
                 data-testid={`taller-card-${pedido.numero_orden}`}
-                className={`flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition hover:shadow-md ${estilos.cardContainer}`}
+                className={`flex flex-col justify-between rounded-2xl p-5 shadow-sm transition hover:shadow-md ${estilos.cardContainer}`}
               >
                 <div className="space-y-3">
                   {/* Cabecera de la tarjeta */}

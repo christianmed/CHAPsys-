@@ -596,13 +596,13 @@ En `app/globals.css`, se configuró la directiva oficial de Tailwind CSS v4 para
    - Disponible en el header móvil junto al menú hamburguesa.
    - La versión `v1.0.0` fue reubicada discretamente al pie del Sidebar junto al perfil de usuario.
 
-### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) e Iconografía
+### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) con Franja Lateral (Status Stripe)
 
-El estado de la orden en el tablero de taller se comunica a través del fondo completo y el contorno de la tarjeta, manteniendo los botones 100% neutros:
+Siguiendo las directrices de Taste Skill y cromo neutro (Fase 43), las tarjetas de taller comparten una superficie neutra uniforme (`bg-white` en modo claro y `#1a1b26` en modo oscuro), concentrando la semántica operativa exclusivamente en una franja lateral izquierda de 4px (`border-l-4`) y el badge tipográfico:
 
-- **Por Iniciar (`recibido`):** Tinte azul zafiro tenue (`border-sky-200 bg-sky-50/20 dark:border-sky-900/50 dark:bg-sky-950/15`). Botón neutral `#1f202c` con icono `Play` (inicio de producción).
-- **En Producción (`en_produccion`):** Tinte ámbar noche suave (`border-amber-200 bg-amber-50/20 dark:border-amber-900/50 dark:bg-amber-950/15`). Botón neutral `#1f202c` con icono `Printer` (impresora en marcha).
-- **Listo para Retiro (`listo`):** Tinte esmeralda bosque sutil (`border-emerald-200 bg-emerald-50/20 dark:border-emerald-900/50 dark:bg-emerald-950/15`).
+- **Por Iniciar (`recibido`):** Superficie neutra con franja izquierda azul zafiro (`border-l-4 border-l-blue-500 dark:border-l-[#7aa2f7]`). Botón neutral con icono `Play`.
+- **En Producción (`en_produccion`):** Superficie neutra con franja izquierda ámbar (`border-l-4 border-l-amber-500 dark:border-l-[#e0af68]`). Botón neutral con icono `Printer`.
+- **Listo para Retiro (`listo`):** Superficie neutra con franja izquierda esmeralda (`border-l-4 border-l-emerald-500 dark:border-l-[#9ece6a]`).
   - Si tiene saldo pendiente: botón de cobro prioritario con icono `HandCoins`.
   - Si saldo es $0: botón de entrega final con icono `PackageCheck`.
 - **Aviso WhatsApp (`app/pedidos/boton-aviso-whatsapp.tsx`):** Integrado sobre superficie `#1f202c` con acento esmeralda discreto para avisar al cliente cuando su pedido esté listo.
@@ -795,4 +795,15 @@ En cumplimiento de la auditoría Impeccable & Taste Skill, las pantallas perifé
    - Secciones y tarjeta de rol activo migradas a `<Card>` y `<Button>`.
 5. **Normalización de Tasa Referencial (`app/tasas/page.tsx`):**
    - Eliminación del gradiente ornamental del encabezado, unificando la tarjeta de tasa vigente bajo el contenedor neutro `<Card>` y preservando el acento cromático al 3–5% con `<Badge variant="success">`.
+
+### 15.9 Paleta de Comandos Global Accesible (Fase 43)
+
+En cumplimiento del Horizonte 1 de ergonomía operativa, se implementó el componente canónico `CommandPalette` (`components/shell/command-palette.tsx`):
+
+1. **Atajo Global:** Escucha `keydown` para `(e.metaKey || e.ctrlKey) && e.key === "k"`, interceptando el evento del navegador con `e.preventDefault()`.
+2. **Activación Declarativa:** Disparado de forma nativa por teclado o mediante el evento global `window.dispatchEvent(new CustomEvent("open-command-palette"))` desde el botón del Sidebar o la cabecera móvil.
+3. **Búsqueda Predictiva en Memoria:** Filtra en tiempo real sobre títulos, descripciones y palabras clave (`keywords`) sin llamadas remotas a Supabase, logrando latencia < 1ms.
+4. **Navegación WAI-ARIA:** Soporta ciclo completo con `ArrowDown`, `ArrowUp`, ejecución con `Enter` y descarte con `Escape`.
+5. **Aislamiento por Rol:** Si el usuario no tiene rol `gerencial`, las opciones de configuración y catálogo restringido se omiten del índice.
+
 

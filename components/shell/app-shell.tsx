@@ -8,6 +8,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Search,
   Shield,
   User,
   Users,
@@ -120,6 +121,23 @@ export function AppShell({
             esGerencial={esGerencial}
           />
         )}
+
+        {/* Acceso rápido a Paleta de Comandos (Ctrl + K) */}
+        <div className="px-3 pt-3 pb-1">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/80 px-3 py-2 text-xs text-zinc-500 transition-all hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 touch-manipulation active:scale-[0.97] dark:border-[#24283b] dark:bg-[#16161e] dark:text-zinc-400 dark:hover:border-[#2f3654] dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="size-3.5 text-zinc-400 dark:text-zinc-500" />
+              <span>Buscar comando...</span>
+            </span>
+            <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-400">
+              Ctrl K
+            </kbd>
+          </button>
+        </div>
 
         {/* Menú de navegación agrupado */}
         <nav
@@ -259,6 +277,15 @@ export function AppShell({
               )}
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            aria-label="Abrir paleta de comandos"
+            className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-[#24283b] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
+          >
+            <Search className="size-4" />
+          </button>
 
           <ThemeToggleButton size="sm" />
 

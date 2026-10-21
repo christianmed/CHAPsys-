@@ -143,7 +143,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       />
 
       {/* Tarjetas KPI de resumen */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total por Cobrar USD */}
         <KpiCard
           title="Total por Cobrar (USD)"
@@ -180,18 +180,18 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       </div>
 
       {/* Visualización de Tramos de Antigüedad */}
-      <Card className="mb-8 p-6">
-        <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+      <Card className="mb-5 p-4 sm:p-5">
+        <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
           Antigüedad de la Cartera por Cobrar (Aging)
         </h2>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
           Distribución de la deuda según días transcurridos desde el ingreso del pedido.
         </p>
 
         {/* Barra proporcional visual */}
         <SegmentedProgressBar
-          className="mt-4"
-          size="lg"
+          className="mt-3"
+          size="md"
           segments={(["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => {
             const tramoInfo = resumenInicial.tramos[t];
             return {
@@ -204,7 +204,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
         />
 
         {/* Tarjetas de cada tramo */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {(["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => {
             const tramoData = resumenInicial.tramos[t];
             const meta = NOMBRES_TRAMOS[t];
@@ -215,7 +215,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                 key={t}
                 type="button"
                 onClick={() => setTramoSeleccionado(estaActivo ? "todos" : t)}
-                className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all touch-manipulation active:scale-[0.97] ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all touch-manipulation active:scale-[0.97] ${
                   estaActivo
                     ? "border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900 dark:border-[#7aa2f7] dark:bg-[#1f202c] dark:ring-2 dark:ring-[#7aa2f7]/40"
                     : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-[#24283b] dark:bg-[#16161e] dark:hover:border-[#2f3654]"
@@ -232,8 +232,8 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                     {tramoData.cantidad} {tramoData.cantidad === 1 ? "pedido" : "pedidos"}
                   </span>
                 </div>
-                <div className="mt-3">
-                  <p className="text-lg font-extrabold text-zinc-900 dark:text-white">
+                <div className="mt-2">
+                  <p className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white">
                     {formatearMonedaUSD(tramoData.monto_usd)}
                   </p>
                   <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -247,7 +247,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       </Card>
 
       {/* Controles de Filtros y Búsqueda */}
-      <Card className="mb-6 flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between min-w-0 max-w-full">
+      <Card className="mb-5 flex flex-col gap-3 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between min-w-0 max-w-full">
         {/* Pestañas de tramo con control segmentado canónico */}
         <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
           <Tabs

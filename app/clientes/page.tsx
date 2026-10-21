@@ -117,7 +117,7 @@ export default async function ClientesPage({
                         ) : null}
                       </div>
 
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         {pedidosActivos.length > 0 ? (
                           <>
                             <Badge variant="neutral">
@@ -128,9 +128,14 @@ export default async function ClientesPage({
                             </p>
                           </>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 italic">
-                            Sin órdenes
-                          </span>
+                          <>
+                            <Badge variant="neutral">
+                              0 órdenes
+                            </Badge>
+                            <p className="mt-1 text-xs font-normal text-zinc-400 dark:text-zinc-500">
+                              $0.00
+                            </p>
+                          </>
                         )}
                       </div>
                     </div>

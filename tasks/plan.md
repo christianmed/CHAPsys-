@@ -248,3 +248,26 @@ Este plan aborda de forma exhaustiva los 8 puntos solicitados por el usuario, as
   - Crear orden en mostrador → Transición en Taller (Recibido → Producción → Listo) → Cobro de saldo multimoneda con Modal → Consolidado en Dashboard.
   - Suite de Playwright (`e2e/flujo-critico-taller.spec.ts`) sincronizada y lista para ejecución de integración continua.
 
+### Fase 43: Horizonte 1 — Ergonomía de Pantallas Operativas, Taller Status-Stripe y Paleta de Comandos Global (Ctrl + K)
+
+- **Objetivo:** Maximizar la velocidad operativa de cajeros y operarios de taller mediante la erradicación del mosaico cromático en Taller, optimización vertical en Cobranzas, simetría en Directorio de Clientes y navegación por teclado en 0.2s vía Command Palette.
+- **Balas Trazadoras y Alcance:**
+  1. **TB-H1-01: Status Stripe en Tarjetas de Taller (`lib/taller/estilos-tarjeta.ts`, `app/taller/taller-tablero.tsx`):**
+     - Sustituir los fondos coloreados de las tarjetas en modo claro y oscuro por superficies neutras (`bg-white` / `dark:bg-[#1a1b26] border-zinc-200 dark:border-[#24283b]`).
+     - Indicar el estado mediante franja vertical izquierda de acento de 4px (`border-l-4 border-l-[#7aa2f7]` para Recibido, `border-l-4 border-l-[#e0af68]` para En Producción, `border-l-4 border-l-[#9ece6a]` para Listo).
+     - Conservar micro-animación `:active:scale-[0.97]` y botones de acción neutrales.
+  2. **TB-H1-02: Compactación Vertical en Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`):**
+     - Reducir márgenes y paddings (`p-6` a `p-4.5`, `mb-8` a `mb-5`) en el gráfico de Aging de deuda.
+     - Ajustar disposición de tarjetas de tramo a ritmo visual compacto para que la tabla de deudores sea visible en el primer viewport de monitores de 768px-826px de alto.
+  3. **TB-H1-03: Simetría y Homologación en Directorio de Clientes (`app/clientes/page.tsx`):**
+     - Homologar el estado de clientes sin órdenes a `<Badge variant="neutral">0 órdenes</Badge>` y monto numérico alineado `$0.00`, eliminando el texto huérfano en cursiva y fijando altura idéntica en todas las tarjetas de clientes.
+  4. **TB-H1-04: Paleta de Comandos Global Accesible (`components/shell/command-palette.tsx`, `components/shell/authenticated-shell.tsx`):**
+     - Conmutador global con atajo `Ctrl + K` (Windows/Linux) y `Cmd + K` (Mac), además de botón de acceso en el header móvil / sidebar.
+     - Búsqueda en tiempo real con navegación por teclado (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`).
+     - Acceso instantáneo a rutas (Nueva Orden, Taller, Clientes, Cuentas por Cobrar, Tasas, Reportes, Ayuda) y cambio rápido de tema.
+     - Pruebas unitarias dedicadas en `test/command-palette.test.tsx`.
+  5. **TB-H1-05: Verificación de Calidad y Sincronización:**
+     - 100% pruebas unitarias en Vitest aprobadas.
+     - `npm run typecheck` en 0 errores.
+     - Sincronización mandatoria de manuales técnicos y de usuario.
+

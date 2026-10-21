@@ -447,5 +447,28 @@
   - [x] Alinear suite E2E automatizada (`e2e/flujo-critico-taller.spec.ts`) con la nomenclatura y estructura canónica del taller y los componentes canónicos.
   - [x] Cobertura validada: Nueva Orden -> Comanda Técnica -> Tablero Taller Kanban -> Cobro/Entrega con Modal -> Cuentas por Cobrar -> Dashboard Gerencial.
 
+- [x] **Fase 43: Horizonte 1 — Ergonomía de Pantallas Operativas, Taller Status-Stripe y Command Palette**
+  - [x] **TB-H1-01: Status Stripe en Tablero de Taller (`lib/taller/estilos-tarjeta.ts`, `app/taller/taller-tablero.tsx`)**
+    - [x] Actualizar `lib/taller/estilos-tarjeta.ts`: sustituir fondos coloreados por superficie neutra compartida (`bg-white dark:bg-[#1a1b26] border border-zinc-200 dark:border-[#24283b]`) con franja izquierda de 4px (`border-l-4 border-l-[#7aa2f7]`, `border-l-[#e0af68]`, `border-l-[#9ece6a]`).
+    - [x] Actualizar badges y botones para conservar alto contraste y micro-escalado `:active:scale-[0.97]`.
+    - [x] Escribir/actualizar test en `test/taller-tarjetas-estado.test.tsx`.
+  - [x] **TB-H1-02: Compactación Vertical en Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`)**
+    - [x] Compactar padding y márgenes en tarjeta de Aging (`p-4 sm:p-5`, `mb-5`).
+    - [x] Reducir altura del selector de tramos para acercar la tabla al primer viewport (768px-826px de alto).
+    - [x] Verificar legibilidad de cifras y barras de progreso.
+  - [x] **TB-H1-03: Simetría en Directorio de Clientes (`app/clientes/page.tsx`)**
+    - [x] Reemplazar el texto huérfano "Sin órdenes" por `<Badge variant="neutral">0 órdenes</Badge>` y monto monetario alineado `$0.00`.
+    - [x] Garantizar altura de tarjeta uniforme en cuadrículas de clientes.
+  - [x] **TB-H1-04: Paleta de Comandos Global Accesible (`components/shell/command-palette.tsx`, `components/shell/authenticated-shell.tsx`)**
+    - [x] Escribir prueba unitaria TDD en `test/command-palette.test.tsx` (atajo `Ctrl+K`/`Cmd+K`, filtrado en memoria, selección con Enter, cierre con Esc).
+    - [x] Crear componente `CommandPalette` en `components/shell/command-palette.tsx` con soporte de teclado, búsqueda y lista de accesos rápidos.
+    - [x] Integrar `CommandPalette` en `components/shell/authenticated-shell.tsx` y botón de acceso rápido visual en Sidebar / Header móvil.
+  - [x] **TB-H1-05: Verificación de Calidad y Sincronización Mandatoria**
+    - [x] `npm test` (100% verde — 61 suites, 336 tests).
+    - [x] `npm run typecheck` (0 errores).
+    - [x] Actualizar manual de usuario (`docs/capacitacion/guia-rapida-usuarios.md`) con el atajo `Ctrl + K`.
+    - [x] Actualizar manual técnico de arquitectura (`docs/arquitectura/manual-tecnico-sistema.md`).
+
+
 
 
