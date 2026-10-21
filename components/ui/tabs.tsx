@@ -31,8 +31,8 @@ export function Tabs({
   variant = "pills",
 }: TabsProps) {
   const sizeClasses = {
-    sm: "px-2.5 py-1 text-[11px]",
-    md: "px-3 py-1.5 text-xs",
+    sm: "h-7 px-2.5 text-[11px]",
+    md: "h-8 px-3.5 text-xs",
   }[size];
 
   if (variant === "segmented") {

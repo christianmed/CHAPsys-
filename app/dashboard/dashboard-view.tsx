@@ -133,7 +133,7 @@ export function DashboardView({
           </span>
           <Tabs
             variant="segmented"
-            size="sm"
+            size="md"
             activeKey={preset}
             onChange={(key) => aplicarFiltroPreset(key as PresetFecha)}
             items={[
