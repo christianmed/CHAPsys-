@@ -25,6 +25,8 @@ import {
 import { PageHeader } from "@/components/shell/page-header";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
 import { Card, KpiCard } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs } from "@/components/ui/tabs";
 
 type Props = {
   pagos: PagoMétrica[];
@@ -81,100 +83,66 @@ export function DashboardView({
       <PageHeader
         title="Dashboard Gerencial de Ingresos"
         description="Consolidación de ingresos reales recaudados en USD y Bolívares (RF-11)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-blue-700 dark:text-blue-400">
-            <TrendingUp className="size-3.5" />
-            <span>Finanzas & Facturación</span>
-          </span>
-        }
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center">
-            <Link
+            <Button
               href="/tasas"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+              variant="outline"
+              size="md"
+              icon={Banknote}
             >
-              <Banknote className="size-3.5 text-emerald-600 dark:text-emerald-400" />
               Tasa del Día
-            </Link>
+            </Button>
 
-            <Link
+            <Button
               href="/dashboard/rotacion"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+              variant="outline"
+              size="md"
+              icon={BarChart3}
             >
-              <BarChart3 className="size-3.5 text-[#7aa2f7] dark:text-[#7aa2f7]" />
               Rotación
-            </Link>
+            </Button>
 
-            <Link
+            <Button
               href="/cuentas-por-cobrar"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+              variant="outline"
+              size="md"
+              icon={Wallet}
             >
-              <Wallet className="size-3.5 text-rose-500 dark:text-rose-400" />
               Cuentas por Cobrar
-            </Link>
+            </Button>
 
-            <Link
+            <Button
               href="/pedidos"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+              variant="outline"
+              size="md"
+              icon={Receipt}
             >
-              <Receipt className="size-3.5" />
               Ver Pedidos
-            </Link>
+            </Button>
           </div>
         }
       />
 
       {/* Barra de Filtros de Período */}
       <Card className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 min-w-0 max-w-full">
-        {/* Presets rápidos con scroll horizontal nativo en pantallas táctiles */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
-          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-1 shrink-0">
+        {/* Presets de período con conmutador segmentado canónico */}
+        <div className="flex items-center gap-2.5 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
+          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
             Período:
           </span>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("hoy")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "hoy"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Hoy
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("esta_semana")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "esta_semana"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Esta semana
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("este_mes")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "este_mes"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Este mes
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("todo")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "todo"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Todo el histórico
-          </button>
+          <Tabs
+            variant="segmented"
+            size="sm"
+            activeKey={preset}
+            onChange={(key) => aplicarFiltroPreset(key as PresetFecha)}
+            items={[
+              { key: "hoy", label: "Hoy" },
+              { key: "esta_semana", label: "Esta semana" },
+              { key: "este_mes", label: "Este mes" },
+              { key: "todo", label: "Todo el histórico" },
+            ]}
+          />
         </div>
 
         {/* Rango de fechas manual */}

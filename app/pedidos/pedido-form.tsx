@@ -248,8 +248,8 @@ export function PedidoForm({
           </label>
           <Button
             href="/clientes/nuevo"
-            variant="secondary"
-            size="sm"
+            variant="outline"
+            size="md"
             icon={UserPlus}
           >
             Nuevo Cliente

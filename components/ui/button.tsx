@@ -25,7 +25,7 @@ const BUTTON_VARIANT_STYLES: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg gap-1.5",
+  sm: "h-8 px-3 text-xs font-semibold rounded-xl gap-1.5",
   md: "h-9 px-4 text-xs font-semibold rounded-xl gap-2",
   lg: "h-11 px-5 text-sm font-semibold rounded-xl gap-2.5",
 };

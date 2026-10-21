@@ -117,7 +117,7 @@ export function SidebarTasasCard({
 
   return (
     <div className="mx-3 mt-3">
-      <div className="rounded-2xl border border-zinc-200/90 bg-gradient-to-b from-white to-zinc-50/80 p-2.5 text-xs shadow-sm transition hover:border-zinc-300 dark:border-[#24283b] dark:from-[#1a1b26] dark:to-[#1a1b26] dark:hover:border-[#2f3654]">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-2.5 text-xs shadow-xs transition hover:border-zinc-300 dark:border-[#24283b] dark:bg-[#1a1b26] dark:hover:border-[#2f3654]">
         {/* =====================================================================
             1. ENCABEZADO DE LA TARJETA
             ===================================================================== */}
@@ -135,13 +135,13 @@ export function SidebarTasasCard({
         <div className="space-y-2">
           {/* =====================================================================
               2. ACORDEÓN 1: HOY
-                 - Borde verde (border-emerald-500/40)
+                 - Marco neutro según DESIGN.md
                  - Fondo Tokyo Night surface (#1f202c)
-                 - Circulito verde encendido
+                 - Circulito verde encendido indicador de vigencia
                  - Texto: "Hoy, DD/MM/AAAA"
                  - Estado persistente al navegar entre vistas
               ===================================================================== */}
-          <div className="overflow-hidden rounded-xl border border-emerald-500/40 bg-white/90 shadow-xs transition-colors dark:border-emerald-600/40 dark:bg-[#1f202c]">
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50/60 shadow-xs transition-colors dark:border-[#24283b] dark:bg-[#1f202c]">
             <button
               type="button"
               onClick={toggleAcordeonHoy}
@@ -183,18 +183,11 @@ export function SidebarTasasCard({
 
           {/* =====================================================================
               3. ACORDEÓN 2: MAÑANA
-                 - Borde naranja/ámbar (border-amber-500/50)
-                 - Fondo Tokyo Night surface (#1f202c)
+                 - Marco neutro de 1px
                  - Circulito encendido (si hay tasa) u opaco (si está pendiente)
                  - Estado persistente al navegar entre vistas
               ===================================================================== */}
-          <div
-            className={`overflow-hidden rounded-xl border transition-colors shadow-xs ${
-              hayTasaManana
-                ? "border-amber-500/50 dark:border-amber-600/50"
-                : "border-zinc-300/80 dark:border-[#24283b]"
-            } bg-white/90 dark:bg-[#1f202c]`}
-          >
+          <div className="overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50/60 shadow-xs transition-colors dark:border-[#24283b] dark:bg-[#1f202c]">
             <button
               type="button"
               onClick={toggleAcordeonManana}

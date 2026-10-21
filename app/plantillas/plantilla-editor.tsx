@@ -111,12 +111,6 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
       <PageHeader
         title="Gestión de Plantillas de Mensajes"
         description="Personalización de avisos y recordatorios de WhatsApp con variables automáticas (RF-10)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-            <MessageCircle className="size-3.5" />
-            <span>WhatsApp & Automatización</span>
-          </span>
-        }
         actions={
           !esGerencial ? (
             <Badge variant="warning" icon={Lock}>
@@ -134,16 +128,20 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
         <Alert variant="danger">{mensajeError}</Alert>
       )}
 
-      {/* Selector de plantilla canónico */}
-      <Tabs
-        items={TAB_PLANTILLAS}
-        activeKey={tipoActivo}
-        onChange={(key) => {
-          setTipoActivo(key as TipoPlantilla);
-          setMensajeExito(null);
-          setMensajeError(null);
-        }}
-      />
+      {/* Selector de plantilla canónico segmentado */}
+      <div className="flex items-center">
+        <Tabs
+          variant="segmented"
+          size="md"
+          items={TAB_PLANTILLAS}
+          activeKey={tipoActivo}
+          onChange={(key) => {
+            setTipoActivo(key as TipoPlantilla);
+            setMensajeExito(null);
+            setMensajeError(null);
+          }}
+        />
+      </div>
 
       {/* Contenedor en 2 Columnas: Editor a la izquierda, Preview a la derecha */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -206,7 +204,7 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              size="md"
               icon={RotateCcw}
               onClick={handleRestablecerDefecto}
             >

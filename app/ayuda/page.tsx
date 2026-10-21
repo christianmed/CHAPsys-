@@ -13,7 +13,6 @@ import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export const instant = false;
 
@@ -45,11 +44,6 @@ export default async function AyudaPage() {
         <PageHeader
           title="Guía Rápida de Uso"
           description="Manual operativo por perfil para el personal del taller de imprenta (v0.9.1)."
-          badge={
-            <Badge variant="info" icon={HelpCircle}>
-              Soporte & Manual
-            </Badge>
-          }
         />
 
         {/* Banner de perfil actual */}

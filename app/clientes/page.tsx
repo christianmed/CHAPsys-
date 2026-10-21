@@ -75,18 +75,13 @@ export default async function ClientesPage({
         <PageHeader
           title="Directorio de Clientes"
           description="Búsqueda rápida por nombre o teléfono, WhatsApp y resumen de compras."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-              <Users className="size-3.5" />
-              <span>Directorio de Clientes</span>
-            </span>
-          }
           actions={
             <Button
               href="/clientes/nuevo"
               variant="primary"
+              size="md"
+              icon={Plus}
             >
-              <Plus className="size-4" />
               Nuevo Cliente
             </Button>
           }

@@ -37,26 +37,22 @@ export default async function ServiciosPage() {
         <PageHeader
           title="Catálogo de Servicios"
           description="Servicios de impresión, acabados y orden en comandas de taller."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-              <Layers className="size-3.5" />
-              <span>Catálogo de Servicios</span>
-            </span>
-          }
           actions={
             esGerencial ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Button
                   href="/dashboard/rotacion"
                   variant="outline"
+                  size="md"
                 >
                   Rotación
                 </Button>
                 <Button
                   href="/servicios/nuevo"
                   variant="primary"
+                  size="md"
+                  icon={Plus}
                 >
-                  <Plus className="size-4" />
                   Nuevo Servicio
                 </Button>
               </div>
