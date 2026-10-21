@@ -827,4 +827,20 @@ Para balancear la sensación táctil de Emil Kowalski (`active:scale-[0.97]`) fr
 1. **Tarjetas Compactas e Interactivas:** Mantienen `:active:scale-[0.97]` para proveer feedback físico instantáneo (ej. botones de taller, accesos directos, tarjetas KPI).
 2. **Filas de Listas y Directorios:** Aceptan `disableScale={true}` (como en `app/clientes/page.tsx`), reemplazando el hundimiento elástico por una transición suave de borde y superficie neutra (`hover:bg-zinc-50/50 dark:hover:bg-[#1f202c]/30 active:opacity-95`), evitando la sensación de "botón gigante" al hacer clic en un cliente.
 
+### 15.13 Cockpit Operativo en Tiempo Real (`app/page.tsx`)
+
+Sustituyendo el antiguo menú estático de 6 tarjetas redundantes del Home (que duplicaban la navegación persistente del Sidebar):
+
+1. **Despachos Prioritarios y Órdenes Listas:** Consulta órdenes activas (`listo`, `en_produccion`) con resolución de saldos mediante `mapearPedidosTaller`. Ofrece acciones directas a 1 clic: disparo de plantilla WhatsApp con mensaje dinámico personalizado, visualización de comanda técnica e ingreso directo al taller.
+2. **Feed de Cobranza en Vivo:** Consulta los últimos 5 abonos y cancelaciones en la tabla `pagos`, exhibiendo divisa (USD verde / Bs azul), cliente, orden vinculada y marca de tiempo formateada con `lib/fechas.ts` (`formatearFechaHoraCaracas`).
+3. **Botonera de Navegación Compacta:** Grid sobrio de 4 accesos de perfil operativo (Pedidos, Clientes, Servicios, Recordatorios) sin descripciones infladas ni sobrecarga vertical.
+
+### 15.14 Arquitectura Multi-Vista en Directorio de Clientes (`ClientesDirectorioView`)
+
+En [app/clientes/clientes-directorio-view.tsx](file:///c:/Users/medin/Documents/Proyectos/APSys-Gemini/app/clientes/clientes-directorio-view.tsx), se implementó un conmutador de 3 alternativas en vivo mediante `<Tabs variant="segmented" size="md">` con persistencia en `localStorage`:
+
+1. **Alternativa 1 (Tabla Maestro de Alta Densidad):** Estilo Linear/Stripe con columnas tabulares alineadas (Avatar con iniciales calculadas, Nombre, Teléfono con acceso directo a WhatsApp, Badge de órdenes, Gasto total en monoespaciado y botón `Ver Ficha`).
+2. **Alternativa 2 (Cuadrícula de Fichas de Contacto):** Grid responsive (`sm:grid-cols-2 lg:grid-cols-3`) con tarjetas compactas enriquecidas con badges de perfil (*Recurrente* para ≥3 órdenes, *Activo* o *Nuevo*), notas operativas y botones directos.
+3. **Alternativa 3 (Vista Dividida Master-Detail CRM):** Disposición de 2 columnas (`lg:grid-cols-12`). La columna izquierda permite selección rápida de contactos; la columna derecha mantiene un panel fijo reactivo con KPIs del cliente (Facturado, Órdenes, Ticket Promedio), notas e historial de sus últimas 5 órdenes de trabajo con badges de estado, permitiendo la exploración ágil sin recargar la página.
+
 

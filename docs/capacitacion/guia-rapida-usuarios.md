@@ -221,3 +221,13 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
    - Los selectores de período ("Hoy", "Esta semana", "Este mes", "Todo") en el Dashboard y Rotación de Servicios, así como los filtros de antigüedad en Cuentas por Cobrar y las alertas de Recordatorios comparten idéntica altura, tamaño de tipografía, pista oscura unificada y micro-animación al tacto.
 3. **Navegación Ágil en Directorio de Clientes:**
    - Al explorar clientes en `/clientes`, el clic sobre la tarjeta de un cliente abre su historial con una transición suave y elegante, eliminando el rebote excesivo en pantallas de escritorio.
+4. **Conmutador de 3 Vistas en Directorio de Clientes:**
+   - En la parte superior de `/clientes` puedes alternar en vivo entre:
+     - **Tabla:** Ideal para gerencia y mostrador con alta densidad de información (avatar, teléfono, órdenes, gasto total y notas).
+     - **Cuadrícula:** Fichas de contacto independientes con chips de cliente recurrente, muy cómoda para pantallas táctiles.
+     - **Vista Dividida:** Panel estilo CRM que permite seleccionar un cliente a la izquierda e inspeccionar a la derecha sus KPIs y últimas 5 órdenes de trabajo sin recargar la página.
+5. **Cockpit Operativo en Inicio:**
+   - La página principal ahora funciona como un centro de mando en vivo:
+     - Muestra las órdenes activas y listas para retiro con saldo restante, botón directo de WhatsApp y acceso a la comanda técnica.
+     - Muestra el feed de cobranzas recientes en bolívares y dólares con fecha y hora oficial de Caracas.
+

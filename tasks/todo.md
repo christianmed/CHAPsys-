@@ -467,7 +467,30 @@
     - [x] `npm test` (100% verde — 61 suites, 336 tests).
     - [x] `npm run typecheck` (0 errores).
     - [x] Actualizar manual de usuario (`docs/capacitacion/guia-rapida-usuarios.md`) con el atajo `Ctrl + K`.
-    - [x] Actualizar manual técnico de arquitectura (`docs/arquitectura/manual-tecnico-sistema.md`).
+- [x] **Fase 44: Horizonte 2 — Cockpit Operativo en Inicio y Multi-Vista en Directorio de Clientes**
+  - [x] **TB-H2-01: Estandarización Universal de Píldoras Segmentadas (`<Tabs />`)**
+    - [x] Corregir discrepancia de `size="sm"` en `app/dashboard/dashboard-view.tsx` migrándolo a `size="md"`.
+    - [x] Fijar geometría matemática en `components/ui/tabs.tsx` con `h-8 px-3.5 text-xs` (32px interior + 4px padding + 1px borde = 42px pista exacta en todas las vistas).
+    - [x] Verificación visual de 42px idénticos en `/dashboard`, `/dashboard/rotacion`, `/recordatorios`, `/plantillas` y `/cuentas-por-cobrar`.
+  - [x] **TB-H2-02: Erradicación de Scroll Bleed en Paleta de Comandos (`components/shell/command-palette.tsx`)**
+    - [x] Implementar bloqueo de desplazamiento corporal `document.body.style.overflow = "hidden"` y `document.body.style.overscrollBehavior = "contain"`.
+    - [x] Aislar contenedor de resultados con `overscroll-contain`.
+  - [x] **TB-H2-03: Conmutador de 3 Vistas en Directorio de Clientes (`app/clientes/clientes-directorio-view.tsx`)**
+    - [x] Implementar conmutador de pastillas canónico (`<Tabs variant="segmented" size="md">`) con persistencia en `localStorage`.
+    - [x] Alternativa 1 (Tabla Maestro Linear/Stripe): Columnas alineadas, avatar con iniciales, badges de órdenes, gasto total y botón de WhatsApp.
+    - [x] Alternativa 2 (Cuadrícula de Fichas Apple): Grid de tarjetas con chip de perfil (Recurrente, Activo, Nuevo), notas y botón de WhatsApp.
+    - [x] Alternativa 3 (Vista Dividida CRM): Panel lateral interactivo con KPIs de cliente (Facturado, Órdenes, Ticket Promedio) e historial de órdenes recientes.
+    - [x] Crear suite de pruebas unitarias en `test/clientes-directorio-view.test.tsx` (3/3 passing).
+  - [x] **TB-H2-04: Cockpit Operativo en Tiempo Real en Página de Inicio (`app/page.tsx`)**
+    - [x] Sustituir el menú estático de 6 tarjetas redundantes por centro de mando activo.
+    - [x] Sección de Despachos Prioritarios y Trabajos Listos (`mapearPedidosTaller`) con balance pendiente, aviso WhatsApp y comanda a 1 clic.
+    - [x] Feed de Cobranza Reciente en Vivo (`pagos`) con divisas USD/Bs, clientes y marcas de tiempo oficiales de Caracas.
+    - [x] Barra compacta de accesos directos a módulos de gestión.
+  - [x] **TB-H2-05: Compuerta de Calidad DoD y Sincronización Mandatoria**
+    - [x] `npm test` (100% verde — 62 suites, 339 tests).
+    - [x] `npm run typecheck` (0 errores).
+    - [x] `npm run lint` (0 errores, 0 advertencias).
+    - [x] Sincronización de `docs/capacitacion/guia-rapida-usuarios.md` y `docs/arquitectura/manual-tecnico-sistema.md`.
 
 
 
