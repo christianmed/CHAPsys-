@@ -2,14 +2,12 @@
 
 import {
   AlertCircle,
-  BarChart3,
   DollarSign,
   Flame,
   Layers,
   Package,
   Sparkles,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {

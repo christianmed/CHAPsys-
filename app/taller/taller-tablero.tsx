@@ -4,7 +4,6 @@ import {
   Camera,
   Clock,
   ExternalLink,
-  Flame,
   HandCoins,
   Package,
   PackageCheck,
@@ -65,7 +64,7 @@ function formatoTiempo(fechaIso: string): string {
   }
 }
 
-export function TallerTablero({ pedidosIniciales, rolUsuario }: Props) {
+export function TallerTablero({ pedidosIniciales }: Props) {
   const [tabActual, setTabActual] = useState<TabEstado>(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);

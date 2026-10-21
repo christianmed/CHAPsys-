@@ -2,7 +2,6 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
-  ClipboardList,
   Clock,
   DollarSign,
   Package,

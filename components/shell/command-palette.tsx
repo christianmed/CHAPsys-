@@ -127,7 +127,14 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setAbierto((prev) => !prev);
+        setAbierto((prev) => {
+          if (!prev) {
+            setBusqueda("");
+            setIndiceSeleccionado(0);
+            return true;
+          }
+          return false;
+        });
       } else if (e.key === "Escape" && abierto) {
         e.preventDefault();
         setAbierto(false);
@@ -135,6 +142,8 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     };
 
     const handleCustomOpen = () => {
+      setBusqueda("");
+      setIndiceSeleccionado(0);
       setAbierto(true);
     };
 
@@ -147,11 +156,9 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     };
   }, [abierto]);
 
-  // Reset y autoenfoque al abrir, y bloqueo estricto de scroll de fondo (previene scroll bleed)
+  // Autoenfoque al abrir y bloqueo estricto de scroll de fondo (previene scroll bleed)
   useEffect(() => {
     if (abierto) {
-      setBusqueda("");
-      setIndiceSeleccionado(0);
       setTimeout(() => {
         inputRef.current?.focus();
       }, 50);
@@ -183,10 +190,9 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     });
   }, [busqueda, usuarioRol]);
 
-  // Asegurar que el índice seleccionado no desborde
-  useEffect(() => {
-    setIndiceSeleccionado(0);
-  }, [comandosFiltrados]);
+  const indiceValido = comandosFiltrados.length > 0
+    ? Math.min(Math.max(0, indiceSeleccionado), comandosFiltrados.length - 1)
+    : 0;
 
   const ejecutarAccion = (href: string) => {
     setAbierto(false);
@@ -209,7 +215,7 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
       );
     } else if (e.key === "Enter") {
       e.preventDefault();
-      const seleccionado = comandosFiltrados[indiceSeleccionado];
+      const seleccionado = comandosFiltrados[indiceValido];
       if (seleccionado) {
         ejecutarAccion(seleccionado.href);
       }
@@ -241,7 +247,10 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
             ref={inputRef}
             type="text"
             value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
+            onChange={(e) => {
+              setBusqueda(e.target.value);
+              setIndiceSeleccionado(0);
+            }}
             onKeyDown={handleInputKeyDown}
             placeholder="Escribe un comando o busca una pantalla..."
             className="flex-1 bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-100 dark:placeholder:text-zinc-500"

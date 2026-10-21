@@ -3,7 +3,6 @@
 import {
   AlertCircle,
   AlertTriangle,
-  Bell,
   CheckCircle2,
   Clock,
   DollarSign,

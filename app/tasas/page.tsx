@@ -1,5 +1,4 @@
 import {
-  Banknote,
   CheckCircle,
   Clock,
   History,
