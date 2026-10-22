@@ -240,8 +240,7 @@ export function generarQrSvg(
     subiendo = !subiendo;
   }
 
-  // Renderizar a SVG
-  const tamañoSvg = opciones.tamaño ?? 180;
+  // Renderizar a SVG responsivo
   const margen = opciones.margen ?? 2;
   const totalModulos = dimension + margen * 2;
 
@@ -256,5 +255,9 @@ export function generarQrSvg(
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalModulos} ${totalModulos}" width="${tamañoSvg}" height="${tamañoSvg}" role="img" aria-label="Código QR">${rects.join("")}</svg>`;
+  const dimensionAttrs = opciones.tamaño
+    ? `width="${opciones.tamaño}" height="${opciones.tamaño}" style="max-width: 100%; height: auto; aspect-ratio: 1/1;"`
+    : `width="100%" height="100%"`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalModulos} ${totalModulos}" ${dimensionAttrs} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Código QR">${rects.join("")}</svg>`;
 }

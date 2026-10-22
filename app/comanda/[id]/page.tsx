@@ -110,7 +110,6 @@ export default async function ComandaPage({ params, searchParams }: Props) {
   const barcodeSvg = generarCodigoBarrasSvg(`ORD-${pedido.numero_orden}`);
   const qrSvg = generarQrSvg(
     `https://apsys.local/pedidos/${pedido.id}`,
-    { tamaño: 120 },
   );
 
   return (

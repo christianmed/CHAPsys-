@@ -525,24 +525,28 @@
     - [x] Agregar parámetro semántico de origen `?volver=...` en los botones de comanda de `/clientes`, `/taller`, `/` (Inicio), `/dashboard` y `/recordatorios`.
     - [x] Actualizar `app/comanda/[id]/comanda-vista.tsx` y `page.tsx` para adaptar dinámicamente el botón de retorno (`← Volver a Clientes`, `← Volver al Taller`, `← Volver a Inicio`, `← Volver a Pedidos`) con validación de lista blanca segura.
     - [x] Crear suite de pruebas unitarias en `test/comanda-vista-retorno.test.tsx` (5/5 tests passing).
-- [ ] **Fase 46: Rediseño Integral de la Comanda Técnica (A4 vs Ticket 80mm, Previsualización y Ergonomía)**
-  - [ ] **TB-CMD-01: Barra de Herramientas Canónica APSys (Tokyo Night + Button + Tabs)**
-    - [ ] Reemplazar el enlace de retorno por `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
-    - [ ] Migrar el selector manual A4/Ticket al componente canónico `<Tabs variant="segmented" size="md">` (42px).
-    - [ ] Estandarizar el botón de impresión con `<Button variant="primary" size="md" icon={Printer}>`.
-  - [ ] **TB-CMD-02: Previsualización de Mesa de Trabajo (Paper Elevation & Ticket 80mm Styling)**
-    - [ ] Simular hoja A4 sobre mesa de trabajo con sombra suave de papel y proporción formal.
-    - [ ] Simular ticket térmico de 80mm con ancho real (~320px), tipografía monoespaciada y corte de recibo.
-    - [ ] Transición animada fluida entre ambos formatos en pantalla.
-  - [ ] **TB-CMD-03: Ergonomía Técnica de Producción (Matriz de Ítems, Medidas y Acabados en Alto Contraste)**
-    - [ ] Bloque superior de trazabilidad con número de orden, código de barras Code128 y código QR.
-    - [ ] Ficha técnica clara de cada trabajo: servicio, cantidad, medidas (ancho x alto), acabados y detalles destacados.
-  - [ ] **TB-CMD-04: Resumen Financiero con Sello de Pago y Calibración @media print Dinámica**
-    - [ ] Caja financiera con estado claro de deuda (USD y Bs con tasa BCV) y sello de "PAGADO EN TOTALIDAD".
-    - [ ] Configuración dinámica de `@page { size: ... }` para A4 y 80mm en `@media print`.
-  - [ ] **TB-CMD-05: Verificación de Calidad DoD, Navegador y Sincronización Mandatoria**
-    - [ ] Suites de pruebas automatizadas, `typecheck`, `lint` y pruebas visuales con browser subagent.
-    - [ ] Sincronización de manuales técnico y de usuario.
+- [x] **Fase 46: Rediseño Integral de la Comanda Técnica (A4 vs Ticket 80mm, Previsualización y Ergonomía)**
+  - [x] **TB-CMD-01: Barra de Herramientas Canónica APSys (Tokyo Night + Button + Tabs)**
+    - [x] Reemplazar el enlace de retorno por `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
+    - [x] Migrar el selector manual A4/Ticket al componente canónico `<Tabs variant="segmented" size="md">` (42px).
+    - [x] Estandarizar el botón de impresión con `<Button variant="primary" size="md" icon={Printer}>`.
+  - [x] **TB-CMD-02: Previsualización de Mesa de Trabajo (Paper Elevation & Ticket 80mm Styling)**
+    - [x] Simular hoja A4 sobre mesa de trabajo con sombra suave de papel y proporción formal.
+    - [x] Simular ticket térmico de 80mm con ancho real (~320px), tipografía monoespaciada y corte de recibo.
+    - [x] Transición animada fluida entre ambos formatos en pantalla.
+  - [x] **TB-CMD-03: Ergonomía Técnica de Producción (Matriz de Ítems, Medidas y Acabados en Alto Contraste)**
+    - [x] Bloque superior de trazabilidad con número de orden, código de barras Code128 y código QR.
+    - [x] Ficha técnica clara de cada trabajo: servicio, cantidad, medidas (ancho x alto), acabados y detalles destacados.
+  - [x] **TB-CMD-04: Resumen Financiero con Sello de Pago y Calibración @media print Dinámica**
+    - [x] Caja financiera con estado claro de deuda (USD y Bs con tasa BCV) y sello de "PAGADO EN TOTALIDAD".
+    - [x] Configuración dinámica de `@page { size: ... }` para A4 y 80mm en `@media print`.
+  - [x] **TB-CMD-05: Verificación de Calidad DoD, Navegador y Sincronización Mandatoria**
+    - [x] Suites de pruebas automatizadas (63 passed, 345/345), `typecheck` (0 errores), `lint` (0 advertencias) y pruebas visuales con browser subagent.
+    - [x] Sincronización de manuales técnico y de usuario.
+  - [x] **TB-CMD-06: Blindaje y Contención Vectorial Responsiva de Códigos QR y de Barras**
+    - [x] Normalizar SVG generado por `generarQrSvg` a `width="100%" height="100%"` con `viewBox` y contención elástica.
+    - [x] Aplicar clases de contención y separación estricta en `comanda-vista.tsx` eliminando colisión y superposición entre QR y textos explicativos en A4 y Ticket 80mm.
+    - [x] Validación visual en pantalla y papel con capturas de alta fidelidad.
 
 
 
