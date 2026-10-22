@@ -37,6 +37,16 @@ type Props = {
   };
   barcodeSvg: string;
   qrSvg: string;
+  volver?: string;
+};
+
+const RUTAS_RETORNO: Record<string, { label: string; href: string }> = {
+  "/clientes": { label: "Volver a Clientes", href: "/clientes" },
+  "/taller": { label: "Volver al Taller", href: "/taller" },
+  "/": { label: "Volver a Inicio", href: "/" },
+  "/pedidos": { label: "Volver a Pedidos", href: "/pedidos" },
+  "/dashboard": { label: "Volver al Dashboard", href: "/dashboard" },
+  "/recordatorios": { label: "Volver a Recordatorios", href: "/recordatorios" },
 };
 
 /**
@@ -44,8 +54,13 @@ type Props = {
  * Soporta alternancia en tiempo real entre formato de Taller A4 y Ticket térmico 80mm,
  * con estilos `@media print` para impresión sin distracciones en mostrador o taller.
  */
-export function ComandaVista({ pedido, barcodeSvg, qrSvg }: Props) {
+export function ComandaVista({ pedido, barcodeSvg, qrSvg, volver }: Props) {
   const [formato, setFormato] = useState<FormatoImpresion>("a4");
+
+  const destinoRetorno = (volver && RUTAS_RETORNO[volver]) || {
+    label: "Volver a Pedidos",
+    href: "/pedidos",
+  };
 
   const fechaFormateada = formatearFechaHoraCaracas(pedido.creado_en);
 
@@ -70,10 +85,10 @@ export function ComandaVista({ pedido, barcodeSvg, qrSvg }: Props) {
       {/* BARRA DE HERRAMIENTAS EN PANTALLA (NO SE IMPRIME) */}
       <aside aria-label="Controles de comanda" className="no-print mx-auto mb-6 flex w-full max-w-2xl flex-wrap items-center justify-between gap-3 px-4">
         <Link
-          href="/pedidos"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          href={destinoRetorno.href}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 touch-manipulation active:scale-[0.98]"
         >
-          <ArrowLeft className="size-4" /> Volver a pedidos
+          <ArrowLeft className="size-4" /> {destinoRetorno.label}
         </Link>
 
         <div className="flex items-center gap-2">

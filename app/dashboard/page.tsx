@@ -44,7 +44,7 @@ export default async function DashboardPage({ searchParams }: Props) {
             </h1>
             <p className="text-sm text-zinc-500 leading-relaxed dark:text-zinc-400">
               Las cifras consolidadas de facturación, ingresos por moneda y métricas globales
-              del negocio son privadas y requieren perfil <strong>gerencial</strong> (RF-18).
+              del negocio son privadas y requieren perfil <strong>gerencial</strong> autorizado.
             </p>
             <div className="pt-2">
               <Link

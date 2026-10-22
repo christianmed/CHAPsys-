@@ -74,7 +74,7 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
       {/* Cabecera unificada */}
       <PageHeader
         title="Recordatorios (48–72 h)"
-        description="Seguimiento a pedidos listos sin retirar para incentivar cobranza y despacho oportuno (RF-09)."
+        description="Seguimiento a pedidos listos sin retirar para incentivar cobranza y despacho oportuno."
         actions={
           <div className="w-full sm:w-64">
             <Input
@@ -216,7 +216,7 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
                     )}
 
                     <Link
-                      href={`/comanda/${pedido.id}`}
+                      href={`/comanda/${pedido.id}?volver=/recordatorios`}
                       target="_blank"
                       className="inline-flex size-6 items-center justify-center rounded-lg border border-zinc-200 text-zinc-400 hover:text-zinc-800 dark:border-[#24283b] dark:hover:text-zinc-200 dark:hover:bg-[#1f202c]"
                       aria-label={`Ver comanda de ${ordenStr}`}

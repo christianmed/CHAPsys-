@@ -8,14 +8,17 @@ export const instant = false;
 
 type Props = {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 /**
  * Ruta dedicada para la comanda imprimible del pedido (RF-03, D-4 / T-011).
  * Accesible tanto por recepción como por personal de taller.
  */
-export default async function ComandaPage({ params }: Props) {
+export default async function ComandaPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const sParams = searchParams ? await searchParams : {};
+  const volver = typeof sParams.volver === "string" ? sParams.volver : undefined;
   const supabase = await createClient();
 
   const {
@@ -131,6 +134,7 @@ export default async function ComandaPage({ params }: Props) {
       }}
       barcodeSvg={barcodeSvg}
       qrSvg={qrSvg}
+      volver={volver}
     />
   );
 }

@@ -148,3 +148,68 @@ export async function actualizarCliente(
   revalidatePath("/clientes");
   redirect("/clientes");
 }
+
+export type ResultadoActualizarRapido = {
+  ok: boolean;
+  error?: string;
+  cliente?: {
+    id: string;
+    nombre: string;
+    telefono: string | null;
+    notas: string | null;
+  };
+};
+
+/**
+ * Actualización rápida de cliente para el panel de vista dividida.
+ * Guarda cambios y revalida la caché sin redirigir al usuario.
+ */
+export async function actualizarClienteRapido(
+  id: string,
+  valores: {
+    nombre: string;
+    telefono: string;
+    notas: string;
+  },
+): Promise<ResultadoActualizarRapido> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Sesión no autenticada." };
+  }
+
+  const { errores, datos } = validarDatosCliente(valores);
+  if (Object.keys(errores).length > 0) {
+    return {
+      ok: false,
+      error: Object.values(errores)[0] || "Datos inválidos.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("clientes")
+    .update({
+      nombre: datos.nombre,
+      telefono: datos.telefono,
+      notas: datos.notas,
+    })
+    .eq("id", id);
+
+  if (error) {
+    return { ok: false, error: "No se pudo actualizar el cliente." };
+  }
+
+  revalidatePath("/clientes");
+  return {
+    ok: true,
+    cliente: {
+      id,
+      nombre: datos.nombre,
+      telefono: datos.telefono,
+      notas: datos.notas,
+    },
+  };
+}

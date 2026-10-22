@@ -95,7 +95,7 @@ export function RotacionServiciosView({
     <div className="space-y-6">
       <PageHeader
         title="Rotación y Demanda por Servicio"
-        description="Análisis de los productos y servicios con mayor y menor demanda, volumen producido y facturación (RF-13)."
+        description="Análisis de los productos y servicios con mayor y menor demanda, volumen producido y facturación."
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
             <Button

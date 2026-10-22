@@ -90,7 +90,7 @@ export default async function TasasPage() {
       <div className="space-y-6">
         <PageHeader
           title="Tasa de Cambio Referencial"
-          description="Configuración y vigencia de la tasa referencial Bs/USD. Los pedidos previos retienen su tasa histórica (RF-15)."
+          description="Configuración y vigencia de la tasa referencial Bs/USD. Los pedidos previos retienen su tasa histórica congelada."
           actions={
             <Button
               href="/pedidos"

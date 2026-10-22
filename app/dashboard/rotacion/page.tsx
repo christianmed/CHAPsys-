@@ -71,7 +71,7 @@ export default async function RotacionServiciosPage({ searchParams }: Props) {
             </h1>
             <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
               Las estadísticas de demanda, rotación de servicios y rentabilidad agregada
-              requieren rol <strong>gerencial</strong> (RF-18 / RF-19).
+              requieren rol <strong>gerencial</strong> autorizado.
             </p>
             <div className="pt-2">
               <Link

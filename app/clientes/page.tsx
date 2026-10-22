@@ -4,11 +4,12 @@ import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
 import { CursorPagination } from "@/components/ui/cursor-pagination";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { procesarPaginacionCursor } from "@/lib/paginacion/cursor";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
-import { ClientesBuscador } from "./clientes-buscador";
+import {
+  ClientesDirectorioView,
+  type ClienteItem,
+} from "./clientes-directorio-view";
 
 // Con Cache Components, leer la sesión (cookies) impide el shell estático:
 // se bloquea la ruta con la opción documentada (`instant = false`),
@@ -48,7 +49,9 @@ export default async function ClientesPage({
 
   let query = supabase
     .from("clientes")
-    .select("id,nombre,telefono,notas,creado_en,pedidos(id,total_usd,anulado)");
+    .select(
+      "id,nombre,telefono,notas,creado_en,pedidos(id,numero_orden,total_usd,anulado,estado,creado_en)",
+    );
 
   if (q) {
     query = query.or(`nombre.ilike.%${q}%,telefono.ilike.%${q}%`);
@@ -87,75 +90,10 @@ export default async function ClientesPage({
           }
         />
 
-        <ClientesBuscador valorInicial={q} />
-
-        {lista.length > 0 ? (
-          <ul className="space-y-3">
-            {lista.map((cliente) => {
-              const rawPedidos = (cliente.pedidos as unknown as Array<{ total_usd: number | string; anulado: boolean | null }>) ?? [];
-              const pedidosActivos = rawPedidos.filter((p) => !p.anulado);
-              const totalGastado = pedidosActivos.reduce(
-                 (acc, p) => acc + Number(p.total_usd || 0),
-                0,
-              );
-
-              return (
-                <li key={cliente.id}>
-                  <Card
-                    href={`/clientes/${cliente.id}`}
-                    disableScale
-                    className="p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-bold text-zinc-900 dark:text-zinc-50">
-                          {cliente.nombre}
-                        </p>
-                        {cliente.telefono ? (
-                          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                            {cliente.telefono}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        {pedidosActivos.length > 0 ? (
-                          <>
-                            <Badge variant="neutral">
-                              {pedidosActivos.length} {pedidosActivos.length === 1 ? "orden" : "órdenes"}
-                            </Badge>
-                            <p className="mt-1 text-xs font-semibold text-emerald-600 dark:text-[#9ece6a]">
-                              ${totalGastado.toFixed(2)}
-                            </p>
-                          </>
-                        ) : (
-                          <>
-                            <Badge variant="neutral">
-                              0 órdenes
-                            </Badge>
-                            <p className="mt-1 text-xs font-normal text-zinc-400 dark:text-zinc-500">
-                              $0.00
-                            </p>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    {cliente.notas ? (
-                      <p className="mt-2 line-clamp-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        {cliente.notas}
-                      </p>
-                    ) : null}
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-[#24283b] dark:bg-[#1a1b26] dark:text-zinc-400">
-            {q ? `Sin resultados para «${q}»` : "No hay clientes todavía"}
-          </p>
-        )}
+        <ClientesDirectorioView
+          clientes={lista as unknown as ClienteItem[]}
+          q={q}
+        />
 
         <CursorPagination
           baseUrl="/clientes"
