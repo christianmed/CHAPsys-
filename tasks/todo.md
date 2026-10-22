@@ -564,6 +564,31 @@
     - [x] Crear script de verificación real y controlada `scripts/verify-transaccionalidad-supabase.mjs` validando en vivo: rollback atómico de PostgreSQL, creación atómica de pedido #1013, cobro y entrega con `FOR UPDATE`, idempotencia ante clics duplicados y limpieza completa de datos de prueba con service role.
     - [x] 64 suites de prueba pasadas, 351/351 tests en verde, 0 errores de compilación (`typecheck`) y 0 advertencias de linter.
 
+---
+
+## 📌 Backlog de Hoja de Ruta Pendiente (Próximas Fases)
+
+- [ ] **Fase 48: Extrapolación de Vista Dividida (Master-Detail) a Páginas Candidatas**
+  - [ ] **Análisis de Idoneidad:**
+    - [ ] `/pedidos` (**Candidata Principal**): Lista a la izquierda con filtros de estado; a la derecha Ficha Viva de la orden seleccionada (ítems, medidas, acabados, saldo, botón comanda y avance sin salir de la vista).
+    - [ ] `/cuentas-por-cobrar` (**Candidata Alta**): Clientes morosos a la izquierda; a la derecha desglose de deuda, historial de pagos y registro de abono inmediato en USD/Bs.
+    - [ ] `/servicios` (**Candidata Media**): Catálogo a la izquierda; ficha de configuración, precio base y edición rápida a la derecha.
+    - [ ] *Descartadas deliberadamente:* `/taller` (requiere Kanban ancho), `/dashboard` (cuadrícula analítica) y `/pedidos/nuevo` (formulario de alta densidad).
+  - [ ] **TB-VD-01:** Implementar Vista Dividida en `/pedidos` con selección activa y ficha viva del pedido.
+  - [ ] **TB-VD-02:** Implementar Vista Dividida en `/cuentas-por-cobrar` con registro de abonos sin recarga.
+
+- [ ] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
+  - [ ] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase.
+  - [ ] **TB-ARQ-02:** Reemplazar las 15 ocurrencias de `as unknown as` por tipos inferidos seguros.
+  - [ ] **TB-ARQ-03:** Extraer matemática de m² y precios de `pedido-form.tsx` a `lib/pedidos/calculos-renglones.ts` (módulo puro testeable sin DOM).
+  - [ ] **TB-ARQ-04:** Tipar eventos Realtime en `app/taller/taller-tablero.tsx` con `RealtimePostgresChangesPayload`.
+
+- [ ] **Fase 50+: Potencia Comercial (v1.1.0)**
+  - [ ] Presupuestos y cotizaciones en PDF vectorial descargable.
+  - [ ] Pagos mixtos y multimoneda (múltiples métodos combinados por orden).
+  - [ ] Suite E2E completa en Playwright.
+
+
 
 
 
