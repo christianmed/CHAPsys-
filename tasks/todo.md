@@ -561,6 +561,7 @@
     - [x] 6/6 tests pasando: validaciones de entrada, delegación a RPCs, tolerancia a errores y bloqueo pesimista.
   - [x] **TB-TX-05: Sincronización Mandatoria de Manual Técnico y Verificación DoD**
     - [x] Documentar Sección 15.19 en `docs/arquitectura/manual-tecnico-sistema.md`.
+    - [x] Crear script de verificación real y controlada `scripts/verify-transaccionalidad-supabase.mjs` validando en vivo: rollback atómico de PostgreSQL, creación atómica de pedido #1013, cobro y entrega con `FOR UPDATE`, idempotencia ante clics duplicados y limpieza completa de datos de prueba con service role.
     - [x] 64 suites de prueba pasadas, 351/351 tests en verde, 0 errores de compilación (`typecheck`) y 0 advertencias de linter.
 
 

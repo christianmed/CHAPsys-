@@ -9,6 +9,31 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
+-- 0. siguiente_numero_orden (Correlativo secuencial sin huecos con advisory lock)
+-- -----------------------------------------------------------------------------
+create or replace function public.siguiente_numero_orden()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  siguiente integer;
+begin
+  -- Serializar transacciones concurrentes exclusivamente durante la asignación del correlativo
+  perform pg_advisory_xact_lock(hashtext('pedidos_numero_orden'));
+
+  select coalesce(max(numero_orden), 1000) + 1
+  into siguiente
+  from public.pedidos;
+
+  return siguiente;
+end;
+$$;
+
+grant execute on function public.siguiente_numero_orden() to authenticated;
+
+-- -----------------------------------------------------------------------------
 -- 1. crear_pedido_transaccional
 -- -----------------------------------------------------------------------------
 create or replace function public.crear_pedido_transaccional(
@@ -45,8 +70,20 @@ begin
     raise exception 'El pedido debe contener al menos un ítem de producción.';
   end if;
 
-  -- 4. Insertar cabecera de pedido (numero_orden toma el DEFAULT siguiente_numero_orden())
+  -- 3b. Validar que todos los servicios especificados existan en el catálogo activo
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    if not exists (select 1 from public.servicios where id = (v_item->>'servicio_id')::uuid and activo = true) then
+      raise exception 'El servicio especificado no existe en el catálogo activo.';
+    end if;
+  end loop;
+
+  -- 4. Obtener correlativo secuencial sin huecos (RF-05 / T-010)
+  v_numero_orden := public.siguiente_numero_orden();
+
+  -- 5. Insertar cabecera de pedido
   insert into public.pedidos (
+    numero_orden,
     cliente_id,
     estado,
     total_usd,
@@ -55,6 +92,7 @@ begin
     anulado
   )
   values (
+    v_numero_orden,
     p_cliente_id,
     'recibido',
     coalesce(p_total_usd, 0),
@@ -62,15 +100,11 @@ begin
     p_notas,
     false
   )
-  returning id, numero_orden into v_pedido_id, v_numero_orden;
+  returning id into v_pedido_id;
 
-  -- 5. Insertar renglones de producción
+  -- 6. Insertar renglones de producción
   for v_item in select * from jsonb_array_elements(p_items)
   loop
-    -- Validar servicio_id
-    if not exists (select 1 from public.servicios where id = (v_item->>'servicio_id')::uuid) then
-      raise exception 'El servicio especificado no existe en el catálogo.';
-    end if;
 
     insert into public.pedido_items (
       pedido_id,
@@ -113,6 +147,7 @@ begin
 
   -- 7. Retornar payload atómico
   return jsonb_build_object(
+    'ok', true,
     'pedido_id', v_pedido_id,
     'numero_orden', v_numero_orden,
     'total_usd', p_total_usd,
@@ -251,3 +286,8 @@ $$;
 
 -- Permisos de ejecución para usuarios autenticados
 grant execute on function public.cobrar_y_entregar_transaccional(uuid, numeric, text, text) to authenticated;
+
+-- Garantizar valor por defecto de numero_orden en la tabla pedidos
+alter table public.pedidos
+  alter column numero_orden set default public.siguiente_numero_orden();
+
