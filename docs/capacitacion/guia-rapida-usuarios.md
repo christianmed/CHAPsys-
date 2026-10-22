@@ -267,5 +267,30 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
      - Si vienes de **Inicio**: muestra **`← Volver a Inicio`**.
      - Si vienes de **Pedidos** o entraste directamente por enlace: muestra **`← Volver a Pedidos`**.
 
+---
+
+## 12. Rediseño Integral de la Comanda Técnica e Impresión Dual (Fase 46)
+
+1. **Barra de Herramientas Operativa y Control de Salida:**
+   - En la parte superior de la comanda técnica (`/comanda/[id]`), los controles se unificaron bajo el estándar de diseño Tokyo Night:
+     - **Botón Canónico de Retorno:** Botón con relieve y borde sutil (`variant="outline"`) que adapta su texto y destino contextualmente según la pantalla de origen (`← Volver a Clientes`, `← Volver al Taller`, etc.).
+     - **Selector Segmentado de Formato:** Pestañas oficiales de 42px para alternar en tiempo real entre **`Hoja A4`** (recomendado para mesa de trabajo y producción) y **`Ticket 80mm`** (para ticketera térmica de mostrador o grapar al pedido terminado).
+     - **Indicador de Tasa BCV:** Muestra la tasa oficial fijada al momento del pedido para cálculo transparente en bolívares.
+     - **Botón Primario de Impresión:** Dispara el diálogo del sistema con configuración automática de márgenes y tamaño de papel.
+
+2. **Previsualización de Mesa de Trabajo (Digital Workspace):**
+   - **Formato Hoja A4:** Simula un documento formal sobre un plano de trabajo con elevación de papel y sombra suave. Presenta:
+     - Identificación formal de la empresa y número de orden con badge de estado.
+     - Bloque dual de trazabilidad: código de barras Code 128 (para pistolas láser USB de recepción/corte) y código QR vectorial (para escaneo móvil de operarios en taller).
+     - Ficha de cliente con teléfono y enlace directo a WhatsApp.
+     - Matriz técnica de trabajos con badges de alta legibilidad para **Medidas (Ancho x Alto)** y **Acabados Técnicos**, previniendo errores de confección.
+     - Resumen financiero con desglose de abonos y caja de certeza: sello de **"TOTALMENTE CANCELADO — MATERIAL AUTORIZADO PARA ENTREGA"** si el saldo es $0, o desglose en USD y Bs con tasa congelada si hay saldo pendiente al retiro.
+   - **Formato Ticket 80mm:** Simula con precisión un recibo térmico de 80 mm de ancho (~320px) con tipografía monoespaciada auténtica, separadores de corte y códigos optimizados para impresión continua en impresoras POS-80.
+
+3. **Impresión Física Automatizada (`@media print`):**
+   - La página inyecta reglas dinámicas de impresión según el formato elegido: `@page { size: A4 portrait; margin: 8mm; }` para A4 y `@page { size: 80mm auto; margin: 2mm; }` para Ticket.
+   - Todo elemento digital interactivo (barra de herramientas, botones, selectores) se oculta automáticamente (`no-print`), enviando a papel un documento 100% monocromático de máxima nitidez.
+
+
 
 

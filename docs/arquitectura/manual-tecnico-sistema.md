@@ -880,6 +880,29 @@ Para garantizar que el operador nunca sea desorientado al visualizar la comanda 
 2. **Lista Blanca y Blindaje SSR contra Redirecciones Abiertas:** En `app/comanda/[id]/comanda-vista.tsx`, el parámetro `volver` se evalúa contra un diccionario estricto (`RUTAS_RETORNO`), garantizando que destinos no autorizados o externos sean descartados automáticamente hacia `/pedidos`.
 3. **Etiquetado Dinámico de Navegación:** El botón superior izquierdo adapta su texto y destino de forma reactiva (`← Volver a Clientes`, `← Volver al Taller`, `← Volver a Inicio`, `← Volver a Pedidos`), manteniendo prefetching nativo de Next.js (`<Link />`) y compatibilidad total con impresión (`no-print`).
 
+### 15.18 Arquitectura de Comanda Técnica Dual (A4 vs Ticket 80mm) y Calibración `@media print` Dinámica
+
+Para optimizar tanto la inspección visual en pantalla como la fidelidad de transferencia a impresoras láser y térmicas:
+
+1. **Unificación de Barra de Herramientas Canónica (`aside.no-print`):**
+   - Retorno contextual implementado con `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
+   - Selector de formato oficial mediante `<Tabs variant="segmented" size="md">` con geometría exacta de 42px y persistencia reactiva en cliente (`"a4"` | `"ticket"`).
+   - Botón primario canónico `<Button variant="primary" size="md" icon={Printer}>` para disparo directo del diálogo de impresión del sistema operativo.
+   - Indicador informativo de la tasa BCV oficial registrada en la orden (`tasa_bs`).
+2. **Elevación de Mesa de Trabajo Digital:**
+   - La previsualización de pantalla utiliza un plano oscuro neutro Tokyo Night (`#16161e`) sobre el que se proyecta la hoja o el ticket con sombra profunda de papel (`shadow-2xl shadow-black/50`).
+   - El cambio entre Hoja A4 y Ticket 80mm se ejecuta con transición CSS fluida (`transition-all duration-300 ease-in-out`).
+3. **Bloque de Trazabilidad Dual y Matriz Técnica:**
+   - **Trazabilidad Doble y Blindaje de Contención Vectorial:** Generación SVG vectorial sin pérdidas de Código de Barras (Code 39) para pistolas láser en mostrador/corte y Código QR para escaneo móvil con smartphone en máquinas de impresión. Ambos generadores vectoriales operan con contención elástica (`width="100%" height="100%"` y `viewBox` normalizado), eliminando desbordamientos de caja y garantizando separación nítida respecto a las leyendas y textos adyacentes en pantalla y en papel.
+   - **Matriz de Producción:** Tabla de alto contraste que desglosa servicio, cantidad, dimensiones (ancho x alto en badge monoespaciado), acabados técnicos y notas particulares.
+   - **Caja de Certeza de Cobranza:** Cálculo atómico del saldo al retiro en USD y bolívares según la tasa fijada, mostrando un sello prominente de **"TOTALMENTE CANCELADO"** si el saldo es $0.00.
+4. **Calibración CSS Dinámica de `@media print`:**
+   - Inyección dinámica en tiempo de renderizado de la directiva `@page`:
+     - Modo A4: `@page { size: A4 portrait; margin: 8mm; }`
+     - Modo Ticket: `@page { size: 80mm auto; margin: 2mm; }`
+   - Ocultamiento estricto de elementos interactivos (`.no-print { display: none !important; }`), fondo blanco puro forzado y preservación de nitidez vectorial en los códigos SVG mediante `-webkit-print-color-adjust: exact`.
+
+
 
 
 
