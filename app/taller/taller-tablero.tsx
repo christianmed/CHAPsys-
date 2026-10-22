@@ -4,7 +4,6 @@ import {
   Camera,
   Clock,
   ExternalLink,
-  Flame,
   HandCoins,
   Package,
   PackageCheck,
@@ -65,7 +64,7 @@ function formatoTiempo(fechaIso: string): string {
   }
 }
 
-export function TallerTablero({ pedidosIniciales, rolUsuario }: Props) {
+export function TallerTablero({ pedidosIniciales }: Props) {
   const [tabActual, setTabActual] = useState<TabEstado>(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -287,12 +286,6 @@ export function TallerTablero({ pedidosIniciales, rolUsuario }: Props) {
       <PageHeader
         title="Taller y Producción"
         description="Control táctil rápido para impresores y ensambladores (≤ 2 toques)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
-            <Flame className="size-3.5 text-amber-500" />
-            <span>{rolUsuario}</span>
-          </span>
-        }
         actions={
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <div className="relative flex-1 sm:w-64">
@@ -426,7 +419,7 @@ export function TallerTablero({ pedidosIniciales, rolUsuario }: Props) {
               <article
                 key={pedido.id}
                 data-testid={`taller-card-${pedido.numero_orden}`}
-                className={`flex flex-col justify-between rounded-2xl border p-5 shadow-sm transition hover:shadow-md ${estilos.cardContainer}`}
+                className={`flex flex-col justify-between rounded-2xl p-5 shadow-sm transition hover:shadow-md ${estilos.cardContainer}`}
               >
                 <div className="space-y-3">
                   {/* Cabecera de la tarjeta */}

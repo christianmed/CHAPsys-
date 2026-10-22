@@ -1,4 +1,4 @@
-import { Plus, Users } from "lucide-react";
+import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
@@ -75,18 +75,13 @@ export default async function ClientesPage({
         <PageHeader
           title="Directorio de Clientes"
           description="Búsqueda rápida por nombre o teléfono, WhatsApp y resumen de compras."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-              <Users className="size-3.5" />
-              <span>Directorio de Clientes</span>
-            </span>
-          }
           actions={
             <Button
               href="/clientes/nuevo"
               variant="primary"
+              size="md"
+              icon={Plus}
             >
-              <Plus className="size-4" />
               Nuevo Cliente
             </Button>
           }
@@ -108,6 +103,7 @@ export default async function ClientesPage({
                 <li key={cliente.id}>
                   <Card
                     href={`/clientes/${cliente.id}`}
+                    disableScale
                     className="p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -122,7 +118,7 @@ export default async function ClientesPage({
                         ) : null}
                       </div>
 
-                      <div className="text-right">
+                      <div className="text-right shrink-0">
                         {pedidosActivos.length > 0 ? (
                           <>
                             <Badge variant="neutral">
@@ -133,9 +129,14 @@ export default async function ClientesPage({
                             </p>
                           </>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 italic">
-                            Sin órdenes
-                          </span>
+                          <>
+                            <Badge variant="neutral">
+                              0 órdenes
+                            </Badge>
+                            <p className="mt-1 text-xs font-normal text-zinc-400 dark:text-zinc-500">
+                              $0.00
+                            </p>
+                          </>
                         )}
                       </div>
                     </div>

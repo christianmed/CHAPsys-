@@ -596,13 +596,13 @@ En `app/globals.css`, se configuró la directiva oficial de Tailwind CSS v4 para
    - Disponible en el header móvil junto al menú hamburguesa.
    - La versión `v1.0.0` fue reubicada discretamente al pie del Sidebar junto al perfil de usuario.
 
-### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) e Iconografía
+### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) con Franja Lateral (Status Stripe)
 
-El estado de la orden en el tablero de taller se comunica a través del fondo completo y el contorno de la tarjeta, manteniendo los botones 100% neutros:
+Siguiendo las directrices de Taste Skill y cromo neutro (Fase 43), las tarjetas de taller comparten una superficie neutra uniforme (`bg-white` en modo claro y `#1a1b26` en modo oscuro), concentrando la semántica operativa exclusivamente en una franja lateral izquierda de 4px (`border-l-4`) y el badge tipográfico:
 
-- **Por Iniciar (`recibido`):** Tinte azul zafiro tenue (`border-sky-200 bg-sky-50/20 dark:border-sky-900/50 dark:bg-sky-950/15`). Botón neutral `#1f202c` con icono `Play` (inicio de producción).
-- **En Producción (`en_produccion`):** Tinte ámbar noche suave (`border-amber-200 bg-amber-50/20 dark:border-amber-900/50 dark:bg-amber-950/15`). Botón neutral `#1f202c` con icono `Printer` (impresora en marcha).
-- **Listo para Retiro (`listo`):** Tinte esmeralda bosque sutil (`border-emerald-200 bg-emerald-50/20 dark:border-emerald-900/50 dark:bg-emerald-950/15`).
+- **Por Iniciar (`recibido`):** Superficie neutra con franja izquierda azul zafiro (`border-l-4 border-l-blue-500 dark:border-l-[#7aa2f7]`). Botón neutral con icono `Play`.
+- **En Producción (`en_produccion`):** Superficie neutra con franja izquierda ámbar (`border-l-4 border-l-amber-500 dark:border-l-[#e0af68]`). Botón neutral con icono `Printer`.
+- **Listo para Retiro (`listo`):** Superficie neutra con franja izquierda esmeralda (`border-l-4 border-l-emerald-500 dark:border-l-[#9ece6a]`).
   - Si tiene saldo pendiente: botón de cobro prioritario con icono `HandCoins`.
   - Si saldo es $0: botón de entrega final con icono `PackageCheck`.
 - **Aviso WhatsApp (`app/pedidos/boton-aviso-whatsapp.tsx`):** Integrado sobre superficie `#1f202c` con acento esmeralda discreto para avisar al cliente cuando su pedido esté listo.
@@ -795,4 +795,36 @@ En cumplimiento de la auditoría Impeccable & Taste Skill, las pantallas perifé
    - Secciones y tarjeta de rol activo migradas a `<Card>` y `<Button>`.
 5. **Normalización de Tasa Referencial (`app/tasas/page.tsx`):**
    - Eliminación del gradiente ornamental del encabezado, unificando la tarjeta de tasa vigente bajo el contenedor neutro `<Card>` y preservando el acento cromático al 3–5% con `<Badge variant="success">`.
+
+### 15.9 Paleta de Comandos Global Accesible (Fase 43)
+
+En cumplimiento del Horizonte 1 de ergonomía operativa, se implementó el componente canónico `CommandPalette` (`components/shell/command-palette.tsx`):
+
+1. **Atajo Global:** Escucha `keydown` para `(e.metaKey || e.ctrlKey) && e.key === "k"`, interceptando el evento del navegador con `e.preventDefault()`.
+2. **Activación Declarativa:** Disparado de forma nativa por teclado o mediante el evento global `window.dispatchEvent(new CustomEvent("open-command-palette"))` desde el botón del Sidebar o la cabecera móvil.
+3. **Búsqueda Predictiva en Memoria:** Filtra en tiempo real sobre títulos, descripciones y palabras clave (`keywords`) sin llamadas remotas a Supabase, logrando latencia < 1ms.
+4. **Navegación WAI-ARIA:** Soporta ciclo completo con `ArrowDown`, `ArrowUp`, ejecución con `Enter` y descarte con `Escape`.
+5. **Aislamiento por Rol:** Si el usuario no tiene rol `gerencial`, las opciones de configuración y catálogo restringido se omiten del índice.
+
+### 15.10 Estandarización Universal de Píldoras Segmentadas (`<Tabs />`)
+
+Para garantizar consistencia visual absoluta en todos los conmutadores de período, filtros de cobranza y pestañas del sistema:
+
+1. **Geometría Matemática Estricta:** La variante `variant="segmented"` y tamaño `size="md"` fija una altura de botón interior de exactamente 32px (`h-8 px-3.5 text-xs`), que combinada con el padding perimetral de 4px (`p-1`) y el borde de 1px genera una pista exterior idéntica de 42px en todas las pantallas (`/dashboard`, `/dashboard/rotacion`, `/cuentas-por-cobrar`, `/recordatorios`, `/plantillas`).
+2. **Superficie Semántica Tokyo Night:** Pista neutra (`border-zinc-200/80 bg-zinc-100/90 dark:border-[#24283b] dark:bg-[#16161e]`), botón inactivo con texto atenuado (`text-zinc-600 dark:text-zinc-400`) y botón activo con elevación nítida (`bg-zinc-900 text-white dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#f8fafc]`).
+
+### 15.11 Bloqueo de Desplazamiento de Fondo en Diálogos y Modales (*Scroll Bleed Prevention*)
+
+Para erradicar la fuga de desplazamiento donde la rueda del ratón desplazaba la página web subyacente mientras un diálogo modal o paleta de comandos estaba abierta:
+
+1. **Bloqueo a Nivel de `document.body`:** Al abrir `CommandPalette`, se almacena el overflow previo y se aplica `document.body.style.overflow = "hidden"` junto a `document.body.style.overscrollBehavior = "contain"`, restaurándose limpiamente al cerrar o desmontar el componente.
+2. **Contención de Overscroll en Contenedor:** La lista de resultados incorpora `overscroll-contain`, aislando cualquier gesto de desplazamiento a la lista interna.
+
+### 15.12 Micro-Interacción Selectiva en Tarjetas (`disableScale` en `<Card />`)
+
+Para balancear la sensación táctil de Emil Kowalski (`active:scale-[0.97]`) frente a la ergonomía de lectura en listas anchas:
+
+1. **Tarjetas Compactas e Interactivas:** Mantienen `:active:scale-[0.97]` para proveer feedback físico instantáneo (ej. botones de taller, accesos directos, tarjetas KPI).
+2. **Filas de Listas y Directorios:** Aceptan `disableScale={true}` (como en `app/clientes/page.tsx`), reemplazando el hundimiento elástico por una transición suave de borde y superficie neutra (`hover:bg-zinc-50/50 dark:hover:bg-[#1f202c]/30 active:opacity-95`), evitando la sensación de "botón gigante" al hacer clic en un cliente.
+
 

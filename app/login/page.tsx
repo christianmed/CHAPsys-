@@ -43,7 +43,7 @@ export default async function LoginPage() {
           </p>
         </header>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-[#24283b] dark:bg-[#1a1b26] sm:p-8">
+        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-[#24283b] dark:bg-[#1a1b26] sm:p-8">
           <LoginForm />
         </div>
       </main>

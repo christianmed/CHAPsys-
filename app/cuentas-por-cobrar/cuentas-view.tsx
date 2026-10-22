@@ -35,6 +35,8 @@ import {
 } from "@/components/ui/progress-bar";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs } from "@/components/ui/tabs";
 
 type CriterioOrdenCuentas =
   | "mayor_saldo"
@@ -120,32 +122,28 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       <PageHeader
         title="Cuentas por Cobrar"
         description="Control de saldos pendientes de clientes, tramos de vencimiento y gestión activa de cobro (RF-12)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-rose-700 dark:text-rose-400">
-            <Wallet className="size-3.5" />
-            <span>Saldos & Cobranzas</span>
-          </span>
-        }
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
-            <Link
+            <Button
               href="/recordatorios"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc] truncate"
+              variant="outline"
+              size="md"
             >
-              <span className="truncate">Recordatorios</span>
-            </Link>
-            <Link
+              Recordatorios
+            </Button>
+            <Button
               href="/pedidos"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc] truncate"
+              variant="outline"
+              size="md"
             >
-              <span className="truncate">Ver Pedidos</span>
-            </Link>
+              Ver Pedidos
+            </Button>
           </div>
         }
       />
 
       {/* Tarjetas KPI de resumen */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total por Cobrar USD */}
         <KpiCard
           title="Total por Cobrar (USD)"
@@ -182,18 +180,18 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       </div>
 
       {/* Visualización de Tramos de Antigüedad */}
-      <Card className="mb-8 p-6">
-        <h2 className="text-base font-bold text-zinc-900 dark:text-white">
+      <Card className="mb-5 p-4 sm:p-5">
+        <h2 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white">
           Antigüedad de la Cartera por Cobrar (Aging)
         </h2>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
           Distribución de la deuda según días transcurridos desde el ingreso del pedido.
         </p>
 
         {/* Barra proporcional visual */}
         <SegmentedProgressBar
-          className="mt-4"
-          size="lg"
+          className="mt-3"
+          size="md"
           segments={(["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => {
             const tramoInfo = resumenInicial.tramos[t];
             return {
@@ -206,7 +204,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
         />
 
         {/* Tarjetas de cada tramo */}
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
           {(["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => {
             const tramoData = resumenInicial.tramos[t];
             const meta = NOMBRES_TRAMOS[t];
@@ -217,7 +215,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                 key={t}
                 type="button"
                 onClick={() => setTramoSeleccionado(estaActivo ? "todos" : t)}
-                className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all touch-manipulation active:scale-[0.97] ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all touch-manipulation active:scale-[0.97] ${
                   estaActivo
                     ? "border-zinc-900 bg-zinc-50 ring-2 ring-zinc-900 dark:border-[#7aa2f7] dark:bg-[#1f202c] dark:ring-2 dark:ring-[#7aa2f7]/40"
                     : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-[#24283b] dark:bg-[#16161e] dark:hover:border-[#2f3654]"
@@ -234,8 +232,8 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                     {tramoData.cantidad} {tramoData.cantidad === 1 ? "pedido" : "pedidos"}
                   </span>
                 </div>
-                <div className="mt-3">
-                  <p className="text-lg font-extrabold text-zinc-900 dark:text-white">
+                <div className="mt-2">
+                  <p className="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white">
                     {formatearMonedaUSD(tramoData.monto_usd)}
                   </p>
                   <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -249,34 +247,25 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
       </Card>
 
       {/* Controles de Filtros y Búsqueda */}
-      <Card className="mb-6 flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between min-w-0 max-w-full">
-        {/* Pestañas de tramo */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
-          <button
-            type="button"
-            onClick={() => setTramoSeleccionado("todos")}
-            className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              tramoSeleccionado === "todos"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Todos ({resumenInicial.total_pedidos_con_deuda})
-          </button>
-          {(["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTramoSeleccionado(t)}
-              className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-                tramoSeleccionado === t
-                  ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                  : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-              }`}
-            >
-              {NOMBRES_TRAMOS[t].titulo} ({resumenInicial.tramos[t].cantidad})
-            </button>
-          ))}
+      <Card className="mb-5 flex flex-col gap-3 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between min-w-0 max-w-full">
+        {/* Pestañas de tramo con control segmentado canónico */}
+        <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
+          <Tabs
+            variant="segmented"
+            size="md"
+            activeKey={tramoSeleccionado}
+            onChange={(key) => setTramoSeleccionado(key as TramoAntiguedad | "todos")}
+            items={[
+              {
+                key: "todos",
+                label: `Todos (${resumenInicial.total_pedidos_con_deuda})`,
+              },
+              ...((["0_a_7", "8_a_15", "16_a_30", "mas_de_30"] as TramoAntiguedad[]).map((t) => ({
+                key: t,
+                label: `${NOMBRES_TRAMOS[t].titulo} (${resumenInicial.tramos[t].cantidad})`,
+              }))),
+            ]}
+          />
         </div>
 
         {/* Buscador y orden */}
@@ -384,8 +373,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
 
                       {/* Antigüedad */}
                       <td className="px-6 py-4">
-                        <Badge variant={meta.variant} className="gap-1">
-                          <Clock className="size-3" />
+                        <Badge variant={meta.variant} icon={Clock}>
                           {cuenta.dias_antiguedad === 0
                             ? "Hoy"
                             : `${cuenta.dias_antiguedad} día${cuenta.dias_antiguedad === 1 ? "" : "s"}`}
@@ -423,7 +411,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                               href={enlaceWhatsApp}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a] dark:hover:border-emerald-700/60 dark:hover:bg-[#252b42]"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a] dark:hover:border-emerald-700/60 dark:hover:bg-[#252b42]"
                               title="Enviar recordatorio formal de cobro por WhatsApp"
                             >
                               <MessageCircle className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
@@ -435,7 +423,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
 
                           <Link
                             href={`/pedidos/${cuenta.pedido_id}`}
-                            className="inline-flex h-8 items-center rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+                            className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
                           >
                             Abonar
                           </Link>

@@ -1,8 +1,7 @@
-import { User } from "lucide-react";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
+import { Button } from "@/components/ui/button";
 import {
   calcularMetricasCliente,
   type PedidoHistorialInput,
@@ -141,19 +140,14 @@ export default async function EditarClientePage({
         <PageHeader
           title={cliente.nombre}
           description={`${cliente.telefono ? `Teléfono: ${cliente.telefono} • ` : ""}${metricas.total_pedidos_activos} compras registradas`}
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-              <User className="size-3.5" />
-              <span>Ficha de Cliente</span>
-            </span>
-          }
           actions={
-            <Link
+            <Button
               href={`/pedidos/nuevo?cliente_id=${cliente.id}`}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-4 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 dark:border dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-100 dark:hover:bg-[#252b42]"
+              variant="primary"
+              size="md"
             >
               Crear Pedido para Cliente
-            </Link>
+            </Button>
           }
         />
 

@@ -21,6 +21,7 @@ import { FechaEnVivoBadge } from "@/components/shell/fecha-en-vivo-badge";
 import { calcularContadoresProduccion } from "@/lib/pedidos/estados";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { Card, KpiCard } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export const instant = false;
 
@@ -68,21 +69,23 @@ export default async function Home() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <Link
+              <Button
                 href="/pedidos/nuevo"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-zinc-900 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 active:scale-98 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                variant="primary"
+                size="lg"
+                icon={Plus}
               >
-                <Plus className="size-4" />
                 Nueva Orden de Trabajo
-              </Link>
+              </Button>
 
-              <Link
+              <Button
                 href="/taller"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-800 shadow-xs transition hover:bg-zinc-100 active:scale-98 dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42]"
+                variant="outline"
+                size="lg"
+                icon={Flame}
               >
-                <Flame className="size-4 text-amber-500" />
                 Tablero de Taller
-              </Link>
+              </Button>
             </div>
           </div>
         </Card>
@@ -314,18 +317,13 @@ export default async function Home() {
             ========================================================================= */}
         {esGerencial && (
           <section aria-label="Módulos gerenciales" className="space-y-4 pt-4 border-t border-zinc-200 dark:border-[#24283b]">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
-                  Administración y Finanzas
-                </h2>
-                <p className="text-xs text-zinc-500">
-                  Métricas consolidadas, gestión de cobranza y configuración de tasas.
-                </p>
-              </div>
-              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                Acceso Gerencial
-              </span>
+            <div>
+              <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                Administración y Finanzas
+              </h2>
+              <p className="text-xs text-zinc-500">
+                Métricas consolidadas, gestión de cobranza y configuración de tasas.
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

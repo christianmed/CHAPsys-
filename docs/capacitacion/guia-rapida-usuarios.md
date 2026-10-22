@@ -12,6 +12,11 @@
 - En la parte superior de la página principal (`/`), el sistema muestra la **fecha de hoy en vivo** en español venezolano (`es-VE`) vinculada estrictamente al huso horario de Venezuela (`America/Caracas`, UTC-4).
 - **Reactiva a Medianoche:** El reloj de fecha cambia automáticamente a las 12:00 a. m. sin necesidad de recargar la página. Es totalmente independiente de la ubicación del servidor en la nube y de la tasa BCV que se encuentre activa o programada.
 
+### Paleta de Comandos Global (Atajo `Ctrl + K` / `Cmd + K`)
+- En cualquier vista del sistema, presionar **`Ctrl + K`** (o **`Cmd + K`** en Mac) abre la **Paleta de Comandos Global**.
+- También es accesible mediante el botón de búsqueda integrado en el Sidebar de escritorio y en la barra superior móvil.
+- Permite saltar a cualquier pantalla (Nueva Orden, Tablero de Taller, Cobranzas, Tasas, Clientes, Reportes) en 0.2 segundos mediante búsqueda predictiva y flechas del teclado (`↑` `↓` `↵`).
+
 ### Estado de Producción en Vivo (Sincronización 1:1 con Taller)
 - Las tarjetas de métricas en la pantalla principal reflejan en tiempo real el estado exacto del taller bajo cromo neutro estricto y acento al 3-5%:
   - **Recibido (Azul Zafiro `#7aa2f7`):** Órdenes recibidas en mostrador que esperan inicio de trabajo (`recibido`). Coincide con la primera columna de taller.
@@ -73,12 +78,8 @@ El tablero de taller está diseñado para pantallas táctiles y uso con una sola
    - **Regla Estricta del Sistema:** Un pedido NO puede entregarse si tiene saldo pendiente (`saldo > 0`). El sistema bloquea de raíz cualquier intento de entrega con deuda para evitar fugas de caja.
    - **Pedidos con Saldo Pendiente:** El botón de acción se muestra como `[ 💵 Cobrar Saldo y Entregar ]`. Al presionarlo, se abre un modal rápido (≤ 3 segundos) prellenado con el saldo exacto en USD y su equivalente en Bs a la tasa del pedido. Permite elegir la moneda, registrar el comprobante/referencia (Efectivo, Pago Móvil, etc.) y liquidar la deuda registrando la entrega de inmediato.
    - **Pedidos 100% Saldados:** Muestra el botón directo `[ 📦 Entregar al Cliente ]`.
-5. **Conmutador Visual de Aspecto en Taller (Selector de 3 Estilos):**
-   - En la cabecera de `/taller` se ubica una barra conmutadora que permite evaluar tres estilos visuales profesionales para las tarjetas y botones:
-     - **Estilo A (Minimalista):** Look sobrio y elegante estilo Linear / Vercel con botones oscuros y micro-bordes.
-     - **Estilo B (Pastel Tonal):** Look suave estilo Apple HIG con fondos tintados claros y alto contraste de lectura.
-     - **Estilo C (Jerárquico):** Look progresivo estilo Stripe, con botones ligeros en preparación y botones sólidos en cobro y entrega.
-   - La opción seleccionada se guarda en el navegador del usuario para no tener que reconfigurarla.
+5. **Diseño de Tarjetas con Franja de Estado (*Status Stripe*):**
+   - Las tarjetas de taller en ambos temas (claro y oscuro) comparten una superficie neutra limpia (`#ffffff` / `#1a1b26`), delimitadas por una franja lateral izquierda de 4px que identifica el estado operativo de un vistazo (azul para *Por Iniciar*, ámbar para *En Producción*, esmeralda para *Listo para Retiro*), eliminando el cansancio visual y garantizando lectura periférica instantánea en pantalla táctil.
 6. **Historial de Pedidos en Ficha de Cliente (`/clientes/[id]`):**
    - En pedidos ya entregados, el sistema **nunca muestra el botón de cobro por WhatsApp**, dado que la orden se encuentra completamente saldada al momento del despacho físico.
 
@@ -207,3 +208,16 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
    - Al desplazarse por la barra lateral para acceder a módulos inferiores como *Rotación de Servicios* o *Cuentas por Cobrar*, el menú retiene de forma continua su posición exacta de desplazamiento entre navegaciones, evitando molestos saltos a la parte superior.
 6. **Tarjetas de Métricas e Indicadores Homogéneos:**
    - Todas las tarjetas de métricas cuantitativas (KPIs) en la página de Inicio, el Dashboard de Ingresos, Cuentas por Cobrar y Rotación comparten exactamente la misma anatomía visual, superficie neutra y jerarquía tipográfica audaz, asegurando que el color resalte exclusivamente la información operativa relevante.
+
+---
+
+## 10. Paleta de Comandos Global (`Ctrl + K`), Filtros de Píldoras y Directorio (Fase 43)
+
+1. **Paleta de Comandos Instantánea (`Ctrl + K` / `Cmd + K`):**
+   - Desde cualquier pantalla de la aplicación puedes presionar `Ctrl + K` (o pulsar el acceso en la barra lateral o cabecera móvil) para desplegar la paleta de comandos.
+   - Permite saltar en milisegundos a *Nueva Orden*, *Tablero de Taller*, *Directorio de Clientes*, *Cuentas por Cobrar*, *Tasas BCV* y *Dashboard Financiero*.
+   - Cuenta con navegación completa por flechas (`↑` y `↓`), selección con `Enter` y cierre con `Escape`, con bloqueo de desplazamiento de fondo para una experiencia fluida.
+2. **Conmutadores de Filtro en Píldoras Homogéneas:**
+   - Los selectores de período ("Hoy", "Esta semana", "Este mes", "Todo") en el Dashboard y Rotación de Servicios, así como los filtros de antigüedad en Cuentas por Cobrar y las alertas de Recordatorios comparten idéntica altura, tamaño de tipografía, pista oscura unificada y micro-animación al tacto.
+3. **Navegación Ágil en Directorio de Clientes:**
+   - Al explorar clientes en `/clientes`, el clic sobre la tarjeta de un cliente abre su historial con una transición suave y elegante, eliminando el rebote excesivo en pantallas de escritorio.

@@ -1,4 +1,3 @@
-import { Layers } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
@@ -54,12 +53,6 @@ export default async function EditarServicioPage({
         <PageHeader
           title={servicio.nombre}
           description="Modifica los parámetros y disponibilidad del servicio."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-              <Layers className="size-3.5" />
-              <span>Edición de Servicio</span>
-            </span>
-          }
         />
 
         <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-[#24283b] dark:bg-[#1a1b26]">

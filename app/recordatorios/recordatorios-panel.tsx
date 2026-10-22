@@ -3,7 +3,6 @@
 import {
   AlertCircle,
   AlertTriangle,
-  Bell,
   CheckCircle2,
   Clock,
   DollarSign,
@@ -76,12 +75,6 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
       <PageHeader
         title="Recordatorios (48–72 h)"
         description="Seguimiento a pedidos listos sin retirar para incentivar cobranza y despacho oportuno (RF-09)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-400">
-            <Bell className="size-3.5" />
-            <span>Cobranzas & Alertas</span>
-          </span>
-        }
         actions={
           <div className="w-full sm:w-64">
             <Input
@@ -96,11 +89,12 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
         }
       />
 
-      {/* Tarjetas de Métricas Resumen (Homologadas a KpiCards) */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* Tarjetas de Métricas Resumen (Homologadas a KpiCards simétricas) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Total Listos"
           value={totalListos}
+          subtitle="En espera de retiro"
           icon={Package}
           variant="info"
         />
@@ -108,6 +102,7 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
         <KpiCard
           title="Atención (≥ 48 h)"
           value={conteoAtencion}
+          subtitle="Demora de 48 a 71 h"
           icon={AlertTriangle}
           variant="warning"
         />
@@ -115,6 +110,7 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
         <KpiCard
           title="Urgente (≥ 72 h)"
           value={conteoUrgente}
+          subtitle="Superan 72 h críticas"
           icon={AlertCircle}
           variant="danger"
         />
@@ -122,15 +118,17 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
         <KpiCard
           title="Saldo Retenido"
           value={`$${saldoTotalRetenidoUsd.toFixed(2)}`}
-          subtitle="USD pendiente"
+          subtitle="USD pendiente de cobro"
           icon={Wallet}
           variant="success"
         />
       </div>
 
-      {/* Pestañas de Filtros Rápidos (Canonical Tabs) */}
-      <div className="border-b border-zinc-200 pb-3 dark:border-[#24283b]">
+      {/* Pestañas de Filtros Rápidos (Canonical Segmented Tabs) */}
+      <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
         <Tabs
+          variant="segmented"
+          size="md"
           items={[
             {
               key: "todos",
