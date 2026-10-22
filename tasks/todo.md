@@ -547,6 +547,21 @@
     - [x] Normalizar SVG generado por `generarQrSvg` a `width="100%" height="100%"` con `viewBox` y contención elástica.
     - [x] Aplicar clases de contención y separación estricta en `comanda-vista.tsx` eliminando colisión y superposición entre QR y textos explicativos en A4 y Ticket 80mm.
     - [x] Validación visual en pantalla y papel con capturas de alta fidelidad.
+- [x] **Fase 47: Transaccionalidad Atómica ACID y Concurrencia FOR UPDATE en Supabase (Hallazgos H-1 y H-2)**
+  - [x] **TB-TX-01: Migración SQL 0007 con Funciones RPC Atómicas**
+    - [x] Crear `supabase/migrations/0007_funciones_transaccionales.sql` con `crear_pedido_transaccional` y `cobrar_y_entregar_transaccional`.
+    - [x] Conceder permisos de ejecución a rol `authenticated`.
+  - [x] **TB-TX-02: Refactorización Transaccional de `crearPedido` en `app/pedidos/actions.ts`**
+    - [x] Reemplazar 3 inserciones secuenciales JS por invocación atómica a `crear_pedido_transaccional`.
+    - [x] Suprimir llamadas a `.delete()` manuales bloqueadas por políticas RLS.
+  - [x] **TB-TX-03: Refactorización Concurrente de `cobrarYEntregarPedido` en `app/pedidos/actions.ts`**
+    - [x] Sustituir lectura-cálculo-inserción en memoria por `cobrar_y_entregar_transaccional` con `FOR UPDATE`.
+    - [x] Manejar idempotencia ante clics simultáneos (`ya_entregado: true`).
+  - [x] **TB-TX-04: Suite de Pruebas Unitarias TDD en `test/pedidos-transaccional.test.ts`**
+    - [x] 6/6 tests pasando: validaciones de entrada, delegación a RPCs, tolerancia a errores y bloqueo pesimista.
+  - [x] **TB-TX-05: Sincronización Mandatoria de Manual Técnico y Verificación DoD**
+    - [x] Documentar Sección 15.19 en `docs/arquitectura/manual-tecnico-sistema.md`.
+    - [x] 64 suites de prueba pasadas, 351/351 tests en verde, 0 errores de compilación (`typecheck`) y 0 advertencias de linter.
 
 
 

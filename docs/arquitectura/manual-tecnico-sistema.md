@@ -902,6 +902,25 @@ Para optimizar tanto la inspección visual en pantalla como la fidelidad de tran
      - Modo Ticket: `@page { size: 80mm auto; margin: 2mm; }`
    - Ocultamiento estricto de elementos interactivos (`.no-print { display: none !important; }`), fondo blanco puro forzado y preservación de nitidez vectorial en los códigos SVG mediante `-webkit-print-color-adjust: exact`.
 
+### 15.19 Transaccionalidad Atómica ACID y Concurrencia con Bloqueo de Fila (Migración 0007 / Hallazgos H-1 y H-2)
+
+Para garantizar la integridad estricta del modelo relacional y la seguridad del dinero en mostrador y taller:
+
+1. **Creación Atómica de Pedidos (`crear_pedido_transaccional` — H-1):**
+   - **Diagnóstico:** Anteriormente, `crearPedido` en `app/pedidos/actions.ts` ejecutaba 3 inserciones secuenciales desde JavaScript (`pedidos` -> `pedido_items` -> `pagos`). Si la inserción de renglones o del abono fallaba, el código intentaba un rollback manual con `.delete()`. Dado que la tabla `pedidos` carece intencionalmente de política RLS `DELETE` (`0002_rls.sql`), el borrado fallaba silenciosamente, dejando pedidos huérfanos sin renglones ni cobranza.
+   - **Solución Transaccional:** Se implementó la función RPC `public.crear_pedido_transaccional(...)` (`0007_funciones_transaccionales.sql`) ejecutada con `SECURITY DEFINER`. En una sola transacción nativa en PostgreSQL:
+     - Valida la existencia del cliente, la tasa y la presencia de ítems.
+     - Asigna el correlativo atómico `siguiente_numero_orden()`.
+     - Inserta la cabecera, itera e inserta cada ítem validando el catálogo de servicios, y persiste el abono inicial si aplica.
+     - Si ocurre cualquier excepción en cualquier renglón o pago, PostgreSQL ejecuta un **rollback atómico nativo**, impidiendo la creación de pedidos corruptos o desprovistos de ítems.
+
+2. **Cobro y Entrega Concurrente con Bloqueo Pesimista (`cobrar_y_entregar_transaccional` — H-2):**
+   - **Diagnóstico:** En `cobrarYEntregarPedido`, la lectura de saldo, la inserción del pago y el cambio de estado a `entregado` ocurrían en pasos separados en memoria de JavaScript sin bloqueo de base de datos. Un doble clic rápido en conexiones con lag o dos accesos simultáneos podían leer el mismo saldo y registrar cobros duplicados en caja.
+   - **Solución con Bloqueo de Fila:** Se implementó la función RPC `public.cobrar_y_entregar_transaccional(...)` (`0007_funciones_transaccionales.sql`):
+     - Bloquea exclusivamente la fila del pedido con `SELECT ... FOR UPDATE` durante los 10ms de la transacción.
+     - **Idempotencia:** Si la orden ya se encuentra en estado `entregado` (por una llamada simultánea concurrente), la función retorna de forma exitosa e idempotente (`ya_entregado: true`) sin registrar pagos redundantes.
+     - Calcula el saldo en PostgreSQL, valida que el abono en USD o Bs (según tasa congelada) cubra el monto exacto, inserta el pago en `pagos` y actualiza el pedido a `entregado` con `entregado_en = now()` en un único commit atómico.
+
 
 
 
