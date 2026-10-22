@@ -82,7 +82,7 @@ export function DashboardView({
       {/* Cabecera unificada */}
       <PageHeader
         title="Dashboard Gerencial de Ingresos"
-        description="Consolidación de ingresos reales recaudados en USD y Bolívares (RF-11)."
+        description="Consolidación de ingresos reales recaudados en USD y Bolívares."
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center">
             <Button
@@ -294,7 +294,7 @@ export function DashboardView({
                       <td className="py-3 px-4 font-mono font-bold text-zinc-900 dark:text-zinc-100">
                         {pago.numeroOrden ? (
                           <Link
-                            href={`/comanda/${pago.pedidoId}`}
+                            href={`/comanda/${pago.pedidoId}?volver=/dashboard`}
                             target="_blank"
                             className="inline-flex items-center gap-1 hover:underline"
                           >

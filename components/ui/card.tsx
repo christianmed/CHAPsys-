@@ -59,6 +59,7 @@ export type KpiCardProps = {
   subtitle?: ReactNode;
   icon?: LucideIcon;
   variant?: "default" | "info" | "warning" | "danger" | "success";
+  size?: "sm" | "md";
   onClick?: () => void;
   href?: string;
   className?: string;
@@ -83,6 +84,7 @@ const KPI_VALUE_STYLES = {
 /**
  * Tarjeta de métrica cuantitativa (KPI) estandarizada.
  * Jerarquía tipográfica audaz con cromo 100% neutro.
+ * Soporta variante regular (`size="md"`) y compacta para paneles divididos (`size="sm"`).
  */
 export function KpiCard({
   title,
@@ -90,38 +92,57 @@ export function KpiCard({
   subtitle,
   icon: Icon,
   variant = "default",
+  size = "md",
   onClick,
   href,
   className = "",
 }: KpiCardProps) {
+  const isSmall = size === "sm";
+
   const content = (
-    <div className="flex flex-col justify-between h-full p-5 min-h-[115px]">
+    <div
+      className={`flex flex-col justify-between h-full ${
+        isSmall ? "p-3.5 min-h-[92px]" : "p-5 min-h-[115px]"
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <span
+          className={`min-w-0 truncate font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 ${
+            isSmall ? "text-[11px]" : "text-xs"
+          }`}
+        >
           {title}
         </span>
         {Icon && (
           <span
             className={`flex shrink-0 items-center justify-center ${KPI_ICON_STYLES[variant]}`}
           >
-            <Icon className="size-4.5" />
+            <Icon className={isSmall ? "size-4" : "size-4.5"} />
           </span>
         )}
       </div>
 
-      <div className="mt-3">
+      <div className={isSmall ? "mt-2" : "mt-3"}>
         <div
-          className={`text-3xl font-extrabold tracking-tight truncate ${KPI_VALUE_STYLES[variant]}`}
+          className={`tracking-tight truncate ${
+            isSmall
+              ? "text-xl font-bold font-mono"
+              : "text-2xl sm:text-3xl font-extrabold"
+          } ${KPI_VALUE_STYLES[variant]}`}
         >
           {value}
         </div>
 
         {subtitle ? (
-          <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 break-words">
+          <div
+            className={`text-zinc-500 dark:text-zinc-400 break-words ${
+              isSmall ? "mt-0.5 text-[11px]" : "mt-1 text-xs"
+            }`}
+          >
             {subtitle}
           </div>
         ) : (
-          <div className="h-4" aria-hidden="true" />
+          <div className={isSmall ? "h-3" : "h-4"} aria-hidden="true" />
         )}
       </div>
     </div>

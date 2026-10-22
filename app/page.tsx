@@ -353,7 +353,7 @@ export default async function Home() {
                           )}
 
                           <Button
-                            href={`/comanda/${pedido.id}`}
+                            href={`/comanda/${pedido.id}?volver=/`}
                             variant="outline"
                             size="sm"
                           >
@@ -440,7 +440,7 @@ export default async function Home() {
 
                           <div className="text-right shrink-0">
                             <span
-                              className={`font-mono font-bold ${
+                              className={`text-xs font-mono font-bold ${
                                 esUsd
                                   ? "text-emerald-600 dark:text-[#9ece6a]"
                                   : "text-blue-600 dark:text-[#7aa2f7]"
@@ -450,7 +450,7 @@ export default async function Home() {
                                 ? `$${Number(p.monto).toFixed(2)}`
                                 : `Bs. ${Number(p.monto).toFixed(2)}`}
                             </span>
-                            <span className="block text-[9px] uppercase font-bold text-zinc-400">
+                            <span className="block text-[10px] uppercase font-bold text-zinc-400">
                               {p.moneda}
                             </span>
                           </div>

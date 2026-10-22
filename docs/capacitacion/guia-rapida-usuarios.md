@@ -231,3 +231,41 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
      - Muestra las órdenes activas y listas para retiro con saldo restante, botón directo de WhatsApp y acceso a la comanda técnica.
      - Muestra el feed de cobranzas recientes en bolívares y dólares con fecha y hora oficial de Caracas.
 
+---
+
+## 11. Escala Tipográfica Universal de KPIs y Ficha Viva en Directorio de Clientes (Fase 45)
+
+1. **Estandarización Tipográfica y Cero Microfuentes:**
+   - Se unificó el tamaño tipográfico de todas las tarjetas de métricas cuantitativas (KPIs) en todo el sistema.
+   - Las tarjetas en páginas completas (Inicio, Dashboard Financiero, Cuentas por Cobrar) utilizan una escala de impacto visual legible (`text-2xl sm:text-3xl font-extrabold`), mientras que los paneles de inspección lateral y vistas divididas utilizan una escala compacta de alta densidad (`text-xl font-bold font-mono`), eliminando variaciones arbitrarias de tamaño.
+   - Se erradicaron las micro-fuentes menores a 10px (`text-[9px]`), garantizando legibilidad óptima en monitores de alta resolución y pantallas portátiles.
+
+2. **Vista Dividida Definitiva en Directorio de Clientes (`/clientes`):**
+   - La **Vista Dividida** es ahora la experiencia de navegación predeterminada al ingresar a `/clientes`.
+   - **Columna Izquierda (Lista de Contactos):** Permite explorar y buscar rápidamente a los clientes mostrando su nombre, teléfono con enlace directo a WhatsApp, contador de órdenes y gasto acumulado.
+   - **Columna Derecha (Ficha Viva de Inspección):**
+     - Muestra de inmediato los 3 indicadores clave del cliente: Facturado total, Órdenes registradas y Ticket Promedio.
+     - **Pestaña "Órdenes de Trabajo":** Despliega el historial de trabajos recientes con número de orden, fecha oficial de Caracas, monto total y badge de estado.
+     - **Pestaña "Editar Datos y Notas":** Permite modificar el nombre, teléfono y notas operativas del cliente en caliente, guardando los cambios al instante mediante Server Action sin recargar la página ni perder la selección actual.
+     - **Acción Rápida Principal:** Botón directo **`+ Nueva Orden`** (que abre el formulario con el cliente ya asignado) junto con el acceso directo a WhatsApp.
+     - **Comanda Técnica a 1 Clic:** En cada fila de órdenes de trabajo, el botón **`[ Comanda ]`** abre la comanda de producción de esa orden.
+
+3. **Experiencia Móvil y Pantallas Táctiles (< 1024px):**
+   - En teléfonos móviles y tablets verticales, la interfaz se adapta automáticamente a un flujo touch-native:
+     - La lista de contactos ocupa el 100% del ancho para máxima facilidad de exploración táctil.
+     - Al pulsar cualquier contacto, la vista conmuta suavemente al panel de detalle del cliente.
+     - Incluye una barra superior con el botón prominente **`← Volver a lista de contactos`** con altura mínima de 44px (`min-h-[44px]`), manipulación táctil inmediata (`touch-action: manipulation`) y micro-escalado físico al tacto (`:active:scale-[0.98]`).
+     - Todos los campos de entrada de texto tienen una fuente base de 16px en móvil, previniendo el comportamiento de zoom automático indeseado en dispositivos iOS (Safari).
+
+4. **Depuración de Textos de Requisitos Técnicos (`RF-XX`):**
+   - Se eliminaron todos los códigos de requerimientos funcionales técnicos `(RF-03, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RF-19)` visibles para el usuario en cabeceras, subtítulos y ventanas modales de todo el sistema, dejando descripciones funcionales limpias y directas orientadas al operador.
+
+5. **Retorno Contextual Inteligente en la Comanda Técnica:**
+   - Al abrir una comanda técnica desde cualquier punto de la aplicación, el botón superior de retorno sabe exactamente de dónde vienes y se adapta dinámicamente:
+     - Si vienes de **Clientes**: muestra **`← Volver a Clientes`** y te regresa a la vista de clientes sin perder tu flujo.
+     - Si vienes de **Taller**: muestra **`← Volver al Taller`**.
+     - Si vienes de **Inicio**: muestra **`← Volver a Inicio`**.
+     - Si vienes de **Pedidos** o entraste directamente por enlace: muestra **`← Volver a Pedidos`**.
+
+
+

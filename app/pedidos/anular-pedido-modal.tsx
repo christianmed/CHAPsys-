@@ -75,7 +75,7 @@ export function AnularPedidoModal({ pedidoId, numeroOrden }: Props) {
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Esta acción es <strong>irreversible</strong> y quedará registrada en el sistema de auditoría inmutable (RF-16). El pedido ya no contará en los ingresos ni en el dashboard.
+              Esta acción es <strong>irreversible</strong> y quedará registrada en el sistema de auditoría inmutable. El pedido ya no contará en los ingresos ni en el dashboard.
             </p>
 
             {error && (

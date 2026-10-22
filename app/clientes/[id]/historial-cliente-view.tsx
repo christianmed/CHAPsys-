@@ -264,7 +264,7 @@ export function HistorialClienteView({
                           )}
 
                           <Link
-                            href={`/comanda/${pedido.pedido_id}`}
+                            href={`/comanda/${pedido.pedido_id}?volver=/clientes`}
                             className="inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 text-[11px] font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300 dark:hover:bg-[#252b42]"
                           >
                             <Receipt className="size-3" />

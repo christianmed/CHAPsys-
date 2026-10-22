@@ -121,7 +121,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
     <div className="space-y-6">
       <PageHeader
         title="Cuentas por Cobrar"
-        description="Control de saldos pendientes de clientes, tramos de vencimiento y gestión activa de cobro (RF-12)."
+        description="Control de saldos pendientes de clientes, tramos de vencimiento y gestión activa de cobro."
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
             <Button

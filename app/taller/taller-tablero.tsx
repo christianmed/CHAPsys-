@@ -430,7 +430,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
                           {numeroFormateado}
                         </span>
                         <Link
-                          href={`/comanda/${pedido.id}`}
+                          href={`/comanda/${pedido.id}?volver=/taller`}
                           target="_blank"
                           aria-label={`Ver comanda de ${numeroFormateado}`}
                           className="inline-flex size-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"

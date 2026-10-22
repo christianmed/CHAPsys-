@@ -110,7 +110,7 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
       {/* Cabecera unificada */}
       <PageHeader
         title="Gestión de Plantillas de Mensajes"
-        description="Personalización de avisos y recordatorios de WhatsApp con variables automáticas (RF-10)."
+        description="Personalización de avisos y recordatorios de WhatsApp con variables automáticas."
         actions={
           !esGerencial ? (
             <Badge variant="warning" icon={Lock}>

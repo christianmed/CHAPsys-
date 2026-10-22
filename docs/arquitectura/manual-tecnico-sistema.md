@@ -843,4 +843,43 @@ En [app/clientes/clientes-directorio-view.tsx](file:///c:/Users/medin/Documents/
 2. **Alternativa 2 (Cuadrícula de Fichas de Contacto):** Grid responsive (`sm:grid-cols-2 lg:grid-cols-3`) con tarjetas compactas enriquecidas con badges de perfil (*Recurrente* para ≥3 órdenes, *Activo* o *Nuevo*), notas operativas y botones directos.
 3. **Alternativa 3 (Vista Dividida Master-Detail CRM):** Disposición de 2 columnas (`lg:grid-cols-12`). La columna izquierda permite selección rápida de contactos; la columna derecha mantiene un panel fijo reactivo con KPIs del cliente (Facturado, Órdenes, Ticket Promedio), notas e historial de sus últimas 5 órdenes de trabajo con badges de estado, permitiendo la exploración ágil sin recargar la página.
 
+### 15.15 Estandarización de Escala Tipográfica Universal de KPIs (`KpiCard`)
+
+Para erradicar la disparidad de tamaños tipográficos entre vistas compactas y páginas completas:
+
+1. **Prop de Tamaño Tipográfico Estricto (`size`):** En `components/ui/card.tsx`, se integró la propiedad `size?: "sm" | "md"` en `KpiCard`:
+   - `size="md"` (predeterminado): Fija el valor cuantitativo en `text-2xl sm:text-3xl font-extrabold tracking-tight`, utilizado en el Cockpit de Inicio (`app/page.tsx`), Dashboard Financiero (`app/dashboard/dashboard-view.tsx`) y Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`).
+   - `size="sm"`: Fija el valor cuantitativo en `text-xl font-bold font-mono tracking-tight`, utilizado en paneles de inspección lateral, vistas divididas CRM y widgets de barra lateral.
+2. **Erradicación de Microfuentes:** Se normalizaron todas las tipografías arbitrarias `< 10px` (`text-[9px]`) elevándolas a `text-[10px]` o `text-xs` con contraste WCAG AAA para garantizar legibilidad en pantallas de alta densidad de píxeles (HiDPI / Retina).
+
+### 15.16 Vista Dividida Definitiva de Clientes, Server Action `actualizarClienteRapido` y Ergonomía Móvil
+
+1. **Consolidación de Vista Predeterminada:** La Vista Dividida (`vista = "dividida"`) se fijó como la experiencia primaria en `app/clientes/clientes-directorio-view.tsx`, permitiendo inspección continua sin transiciones destructivas de página.
+2. **Server Action `actualizarClienteRapido`:** En `app/clientes/actions.ts`, se implementó una acción optimizada para edición en caliente:
+   - Valida la entrada mediante `validarCliente(formData)`.
+   - Aplica la mutación en Supabase sobre `clientes` y registra la traza en `auditoria`.
+   - Ejecuta `revalidatePath("/clientes")` y retorna un payload `{ ok: true, mensaje: "..." }` sin disparar redirecciones de servidor (`redirect()`), permitiendo la actualización reactiva sin pérdida del foco ni del scroll.
+3. **Sincronización React 19 sin Advertencias de Hook:** La sincronización de campos de edición al cambiar de cliente seleccionado en la lista se implementó durante el ciclo de renderizado (`if (cliente.id !== prevClienteId) { setPrevClienteId(cliente.id); ... }`), erradicando dependencias cíclicas de `useEffect` y advertencias de linter (`react-hooks/set-state-in-effect`).
+4. **Ergonomía Táctil y Móvil Touch-Native (< 1024px):**
+   - **Navegación Maestro-Detalle Adaptativa:** En resoluciones `< lg`, la lista de contactos ocupa la totalidad del viewport; al pulsar un contacto, se activa el modo detalle (`detalleMovilAbierto = true`).
+   - **Botón de Retorno Táctil:** Barra superior fija con botón `← Volver a lista de contactos` dotado de `min-h-[44px]`, `touch-action: manipulation`, micro-escalado `:active:scale-[0.98]` y alto contraste.
+   - **Prevención de Zoom Safari:** Todos los campos de texto (`input`, `textarea`) utilizan `text-base sm:text-xs` (16px base en pantallas táctiles) para prevenir el zoom automático indeseado en dispositivos iOS.
+5. **Depuración de Residuos Técnicos (RF-XX):**
+   - Se sanearon todas las cadenas técnicas procedentes del PRD funcional original `(RF-03, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RF-19)` en títulos, subtítulos y modales de todo el sistema.
+
+### 15.17 Retorno Contextual Inteligente en Comanda Técnica (`/comanda/[id]?volver=...`)
+
+Para garantizar que el operador nunca sea desorientado al visualizar la comanda técnica desde diferentes puntos de trabajo del sistema:
+
+1. **Parámetro Semántico de Origen (`?volver=...`):**
+   - Al pulsar el botón de Comanda desde `/clientes` (vista dividida o historial), se genera el enlace `/comanda/[id]?volver=/clientes`.
+   - Al pulsar desde `/taller` (tablero Kanban), se genera `/comanda/[id]?volver=/taller`.
+   - Al pulsar desde el Cockpit de Inicio (`/`), se genera `/comanda/[id]?volver=/`.
+   - Al pulsar desde `/dashboard` o `/recordatorios`, se propaga su ruta respectiva.
+   - En accesos directos o sin parámetro, aplica el destino estándar `/pedidos`.
+2. **Lista Blanca y Blindaje SSR contra Redirecciones Abiertas:** En `app/comanda/[id]/comanda-vista.tsx`, el parámetro `volver` se evalúa contra un diccionario estricto (`RUTAS_RETORNO`), garantizando que destinos no autorizados o externos sean descartados automáticamente hacia `/pedidos`.
+3. **Etiquetado Dinámico de Navegación:** El botón superior izquierdo adapta su texto y destino de forma reactiva (`← Volver a Clientes`, `← Volver al Taller`, `← Volver a Inicio`, `← Volver a Pedidos`), manteniendo prefetching nativo de Next.js (`<Link />`) y compatibilidad total con impresión (`no-print`).
+
+
+
 

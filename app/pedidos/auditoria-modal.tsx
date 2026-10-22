@@ -75,7 +75,7 @@ export function AuditoriaModal({ pedidoId, numeroOrden }: Props) {
                     Registro de Auditoría — Pedido #{numeroOrden}
                   </h3>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Traza inmutable append-only de operaciones sensibles (RF-16)
+                    Traza inmutable append-only de operaciones sensibles y cambios de estado
                   </p>
                 </div>
               </div>
