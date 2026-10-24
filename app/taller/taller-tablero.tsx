@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cambiarEstadoPedido } from "@/app/pedidos/actions";
@@ -46,6 +47,7 @@ export type { PedidoTaller, PedidoTallerItem };
 type Props = {
   pedidosIniciales: PedidoTaller[];
   rolUsuario: string;
+  tabInicial?: TabEstado;
 };
 
 type TabEstado = "activos" | "recibido" | "en_produccion" | "listo";
@@ -67,22 +69,44 @@ function formatoTiempo(fechaIso: string): string {
   }
 }
 
-export function TallerTablero({ pedidosIniciales }: Props) {
-  const [tabActual, setTabActual] = useState<TabEstado>(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab") as TabEstado | null;
-      if (
-        tabParam === "activos" ||
-        tabParam === "recibido" ||
-        tabParam === "en_produccion" ||
-        tabParam === "listo"
-      ) {
-        return tabParam;
-      }
+export function TallerTablero({
+  pedidosIniciales,
+  tabInicial = "activos",
+}: Props) {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab") as TabEstado | null;
+
+  const tabValidoDesdeUrl: TabEstado | null =
+    tabParam === "activos" ||
+    tabParam === "recibido" ||
+    tabParam === "en_produccion" ||
+    tabParam === "listo"
+      ? tabParam
+      : null;
+
+  const [tabActual, setTabActual] = useState<TabEstado>(
+    tabValidoDesdeUrl ?? tabInicial,
+  );
+
+  // Sincronizar reactivamente cuando cambia la URL desde enlaces externos o tarjetas KPI
+  useEffect(() => {
+    if (tabValidoDesdeUrl) {
+      setTabActual(tabValidoDesdeUrl);
     }
-    return "activos";
-  });
+  }, [tabValidoDesdeUrl]);
+
+  const cambiarTab = (nuevaTab: TabEstado) => {
+    setTabActual(nuevaTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (nuevaTab === "activos") {
+        url.searchParams.delete("tab");
+      } else {
+        url.searchParams.set("tab", nuevaTab);
+      }
+      window.history.replaceState(null, "", url.toString());
+    }
+  };
   const [busqueda, setBusqueda] = useState("");
   const [modalCamaraAbierto, setModalCamaraAbierto] = useState(false);
   const [pedidoParaCobrar, setPedidoParaCobrar] = useState<PedidoTaller | null>(null);
@@ -363,7 +387,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
       <nav aria-label="Filtro de estados de taller" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button
           type="button"
-          onClick={() => setTabActual("activos")}
+          onClick={() => cambiarTab("activos")}
           className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("activos")}`}
         >
           <span className="text-xs font-semibold uppercase tracking-wider">Activos en Taller</span>
@@ -372,7 +396,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
 
         <button
           type="button"
-          onClick={() => setTabActual("recibido")}
+          onClick={() => cambiarTab("recibido")}
           className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("recibido")}`}
         >
           <span className="text-xs font-semibold uppercase tracking-wider">Recibido</span>
@@ -381,7 +405,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
 
         <button
           type="button"
-          onClick={() => setTabActual("en_produccion")}
+          onClick={() => cambiarTab("en_produccion")}
           className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("en_produccion")}`}
         >
           <span className="text-xs font-semibold uppercase tracking-wider">En Producción</span>
@@ -390,7 +414,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
 
         <button
           type="button"
-          onClick={() => setTabActual("listo")}
+          onClick={() => cambiarTab("listo")}
           className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("listo")}`}
         >
           <span className="text-xs font-semibold uppercase tracking-wider">Listos para Retiro</span>
