@@ -569,22 +569,46 @@
 ## 📌 Backlog de Hoja de Ruta Pendiente (Próximas Fases)
 
 - [ ] **Fase 48: Extrapolación de Vista Dividida (Master-Detail) a Páginas Candidatas**
-  - [ ] **Análisis de Idoneidad:**
-    - [ ] `/pedidos` (**Candidata Principal**): Lista a la izquierda con filtros de estado; a la derecha Ficha Viva de la orden seleccionada (ítems, medidas, acabados, saldo, botón comanda y avance sin salir de la vista).
-    - [ ] `/cuentas-por-cobrar` (**Candidata Alta**): Clientes morosos a la izquierda; a la derecha desglose de deuda, historial de pagos y registro de abono inmediato en USD/Bs.
-    - [ ] `/servicios` (**Candidata Media**): Catálogo a la izquierda; ficha de configuración, precio base y edición rápida a la derecha.
-    - [ ] *Descartadas deliberadamente:* `/taller` (requiere Kanban ancho), `/dashboard` (cuadrícula analítica) y `/pedidos/nuevo` (formulario de alta densidad).
-  - [ ] **TB-VD-01:** Implementar Vista Dividida en `/pedidos` con selección activa y ficha viva del pedido.
-  - [ ] **TB-VD-02:** Implementar Vista Dividida en `/cuentas-por-cobrar` con registro de abonos sin recarga.
+  - [x] **Fase 48A: Vista Dividida en `/pedidos` (Propuesta 1 — Master-Detail 5:7)**
+    - [x] **TB-PED-01: Componente Ficha Viva (`app/pedidos/pedido-detalle-vivo.tsx`)**
+      - [x] Cabecera de orden con `#ORD-XXXX`, badge de estado, fecha Caracas y datos de cliente con acceso directo a WhatsApp.
+      - [x] Mini-KPIs financieros en fila compacta: Total USD (y Bs a tasa), Total Abonado y Saldo Pendiente con semántica estricta.
+      - [x] Desglose técnico de renglones/servicios con dimensiones, acabados, cantidad y subtotal.
+      - [x] Botonera operativa integrada: avance de estado (`EstadoControl`), comanda (`/comanda/[id]`), WhatsApp y auditoría/anulación para rol gerencial.
+    - [x] **TB-PED-02: Vista Dividida Interactiva (`app/pedidos/pedidos-directorio-view.tsx`)**
+      - [x] Filtro superior por estados operativos con `<Tabs variant="segmented">` (`Todos`, `Recibido`, `En Producción`, `Listo`, `Entregado`).
+      - [x] Columna izquierda (5 columnas): buscador con atajo `/`, contador dinámico de órdenes, lista vertical con `max-h-[720px]`, tarjetas compactas táctiles (`active:scale-[0.98]`) y paginación por cursor.
+      - [x] Columna derecha (7 columnas): renderizado reactivo instantáneo de la ficha viva del pedido seleccionado.
+      - [x] Adaptabilidad móvil (< 1024px): alternancia fluida de lista a detalle completo con botón táctil `← Volver a lista de órdenes`.
+    - [x] **TB-PED-03: Enriquecimiento de Consulta Server Component en `app/pedidos/page.tsx`**
+      - [x] Ampliar query Supabase para incluir `pedido_items` relacionales con sus servicios, dimensiones y acabados.
+      - [x] Integrar `<PedidosDirectorioView />` conectando roles de usuario y paginación.
+    - [x] **TB-PED-04: Suite de Pruebas Unitarias TDD (`test/pedidos-vista-dividida.test.tsx`)**
+      - [x] Test de renderizado inicial y selección automática de la primera orden.
+      - [x] Test de cambio reactivo de ficha viva al seleccionar otra orden.
+      - [x] Test de filtrado por tabs de estado operativo.
+      - [x] Test de transición móvil de lista a detalle y regreso.
+    - [x] **TB-PED-05: Verificación de Calidad DoD, Inspección Visual y Sincronización Mandatoria**
+      - [x] `npm run typecheck` (0 errores) y `npm test` (100% verde — 68 suites, 389/389 tests).
+      - [x] Validación visual en navegador en resoluciones Desktop (1536x826) y Mobile (390x844).
+      - [x] Sincronización de manuales técnico y de usuario.
 
-- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI (Hallazgos de Auditoría Visual)**
-  - [ ] **TB-UI-01:** Pestañas de Taller con `<Tabs variant="segmented">` y contraste activo nítido en modo oscuro.
-  - [ ] **TB-UI-02:** Unificar formato numérico en Bolívares (`Bs. 00.000,00`) en `/dashboard` y utilitarios contables.
-  - [ ] **TB-UI-03:** Corregir jerarquía de títulos de tarjeta en `app/ayuda/page.tsx` a `variant="form"`.
-  - [ ] **TB-UI-04:** Encabezado `<SectionHeader>` y contador de registros sobre lista de `/pedidos`.
-  - [ ] **TB-UI-05:** Unificar tarjeta de filtros y exportación en `/dashboard` en una sola barra de herramientas.
-  - [ ] **TB-UI-06:** Botón primario estandarizado `+ Nueva Orden` en cabecera de `/pedidos`.
-  - [ ] **TB-UI-07:** Verificación de `pb-24` en layouts móviles para despeje de la barra de navegación inferior.
+- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI (Hallazgos de Auditoría Impeccable)**
+  - [ ] **Prioridad 1 (P1 — Inconsistencias de Experiencia de Usuario):**
+    - [ ] Pestañas de Taller con `<Tabs variant="segmented">` y contraste activo nítido en modo oscuro Tokyo Night.
+    - [ ] Unificación del formateador numérico contable en Bolívares (`Bs. 00.000,00`) con redondeo financiero estándar a exactamente 2 decimales (`half-up`).
+  - [ ] **Prioridad 2 (P2 — Jerarquía y Coherencia Estructural):**
+    - [ ] Estandarización de títulos de subsección y tarjetas en `app/ayuda/page.tsx` a `variant="form"`.
+    - [ ] Encabezados `<SectionHeader>` y contadores consistentes en todas las listas del sistema.
+    - [ ] Unificación de barra de herramientas en `/dashboard` combinando filtros y exportación.
+  - [ ] **Prioridad 3 (P3 — Pulido Fino y Micro-Detalles):**
+    - [ ] Botón primario estandarizado `+ Nueva Orden` en cabeceras.
+    - [ ] Verificación de despeje inferior móvil (`pb-24`) en todas las vistas de datos.
+  - [ ] **Ajustes 1 al 4 (Plan de Acción Recomendado de Auditoría):**
+    - [ ] Ajuste 1: Pestañas de Taller en Tokyo Night con fondo contrastado y micro-escalado.
+    - [ ] Ajuste 2: Formateador financiero universal de 2 decimales exactos en Bs y USD.
+    - [ ] Ajuste 3: Tarjetas de Ayuda alineadas al sistema `<Section>`.
+    - [ ] Ajuste 4: Barra de herramientas compacta y cohesiva en Dashboard Gerencial.
 
 - [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
   - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.

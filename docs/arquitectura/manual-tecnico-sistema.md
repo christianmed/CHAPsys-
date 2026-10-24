@@ -969,3 +969,18 @@ Para garantizar la máxima solidez en tiempo de compilación y eliminar la fragi
 
 4. **Suscripción Tipada a Realtime en Taller:**
    - La escucha de WebSocket en `app/taller/taller-tablero.tsx` tipa formalmente su carga útil con `RealtimePostgresChangesPayload<PedidoRow>`, garantizando consistencia en eventos de inserción y actualización en segundo plano.
+
+### 15.21 Arquitectura de Vista Dividida Master-Detail en Gestión de Pedidos (Propuesta 1 — Fase 48A)
+
+Para resolver la sobrecarga visual de listas monolíticas y unificar el patrón de diseño ya validado en el Directorio de Clientes:
+
+1. **Topología de Doble Panel Asimétrico (Grid 5:7):**
+   - **Columna Izquierda (5 columnas — Master):** Aloja el buscador rápido con captura USB (`PedidosBuscador`), selector de estados por pestañas segmentadas (`<Tabs variant="segmented">`), listado scrolleable de órdenes de trabajo (`max-h-[640px]`) y paginación por cursor (`<CursorPagination />`). Cada tarjeta de orden ofrece respuesta táctil instantánea (`active:scale-[0.98] transition-all touch-manipulation`) y resalta la selección activa con borde azul e iluminación Tokyo Night (`border-blue-500 bg-blue-50/50 dark:border-[#7aa2f7] dark:bg-[#1f202c]`).
+   - **Columna Derecha (7 columnas — Detail / Ficha Viva):** Renderiza en tiempo real `PedidoDetalleVivo` sin requerir transiciones de página ni recargas de red. Desglosa la cabecera de la orden con identificador `#ORD-XXXX`, estado operativo (`EstadoControl` en modo badge), fecha Caracas, tarjeta de cliente con acceso directo a WhatsApp, mini-KPIs financieros en tres cuadrantes (Total Orden, Abonado y Saldo Pendiente en USD y Bs a tasa congelada), matriz de renglones técnicos con medidas calculadas y acabados, y botonera operativa unificada (`Avanzar Estado`, `Comanda Técnica`, `Avisar WhatsApp` y `Auditoría/Anulación`).
+
+2. **Cero Latencia en Memoria (In-Memory Reactivity):**
+   - El Server Component en `app/pedidos/page.tsx` pre-carga en una sola consulta relacional optimizada los datos de la orden junto a sus `pedido_items` (con sus `servicios`), `pagos` y `tasas_cambio`. Al seleccionar cualquier orden de la columna izquierda o alternar entre pestañas segmentadas (`Todos`, `Recibidos`, `En Producción`, `Listos`, `Entregados`), el renderizado es inmediato (0ms de latencia de red).
+
+3. **Adaptabilidad Móvil Pura (< 1024px):**
+   - En viewports reducidos (móviles y tabletas compactas), la vista colapsa inteligentemente: muestra la lista de órdenes por defecto; al presionar una orden, se eleva la Ficha Viva a pantalla completa presentando el botón táctil `← Volver a lista de órdenes` (área táctil >= 44px), permitiendo un flujo de navegación sin desbordes ni parpadeos.
+
