@@ -33,36 +33,56 @@ export type PedidoTaller = {
   items: PedidoTallerItem[];
 };
 
+export type PedidoTallerItemRaw = {
+  id: string;
+  cantidad: number;
+  descripcion: string | null;
+  dimensiones: string | null;
+  acabados: string | null;
+  servicios: { nombre: string } | null;
+};
+
+export type PedidoTallerRaw = {
+  id: string | number;
+  numero_orden: number | string;
+  estado: EstadoPedido;
+  creado_en: string;
+  listo_en?: string | null;
+  entregado_en?: string | null;
+  anulado?: boolean;
+  total_usd?: number | string;
+  notas?: string | null;
+  pedido_items?: PedidoTallerItemRaw[] | null;
+  clientes?:
+    | { nombre: string; telefono: string | null }
+    | Array<{ nombre: string; telefono: string | null }>
+    | null;
+  tasas_cambio?: {
+    valor_bs_por_usd?: number | string;
+  } | null;
+  pagos?: Array<{
+    monto: number | string;
+    moneda: string;
+  }> | null;
+};
+
 /**
  * Función pura de mapeo para pedidos de taller.
  * Puede ser invocada de forma segura tanto desde Server Components como desde Client Components.
  */
-export function mapearPedidosTaller(pedidosRaw: unknown[]): PedidoTaller[] {
-  return (pedidosRaw ?? []).map((pItemRaw: unknown) => {
-    const pItem = pItemRaw as Record<string, unknown>;
-    const rawItems =
-      (pItem.pedido_items as unknown as Array<{
-        id: string;
-        cantidad: number;
-        descripcion: string | null;
-        dimensiones: string | null;
-        acabados: string | null;
-        servicios: { nombre: string } | null;
-      }>) ?? [];
+export function mapearPedidosTaller(
+  pedidosRaw: PedidoTallerRaw[] | unknown[],
+): PedidoTaller[] {
+  return ((pedidosRaw ?? []) as PedidoTallerRaw[]).map((pItem) => {
+    const rawItems: PedidoTallerItem[] = pItem.pedido_items ?? [];
 
     const clienteObj = Array.isArray(pItem.clientes)
-      ? (pItem.clientes[0] as { nombre: string; telefono: string | null } | null)
-      : (pItem.clientes as unknown as { nombre: string; telefono: string | null } | null);
+      ? (pItem.clientes[0] ?? null)
+      : (pItem.clientes ?? null);
 
-    const tasaObj = pItem.tasas_cambio as {
-      valor_bs_por_usd?: number | string;
-    } | null;
+    const tasaObj = pItem.tasas_cambio;
     const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-    const listaPagos =
-      (pItem.pagos as unknown as Array<{
-        monto: number | string;
-        moneda: string;
-      }>) ?? [];
+    const listaPagos = pItem.pagos ?? [];
 
     const totalPagadoUsd = listaPagos.reduce((acc, pago) => {
       const monto = Number(pago.monto) || 0;
@@ -81,8 +101,8 @@ export function mapearPedidosTaller(pedidosRaw: unknown[]): PedidoTaller[] {
       numero_orden: Number(pItem.numero_orden),
       estado: pItem.estado as EstadoPedido,
       creado_en: String(pItem.creado_en),
-      listo_en: (pItem.listo_en as string | null) ?? null,
-      entregado_en: (pItem.entregado_en as string | null) ?? null,
+      listo_en: pItem.listo_en ?? null,
+      entregado_en: pItem.entregado_en ?? null,
       anulado: Boolean(pItem.anulado),
       total_usd: totalUsd,
       saldo_usd: saldoUsd,

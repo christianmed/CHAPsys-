@@ -100,13 +100,14 @@ export default async function CuentasPorCobrarPage() {
       )
     `,
     )
-    .order("numero_orden", { ascending: false });
+    .order("numero_orden", { ascending: false })
+    .returns<PedidoRaw[]>();
 
   if (error) {
     console.error("Error al obtener pedidos para cuentas por cobrar:", error);
   }
 
-  const pedidos = (pedidosData as unknown as PedidoRaw[]) ?? [];
+  const pedidos = pedidosData ?? [];
 
   // Mapear al contrato que espera la lógica de negocio pura
   const pedidosMapeados: PedidoConDeudaInput[] = pedidos.map(

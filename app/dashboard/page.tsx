@@ -16,6 +16,20 @@ type Props = {
   }>;
 };
 
+type DashboardPagoQuery = {
+  id: string;
+  pedido_id: string;
+  monto: number;
+  moneda: string;
+  referencia: string | null;
+  creado_en: string;
+  tasas_cambio: { valor_bs_por_usd?: number | string } | null;
+  pedidos: {
+    numero_orden?: number;
+    clientes?: { nombre?: string } | Array<{ nombre?: string }>;
+  } | null;
+};
+
 /**
  * Dashboard gerencial: ingresos por moneda y fechas (RF-11 / T-019).
  * Restringido a usuarios con rol 'gerencial' (RF-18).
@@ -109,16 +123,12 @@ export default async function DashboardPage({ searchParams }: Props) {
     query = query.lte("creado_en", fechaHasta);
   }
 
-  const { data: pagosRaw } = await query;
+  const { data: pagosRaw } = await query.returns<DashboardPagoQuery[]>();
 
   const pagosMapeados: PagoMétrica[] = (pagosRaw ?? []).map((p) => {
-    const tasaObj = p.tasas_cambio as { valor_bs_por_usd?: number | string } | null;
+    const tasaObj = p.tasas_cambio;
     const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-
-    const pedidoObj = p.pedidos as unknown as {
-      numero_orden?: number;
-      clientes?: { nombre?: string } | Array<{ nombre?: string }>;
-    } | null;
+    const pedidoObj = p.pedidos;
 
     const clienteData = Array.isArray(pedidoObj?.clientes)
       ? pedidoObj?.clientes[0]

@@ -32,10 +32,13 @@ import {
   obtenerSiguienteEstadoSugerido,
 } from "@/lib/pedidos/estados";
 import { obtenerEstilosTarjetaTaller } from "@/lib/taller/estilos-tarjeta";
+import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import type { PedidoRow } from "@/types/database";
 import {
   mapearPedidosTaller,
   type PedidoTaller,
   type PedidoTallerItem,
+  type PedidoTallerRaw,
 } from "@/lib/pedidos/taller-mapper";
 
 export type { PedidoTaller, PedidoTallerItem };
@@ -136,7 +139,8 @@ export function TallerTablero({ pedidosIniciales }: Props) {
         `,
         )
         .eq("anulado", false)
-        .order("creado_en", { ascending: true });
+        .order("creado_en", { ascending: true })
+        .returns<PedidoTallerRaw[]>();
 
       if (pedidosRaw) {
         setPedidos(mapearPedidosTaller(pedidosRaw));
@@ -159,7 +163,7 @@ export function TallerTablero({ pedidosIniciales }: Props) {
           schema: "public",
           table: "pedidos",
         },
-        () => {
+        (_payload: RealtimePostgresChangesPayload<PedidoRow>) => {
           recargarPedidosCliente();
         },
       )

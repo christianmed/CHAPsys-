@@ -273,6 +273,18 @@ export async function cambiarEstadoPedido(
 
   const rol = perfil?.rol ?? "operativo";
 
+  type PedidoEstadoCambioQuery = {
+    id: string;
+    cliente_id: string;
+    estado: EstadoPedido;
+    listo_en: string | null;
+    entregado_en: string | null;
+    anulado: boolean;
+    total_usd: number;
+    tasas_cambio: { valor_bs_por_usd: number } | null;
+    pagos: Array<{ monto: number; moneda: string }>;
+  };
+
   // Consultar estado actual del pedido con datos de cobranza si pasa a entregado
   const { data: pedido, error: errorPedido } = await supabase
     .from("pedidos")
@@ -288,7 +300,8 @@ export async function cambiarEstadoPedido(
       pagos ( monto, moneda )
     `)
     .eq("id", pedidoId)
-    .maybeSingle();
+    .maybeSingle()
+    .returns<PedidoEstadoCambioQuery>();
 
   if (errorPedido || !pedido) {
     return { ok: false, error: "El pedido solicitado no existe." };
@@ -297,13 +310,8 @@ export async function cambiarEstadoPedido(
   // Calcular saldo pendiente si se intenta entregar
   let saldoPendienteUsd: number | undefined = undefined;
   if (nuevoEstado === "entregado") {
-    const tasaObj = pedido.tasas_cambio as { valor_bs_por_usd?: number | string } | null;
-    const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-    const listaPagos =
-      (pedido.pagos as unknown as Array<{
-        monto: number | string;
-        moneda: string;
-      }>) ?? [];
+    const tasaValor = Number(pedido.tasas_cambio?.valor_bs_por_usd) || 40.0;
+    const listaPagos = pedido.pagos ?? [];
 
     const totalPagadoUsd = listaPagos.reduce((acc, pago) => {
       const monto = Number(pago.monto) || 0;
@@ -317,7 +325,7 @@ export async function cambiarEstadoPedido(
 
   // Validar transición con la máquina de estados
   const validacion = validarCambioEstado({
-    estadoActual: pedido.estado as EstadoPedido,
+    estadoActual: pedido.estado,
     nuevoEstado,
     rolUsuario: rol,
     motivoCancelacion,
@@ -545,7 +553,9 @@ export async function anularPedidoConAuditoria(
  * Consulta la traza histórica de auditoría para un pedido (RF-16 / T-024).
  * Solo usuarios gerenciales tienen acceso de lectura (RLS: auditoria_lectura_gerencial).
  */
-export async function consultarAuditoriaPedido(pedidoId: string) {
+export async function consultarAuditoriaPedido(
+  pedidoId: string,
+): Promise<import("@/types/database").AuditoriaRow[]> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -563,7 +573,8 @@ export async function consultarAuditoriaPedido(pedidoId: string) {
     )
     .eq("entidad", "pedido")
     .eq("entidad_id", pedidoId)
-    .order("fecha", { ascending: false });
+    .order("fecha", { ascending: false })
+    .returns<import("@/types/database").AuditoriaRow[]>();
 
   return data ?? [];
 }

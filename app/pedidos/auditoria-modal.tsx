@@ -42,7 +42,7 @@ export function AuditoriaModal({ pedidoId, numeroOrden }: Props) {
     setAbierto(true);
     startTransition(async () => {
       const data = await consultarAuditoriaPedido(pedidoId);
-      setEventos(data as unknown as EventoAudit[]);
+      setEventos(data);
     });
   };
 

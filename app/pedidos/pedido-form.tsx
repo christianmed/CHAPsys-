@@ -22,6 +22,11 @@ import {
   calcularCobranzaInicial,
   type MonedaCobranza,
 } from "./cobranza";
+import {
+  calcularSubtotalItem,
+  calcularTotalRenglones,
+  formatearMonedaUsd,
+} from "@/lib/pedidos/calculos-renglones";
 import { type ItemPedidoEntrada } from "./validaciones";
 
 type ClienteOpcion = {
@@ -175,15 +180,7 @@ export function PedidoForm({
     );
   };
 
-  const totalCalculado = items.reduce((acc, it) => {
-    const cant =
-      typeof it.cantidad === "number" ? it.cantidad : Number(it.cantidad) || 0;
-    const precio =
-      typeof it.precio_usd === "number"
-        ? it.precio_usd
-        : Number(it.precio_usd) || 0;
-    return acc + (cant > 0 && precio >= 0 ? cant * precio : 0);
-  }, 0);
+  const totalCalculado = calcularTotalRenglones(items);
 
   const cobranzaCalculo = calcularCobranzaInicial(
     totalCalculado,
@@ -295,8 +292,7 @@ export function PedidoForm({
 
         <div className="divide-y divide-zinc-200 dark:divide-[#24283b]">
           {items.map((item, idx) => {
-            const subtotal =
-              (Number(item.cantidad) || 0) * (Number(item.precio_usd) || 0);
+            const subtotal = calcularSubtotalItem(item.cantidad, item.precio_usd);
 
             const errServicio = estado.errores?.[`items[${idx}].servicio_id`];
             const errCantidad = estado.errores?.[`items[${idx}].cantidad`];
@@ -465,7 +461,7 @@ export function PedidoForm({
                     <p className="mt-1 text-right text-xs text-zinc-500 dark:text-zinc-400">
                       Subtotal:{" "}
                       <span className="font-semibold text-zinc-900 dark:text-zinc-100">
-                        ${subtotal.toFixed(2)}
+                        {formatearMonedaUsd(subtotal)}
                       </span>
                     </p>
                   </div>
