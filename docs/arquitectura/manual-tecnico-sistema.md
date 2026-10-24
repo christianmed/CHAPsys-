@@ -253,6 +253,22 @@ Para evitar la sobrecarga de consultas sin límite en `/pedidos` y la restricci�
 
 ---
 
+### 5.6 Sistema de Contenedores de Sección y Ritmo Visual Estandarizado (`components/ui/section.tsx`)
+
+Para erradicar la deriva de espaciados verticales (*margin drift*) y garantizar consistencia visual en pantallas de escritorio y teléfonos móviles bajo las directrices de `design-taste-frontend` e `Impeccable`:
+
+#### Justificación y Principios Arquitectónicos:
+- **Separación Título → Contenido Estricta:** Bloqueada de forma inmutable a `mb-2.5 sm:mb-3` (10px a 12px), evitando que los encabezados queden despegados o arbitrariamente pegados a sus elementos hijos.
+- **Enfoque Compuesto (Compound Pattern):**
+  - **`<SectionHeader />`:** Primitiva atómica pura para encabezados contextuales, subcolumnas de grids (ej. Cockpit 8/4 cols), tarjetas complejas y modales sin inyectar contenedores `<div>` no deseados.
+  - **`<Section />`:** Contenedor semántico de primer nivel (`<section aria-labelledby="...">`) que asocia automáticamente el id del encabezado con accesibilidad ARIA e integra `<SectionHeader />` con sus hijos.
+- **Adaptabilidad Móvil (Anti-Overflow):** Flexbox adaptativo con `flex-wrap` y `gap-2.5` que previene el truncamiento o desborde horizontal de botones o badges cuando se visualiza en pantallas angostas (< 400px).
+- **Variantes Semánticas:**
+  - `default`: Tipografía en mayúsculas tenues (`text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500`) para secciones principales.
+  - `subtle`: Tipografía neutra de peso intermedio (`text-xs font-bold text-zinc-800 dark:text-zinc-200`) para subencabezados de columnas operativas internas.
+
+---
+
 ## 6. Motor de Tasas de Cambio, Doble Vigencia y Automatización (Cron)
 
 APSys cuenta con un motor autónomo de tasas de cambio diseñado específicamente para la dinámica comercial y cambiaria de Venezuela (BCV).
