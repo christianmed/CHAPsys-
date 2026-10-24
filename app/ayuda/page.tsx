@@ -13,6 +13,7 @@ import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Section, SectionHeader } from "@/components/ui/section";
 
 export const instant = false;
 
@@ -67,12 +68,17 @@ export default async function AyudaPage() {
         {/* Sección 1: Perfil Mostrador y Recepción */}
         <Card className="p-6">
           <section aria-labelledby="perfil-mostrador">
-            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3 dark:border-[#24283b]">
-              <Clock className="size-5 text-[#3b5998] dark:text-[#7aa2f7]" />
-              <h2 id="perfil-mostrador" className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                1. Mostrador y Recepción (Registro &lt; 2 minutos)
-              </h2>
-            </div>
+            <SectionHeader
+              level={2}
+              id="perfil-mostrador"
+              className="border-b border-zinc-100 pb-3 dark:border-[#24283b]"
+              title={
+                <span className="flex items-center gap-2 text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                  <Clock className="size-5 text-[#3b5998] dark:text-[#7aa2f7]" />
+                  <span>1. Mostrador y Recepción (Registro &lt; 2 minutos)</span>
+                </span>
+              }
+            />
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div className="space-y-2 rounded-xl bg-zinc-50 p-4 dark:border dark:border-[#24283b] dark:bg-[#1f202c]">
@@ -99,12 +105,17 @@ export default async function AyudaPage() {
         {/* Sección 2: Perfil Taller y Operarios */}
         <Card className="p-6">
           <section aria-labelledby="perfil-taller">
-            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3 dark:border-[#24283b]">
-              <Flame className="size-5 text-[#966b24] dark:text-[#e0af68]" />
-              <h2 id="perfil-taller" className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                2. Taller y Producción (Tablero Táctil)
-              </h2>
-            </div>
+            <SectionHeader
+              level={2}
+              id="perfil-taller"
+              className="border-b border-zinc-100 pb-3 dark:border-[#24283b]"
+              title={
+                <span className="flex items-center gap-2 text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                  <Flame className="size-5 text-[#966b24] dark:text-[#e0af68]" />
+                  <span>2. Taller y Producción (Tablero Táctil)</span>
+                </span>
+              }
+            />
 
             <ul className="mt-4 space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
               <li className="flex items-start gap-2">
@@ -132,12 +143,17 @@ export default async function AyudaPage() {
         {/* Sección 3: Perfil Gerencial */}
         <Card className="p-6">
           <section aria-labelledby="perfil-gerencial">
-            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3 dark:border-[#24283b]">
-              <TrendingUp className="size-5 text-[#2e6237] dark:text-[#9ece6a]" />
-              <h2 id="perfil-gerencial" className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-                3. Gerencia y Finanzas
-              </h2>
-            </div>
+            <SectionHeader
+              level={2}
+              id="perfil-gerencial"
+              className="border-b border-zinc-100 pb-3 dark:border-[#24283b]"
+              title={
+                <span className="flex items-center gap-2 text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100">
+                  <TrendingUp className="size-5 text-[#2e6237] dark:text-[#9ece6a]" />
+                  <span>3. Gerencia y Finanzas</span>
+                </span>
+              }
+            />
 
             <div className="mt-4 grid gap-3 text-xs text-zinc-600 sm:grid-cols-3 dark:text-zinc-300">
               <div className="rounded-xl border border-zinc-200 p-3 dark:border-[#24283b] dark:bg-[#1f202c]">

@@ -17,6 +17,7 @@ import { useActionState, useId, useMemo, useState } from "react";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
+import { SectionHeader } from "@/components/ui/section";
 import { crearPedido, type EstadoFormularioPedido } from "./actions";
 import {
   calcularCobranzaInicial,
@@ -236,22 +237,24 @@ export function PedidoForm({
 
       {/* SECCIÓN CLIENTE */}
       <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <label
-            htmlFor={`${formId}-cliente`}
-            className="text-base font-semibold text-zinc-900 dark:text-zinc-50"
-          >
-            Cliente <span className="text-red-500">*</span>
-          </label>
-          <Button
-            href="/clientes/nuevo"
-            variant="outline"
-            size="md"
-            icon={UserPlus}
-          >
-            Nuevo Cliente
-          </Button>
-        </div>
+        <SectionHeader
+          variant="form"
+          title={
+            <span>
+              Cliente <span className="text-red-500">*</span>
+            </span>
+          }
+          action={
+            <Button
+              href="/clientes/nuevo"
+              variant="outline"
+              size="md"
+              icon={UserPlus}
+            >
+              Nuevo Cliente
+            </Button>
+          }
+        />
 
         <div>
           <CustomSelect
@@ -281,14 +284,19 @@ export function PedidoForm({
 
       {/* SECCIÓN SERVICIOS / ÍTEMS */}
       <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-            Servicios y acabados <span className="text-red-500">*</span>
-          </h2>
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
-            {items.length} {items.length === 1 ? "ítem" : "ítems"}
-          </span>
-        </div>
+        <SectionHeader
+          variant="form"
+          title={
+            <span>
+              Servicios y acabados <span className="text-red-500">*</span>
+            </span>
+          }
+          badge={
+            <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal">
+              {items.length} {items.length === 1 ? "ítem" : "ítems"}
+            </span>
+          }
+        />
 
         <div className="divide-y divide-zinc-200 dark:divide-[#24283b]">
           {items.map((item, idx) => {
@@ -537,29 +545,34 @@ export function PedidoForm({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 pb-4 dark:border-[#24283b]">
-          <div className="flex items-center gap-2.5">
-            <CreditCard className="size-5 text-zinc-900 dark:text-[#7aa2f7]" />
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-              Cobranza inicial (Abono)
-            </h2>
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            <input
-              type="checkbox"
-              checked={registrarAbono}
-              onChange={(e) => {
-                setRegistrarAbono(e.target.checked);
-                if (!e.target.checked) {
-                  setAbonoMonto("");
-                  setAbonoReferencia("");
-                }
-              }}
-              className="size-4 accent-[#7aa2f7] dark:accent-[#7aa2f7]"
-            />
-            Registrar abono en recepción
-          </label>
+        <div className="border-b border-zinc-100 pb-3 dark:border-[#24283b]">
+          <SectionHeader
+            variant="form"
+            className="mb-0 sm:mb-0"
+            title={
+              <span className="flex items-center gap-2.5">
+                <CreditCard className="size-5 text-zinc-900 dark:text-[#7aa2f7]" />
+                <span>Cobranza inicial (Abono)</span>
+              </span>
+            }
+            action={
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <input
+                  type="checkbox"
+                  checked={registrarAbono}
+                  onChange={(e) => {
+                    setRegistrarAbono(e.target.checked);
+                    if (!e.target.checked) {
+                      setAbonoMonto("");
+                      setAbonoReferencia("");
+                    }
+                  }}
+                  className="size-4 accent-[#7aa2f7] dark:accent-[#7aa2f7]"
+                />
+                Registrar abono en recepción
+              </label>
+            }
+          />
         </div>
 
         {registrarAbono ? (
