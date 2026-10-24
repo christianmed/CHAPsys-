@@ -19,6 +19,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SectionHeader } from "@/components/ui/section";
 import { ClientesBuscador } from "./clientes-buscador";
 import { actualizarClienteRapido } from "./actions";
 
@@ -213,18 +214,19 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Columna Izquierda: Lista de Selección de Contactos */}
           <div
-            className={`lg:col-span-5 space-y-2 ${
+            className={`lg:col-span-5 ${
               mostrarDetalleMovil ? "hidden lg:block" : "block"
             }`}
           >
-            <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Contactos ({listaClientes.length})
-              </span>
-              <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-                Toca para inspeccionar ficha
-              </span>
-            </div>
+            <SectionHeader
+              className="px-1"
+              title={`Contactos (${listaClientes.length})`}
+              action={
+                <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                  Toca para inspeccionar ficha
+                </span>
+              }
+            />
 
             <div className="space-y-2 max-h-[640px] overflow-y-auto scrollbar-none pr-1">
               {listaClientes.map((cliente) => {
@@ -434,14 +436,14 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                     )}
 
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                          Órdenes de Trabajo Recientes
-                        </span>
-                        <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
-                          Comanda técnica y estado
-                        </span>
-                      </div>
+                      <SectionHeader
+                        title="Órdenes de Trabajo Recientes"
+                        action={
+                          <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                            Comanda técnica y estado
+                          </span>
+                        }
+                      />
 
                       {clienteSeleccionado.pedidos &&
                       clienteSeleccionado.pedidos.length > 0 ? (

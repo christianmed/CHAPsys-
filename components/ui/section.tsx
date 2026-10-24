@@ -1,6 +1,6 @@
 import React, { useId, type ReactNode } from "react";
 
-export type SectionHeaderVariant = "default" | "subtle";
+export type SectionHeaderVariant = "default" | "subtle" | "form";
 
 export interface SectionHeaderProps {
   /**
@@ -71,9 +71,11 @@ export function SectionHeader({
   const HeadingTag = level === 3 ? "h3" : "h2";
 
   const titleStyles =
-    variant === "subtle"
-      ? "text-xs font-bold text-zinc-800 dark:text-zinc-200"
-      : "text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500";
+    variant === "form"
+      ? "text-base font-semibold text-zinc-900 dark:text-zinc-50"
+      : variant === "subtle"
+        ? "text-xs font-bold text-zinc-800 dark:text-zinc-200"
+        : "text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500";
 
   return (
     <div

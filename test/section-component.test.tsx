@@ -51,6 +51,17 @@ describe("Section & SectionHeader Components", () => {
       );
       expect(screen.getByRole("heading", { name: /columna secundaria/i })).toBeInTheDocument();
     });
+
+    it("soporta variante form para títulos de bloques en formularios operativos", () => {
+      render(
+        <SectionHeader
+          title="Servicios y acabados"
+          variant="form"
+        />,
+      );
+      const heading = screen.getByRole("heading", { name: /servicios y acabados/i });
+      expect(heading).toHaveClass("text-base", "font-semibold");
+    });
   });
 
   describe("Section", () => {
