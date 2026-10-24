@@ -6,6 +6,7 @@ import {
   Flame,
   MessageCircle,
   Package,
+  PackageCheck,
   Plus,
   Printer,
   Tag,
@@ -200,13 +201,6 @@ export default async function Home() {
             <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
               Estado de Producción en Vivo
             </h2>
-            <Link
-              href="/taller"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
-            >
-              <span>Ver tablero kanban</span>
-              <ArrowRight className="size-3" />
-            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -256,14 +250,9 @@ export default async function Home() {
             ========================================================================= */}
         <section aria-label="Cockpit operativo" className="space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-                Cockpit Operativo en Tiempo Real
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Órdenes listas para retiro, trabajos en producción y flujo reciente de cobranzas.
-              </p>
-            </div>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              Cockpit Operativo en Tiempo Real
+            </h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -271,18 +260,12 @@ export default async function Home() {
             <div className="lg:col-span-8 space-y-3">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
+                  <PackageCheck className="size-3.5 text-blue-600 dark:text-[#7aa2f7]" />
                   <span>Despachos y Trabajos Listos</span>
                   <Badge variant="neutral" size="sm">
                     {pedidosDespacho.length} activas
                   </Badge>
                 </span>
-                <Link
-                  href="/taller"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 dark:text-[#7aa2f7] dark:hover:text-blue-300"
-                >
-                  <span>Ver taller kanban</span>
-                  <ArrowRight className="size-3" />
-                </Link>
               </div>
 
               {pedidosDespacho.length === 0 ? (
@@ -473,10 +456,10 @@ export default async function Home() {
         {/* =========================================================================
             4. ACCESOS DIRECTOS COMPACTOS A MÓDULOS DE GESTIÓN
             ========================================================================= */}
-        <section aria-label="Accesos rápidos" className="space-y-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+        <section aria-label="Accesos rápidos" className="space-y-3 pt-2">
+          <h2 className="block text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">
             Navegación Rápida
-          </span>
+          </h2>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Card
               href="/pedidos"
