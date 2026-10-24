@@ -5,7 +5,7 @@ export type TabItem = {
   key: string;
   label: ReactNode;
   icon?: LucideIcon;
-  badge?: ReactNode;
+  badge?: ReactNode | ((isActive: boolean) => ReactNode);
 };
 
 export type TabsProps = {
@@ -44,6 +44,8 @@ export function Tabs({
         {items.map((tab) => {
           const isActive = tab.key === activeKey;
           const Icon = tab.icon;
+          const badgeNode =
+            typeof tab.badge === "function" ? tab.badge(isActive) : tab.badge;
 
           return (
             <button
@@ -60,7 +62,7 @@ export function Tabs({
             >
               {Icon && <Icon className="size-3.5 shrink-0" />}
               <span className="truncate">{tab.label}</span>
-              {tab.badge && <span className="ml-0.5 shrink-0">{tab.badge}</span>}
+              {badgeNode && <span className="ml-0.5 shrink-0">{badgeNode}</span>}
             </button>
           );
         })}
@@ -76,6 +78,8 @@ export function Tabs({
       {items.map((tab) => {
         const isActive = tab.key === activeKey;
         const Icon = tab.icon;
+        const badgeNode =
+          typeof tab.badge === "function" ? tab.badge(isActive) : tab.badge;
 
         return (
           <button
@@ -92,7 +96,7 @@ export function Tabs({
           >
             {Icon && <Icon className="size-3.5 shrink-0" />}
             <span className="truncate">{tab.label}</span>
-            {tab.badge && <span className="ml-0.5 shrink-0">{tab.badge}</span>}
+            {badgeNode && <span className="ml-0.5 shrink-0">{badgeNode}</span>}
           </button>
         );
       })}

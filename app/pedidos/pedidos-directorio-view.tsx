@@ -89,56 +89,76 @@ export function PedidosDirectorioView({
   const tabItems: TabItem[] = [
     {
       key: "todos",
-      label: (
-        <span className="flex items-center gap-1.5">
-          <span>Todos</span>
-          <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.2 text-[10px] font-bold text-zinc-700 dark:bg-[#24283b] dark:text-zinc-300">
-            {conteos.todos}
-          </span>
+      label: "Todos",
+      badge: (isActive) => (
+        <span
+          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+            isActive
+              ? "bg-white/20 text-white"
+              : "bg-white text-zinc-900 border border-zinc-200/90 shadow-2xs dark:bg-[#1f202c] dark:border-[#2f3654] dark:text-[#f8fafc]"
+          }`}
+        >
+          {conteos.todos}
         </span>
       ),
     },
     {
       key: "recibido",
-      label: (
-        <span className="flex items-center gap-1.5">
-          <span>Recibidos</span>
-          <span className="rounded-full bg-blue-100 px-1.5 py-0.2 text-[10px] font-bold text-blue-800 dark:bg-blue-950/60 dark:text-[#7aa2f7]">
-            {conteos.recibido}
-          </span>
+      label: "Recibidos",
+      badge: (isActive) => (
+        <span
+          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+            isActive
+              ? "bg-white/20 text-white"
+              : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-[#7aa2f7]"
+          }`}
+        >
+          {conteos.recibido}
         </span>
       ),
     },
     {
       key: "en_produccion",
-      label: (
-        <span className="flex items-center gap-1.5">
-          <span>En Producción</span>
-          <span className="rounded-full bg-amber-100 px-1.5 py-0.2 text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-[#e0af68]">
-            {conteos.en_produccion}
-          </span>
+      label: "En Producción",
+      badge: (isActive) => (
+        <span
+          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+            isActive
+              ? "bg-white/20 text-white"
+              : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-[#e0af68]"
+          }`}
+        >
+          {conteos.en_produccion}
         </span>
       ),
     },
     {
       key: "listo",
-      label: (
-        <span className="flex items-center gap-1.5">
-          <span>Listos</span>
-          <span className="rounded-full bg-emerald-100 px-1.5 py-0.2 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950/60 dark:text-[#9ece6a]">
-            {conteos.listo}
-          </span>
+      label: "Listos",
+      badge: (isActive) => (
+        <span
+          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+            isActive
+              ? "bg-white/20 text-white"
+              : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-[#9ece6a]"
+          }`}
+        >
+          {conteos.listo}
         </span>
       ),
     },
     {
       key: "entregado",
-      label: (
-        <span className="flex items-center gap-1.5">
-          <span>Entregados</span>
-          <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.2 text-[10px] font-bold text-zinc-700 dark:bg-[#24283b] dark:text-zinc-300">
-            {conteos.entregado}
-          </span>
+      label: "Entregados",
+      badge: (isActive) => (
+        <span
+          className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+            isActive
+              ? "bg-white/20 text-white"
+              : "bg-violet-100 text-violet-800 border border-violet-200/50 dark:bg-violet-950/60 dark:text-[#bb9af7] dark:border-violet-900/40"
+          }`}
+        >
+          {conteos.entregado}
         </span>
       ),
     },
