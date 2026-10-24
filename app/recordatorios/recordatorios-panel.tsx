@@ -133,19 +133,49 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
             {
               key: "todos",
               label: "Todos los listos",
-              badge: <Badge variant="neutral" size="sm">{totalListos}</Badge>,
+              badge: (isActive) => (
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-white text-zinc-900 border border-zinc-200/90 shadow-2xs dark:bg-[#1f202c] dark:border-[#2f3654] dark:text-[#f8fafc]"
+                  }`}
+                >
+                  {totalListos}
+                </span>
+              ),
             },
             {
               key: "atencion_48h",
               label: "Atención (≥ 48 h)",
               icon: AlertTriangle,
-              badge: <Badge variant="warning" size="sm">{conteoAtencion}</Badge>,
+              badge: (isActive) => (
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-[#e0af68]"
+                  }`}
+                >
+                  {conteoAtencion}
+                </span>
+              ),
             },
             {
               key: "urgente_72h",
               label: "Urgente (≥ 72 h)",
               icon: AlertCircle,
-              badge: <Badge variant="danger" size="sm">{conteoUrgente}</Badge>,
+              badge: (isActive) => (
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-rose-100 text-rose-900 dark:bg-rose-950/60 dark:text-[#f7768e]"
+                  }`}
+                >
+                  {conteoUrgente}
+                </span>
+              ),
             },
           ]}
           activeKey={filtro}
