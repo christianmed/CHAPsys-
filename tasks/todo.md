@@ -577,6 +577,15 @@
   - [ ] **TB-VD-01:** Implementar Vista Dividida en `/pedidos` con selección activa y ficha viva del pedido.
   - [ ] **TB-VD-02:** Implementar Vista Dividida en `/cuentas-por-cobrar` con registro de abonos sin recarga.
 
+- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI (Hallazgos de Auditoría Visual)**
+  - [ ] **TB-UI-01:** Pestañas de Taller con `<Tabs variant="segmented">` y contraste activo nítido en modo oscuro.
+  - [ ] **TB-UI-02:** Unificar formato numérico en Bolívares (`Bs. 00.000,00`) en `/dashboard` y utilitarios contables.
+  - [ ] **TB-UI-03:** Corregir jerarquía de títulos de tarjeta en `app/ayuda/page.tsx` a `variant="form"`.
+  - [ ] **TB-UI-04:** Encabezado `<SectionHeader>` y contador de registros sobre lista de `/pedidos`.
+  - [ ] **TB-UI-05:** Unificar tarjeta de filtros y exportación en `/dashboard` en una sola barra de herramientas.
+  - [ ] **TB-UI-06:** Botón primario estandarizado `+ Nueva Orden` en cabecera de `/pedidos`.
+  - [ ] **TB-UI-07:** Verificación de `pb-24` en layouts móviles para despeje de la barra de navegación inferior.
+
 - [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
   - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.
   - [x] **TB-ARQ-02:** Reemplazar las 15 ocurrencias de `as unknown as` por tipos inferidos seguros (`.returns<T[]>()` y ampliación de DOM API para antorcha).
