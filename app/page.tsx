@@ -24,6 +24,7 @@ import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Section, SectionHeader } from "@/components/ui/section";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
 
 export const instant = false;
@@ -196,13 +197,7 @@ export default async function Home() {
         {/* =========================================================================
             2. KPIS EN VIVO DE PRODUCCIÓN (TALLER)
             ========================================================================= */}
-        <section aria-label="Métricas del taller" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              Estado de Producción en Vivo
-            </h2>
-          </div>
-
+        <Section title="Estado de Producción en Vivo">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {/* Activos en taller */}
             <KpiCard
@@ -243,30 +238,30 @@ export default async function Home() {
               href="/taller?tab=listo"
             />
           </div>
-        </section>
+        </Section>
 
         {/* =========================================================================
             3. COCKPIT OPERATIVO EN VIVO: DESPACHOS Y FEED DE ACTIVIDAD
             ========================================================================= */}
-        <section aria-label="Cockpit operativo" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-              Cockpit Operativo en Tiempo Real
-            </h2>
-          </div>
-
+        <Section title="Cockpit Operativo en Tiempo Real">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Columna Principal (8): Despachos y Trabajos Listos */}
-            <div className="lg:col-span-8 space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                  <PackageCheck className="size-3.5 text-blue-600 dark:text-[#7aa2f7]" />
-                  <span>Despachos y Trabajos Listos</span>
+            <div className="lg:col-span-8">
+              <SectionHeader
+                level={3}
+                variant="subtle"
+                title={
+                  <>
+                    <PackageCheck className="size-3.5 text-blue-600 dark:text-[#7aa2f7]" />
+                    <span>Despachos y Trabajos Listos</span>
+                  </>
+                }
+                badge={
                   <Badge variant="neutral" size="sm">
                     {pedidosDespacho.length} activas
                   </Badge>
-                </span>
-              </div>
+                }
+              />
 
               {pedidosDespacho.length === 0 ? (
                 <Card className="p-8 text-center border-dashed">
@@ -380,20 +375,26 @@ export default async function Home() {
             </div>
 
             {/* Columna Lateral (4): Feed de Cobranza y Movimientos Recientes */}
-            <div className="lg:col-span-4 space-y-3">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                  <Wallet className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
-                  <span>Cobranza Reciente</span>
-                </span>
-                <Link
-                  href="/cuentas-por-cobrar"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#f8fafc]"
-                >
-                  <span>Cuentas</span>
-                  <ArrowRight className="size-3" />
-                </Link>
-              </div>
+            <div className="lg:col-span-4">
+              <SectionHeader
+                level={3}
+                variant="subtle"
+                title={
+                  <>
+                    <Wallet className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
+                    <span>Cobranza Reciente</span>
+                  </>
+                }
+                action={
+                  <Link
+                    href="/cuentas-por-cobrar"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#f8fafc]"
+                  >
+                    <span>Cuentas</span>
+                    <ArrowRight className="size-3" />
+                  </Link>
+                }
+              />
 
               <Card className="p-4 space-y-3">
                 {ultimosPagosRaw && ultimosPagosRaw.length > 0 ? (
@@ -451,15 +452,12 @@ export default async function Home() {
               </Card>
             </div>
           </div>
-        </section>
+        </Section>
 
         {/* =========================================================================
             4. ACCESOS DIRECTOS COMPACTOS A MÓDULOS DE GESTIÓN
             ========================================================================= */}
-        <section aria-label="Accesos rápidos" className="space-y-3 pt-2">
-          <h2 className="block text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">
-            Navegación Rápida
-          </h2>
+        <Section title="Navegación Rápida">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Card
               href="/pedidos"
@@ -525,7 +523,7 @@ export default async function Home() {
               <ArrowRight className="size-3.5 text-zinc-400" />
             </Card>
           </div>
-        </section>
+        </Section>
 
         {/* =========================================================================
             5. SECCIÓN GERENCIAL Y FINANCIERA (exclusiva para rol gerencial)
