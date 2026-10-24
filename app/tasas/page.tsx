@@ -63,7 +63,8 @@ export default async function TasasPage() {
     supabase
       .from("tasas_cambio")
       .select("id, valor_bs_por_usd, vigente_desde, creado_en")
-      .order("vigente_desde", { ascending: false }),
+      .order("vigente_desde", { ascending: false })
+      .returns<TasaRaw[]>(),
     obtenerTasasBcvCompletas().catch(() => null),
   ]);
 
@@ -72,14 +73,12 @@ export default async function TasasPage() {
     console.error("Error al consultar tasas_cambio:", tasasRes.error);
   }
 
-  const historial: TasaHistorica[] = ((tasasData ?? []) as unknown as TasaRaw[]).map(
-    (t) => ({
-      id: t.id,
-      valor_bs_por_usd: Number(t.valor_bs_por_usd),
-      vigente_desde: t.vigente_desde,
-      creado_en: t.creado_en,
-    }),
-  );
+  const historial: TasaHistorica[] = (tasasData ?? []).map((t) => ({
+    id: t.id,
+    valor_bs_por_usd: Number(t.valor_bs_por_usd),
+    vigente_desde: t.vigente_desde,
+    creado_en: t.creado_en,
+  }));
 
   const ahora = new Date();
   const tasaVigente = obtenerTasaVigenteParaFecha(historial, ahora);

@@ -9,6 +9,23 @@ import { RecordatoriosPanel } from "./recordatorios-panel";
 
 export const instant = false;
 
+type PedidoRecordatorioRaw = {
+  id: string;
+  numero_orden: number;
+  estado: string;
+  total_usd: number | string;
+  creado_en: string;
+  listo_en: string | null;
+  anulado: boolean;
+  cliente_id: string;
+  clientes:
+    | { nombre: string; telefono: string | null }
+    | Array<{ nombre: string; telefono: string | null }>
+    | null;
+  pagos: Array<{ monto: number | string; moneda: string }> | null;
+  tasas_cambio: { valor_bs_por_usd?: number | string } | null;
+};
+
 /**
  * Panel de recordatorios para pedidos listos sin retirar (RF-09 / T-016).
  * Alertas automáticas para órdenes con 48 h (atención) o 72 h (urgente) en espera.
@@ -50,18 +67,18 @@ export default async function RecordatoriosPage() {
     )
     .eq("estado", "listo")
     .eq("anulado", false)
-    .order("listo_en", { ascending: true });
+    .order("listo_en", { ascending: true })
+    .returns<PedidoRecordatorioRaw[]>();
 
   const ahora = new Date();
 
   const pedidosListos: PedidoListoRecordatorio[] = (pedidosRaw ?? []).map((p) => {
     const clienteObj = Array.isArray(p.clientes)
-      ? p.clientes[0]
-      : (p.clientes as unknown as { nombre: string; telefono: string | null } | null);
+      ? (p.clientes[0] ?? null)
+      : p.clientes;
 
-    const tasaObj = p.tasas_cambio as { valor_bs_por_usd?: number | string } | null;
-    const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-    const listaPagos = (p.pagos as unknown as Array<{ monto: number | string; moneda: string }>) ?? [];
+    const tasaValor = Number(p.tasas_cambio?.valor_bs_por_usd) || 40.0;
+    const listaPagos = p.pagos ?? [];
 
     const totalPagadoUsd = listaPagos.reduce((acc, pago) => {
       const monto = Number(pago.monto) || 0;

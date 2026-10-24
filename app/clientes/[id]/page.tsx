@@ -83,10 +83,11 @@ export default async function EditarClientePage({
       pedido_items (
         id
       )
-    `,
+    `
     )
     .eq("cliente_id", id)
-    .order("numero_orden", { ascending: false });
+    .order("numero_orden", { ascending: false })
+    .returns<PedidoRaw[]>();
 
   // 3. Tasas de cambio históricas para congelamiento de abonos
   const { data: tasasData } = await supabase
@@ -100,9 +101,7 @@ export default async function EditarClientePage({
     }
   }
 
-  const pedidosMapeados: PedidoHistorialInput[] = (
-    (pedidosData ?? []) as unknown as PedidoRaw[]
-  ).map((p) => {
+  const pedidosMapeados: PedidoHistorialInput[] = (pedidosData ?? []).map((p) => {
     const tasaPedido = p.tasas_cambio?.valor_bs_por_usd
       ? Number(p.tasas_cambio.valor_bs_por_usd)
       : 1;

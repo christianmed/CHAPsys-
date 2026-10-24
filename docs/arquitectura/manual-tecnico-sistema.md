@@ -925,3 +925,31 @@ Para garantizar la integridad estricta del modelo relacional y la seguridad del 
 
 
 
+
+
+### 15.20 Arquitectura de Tipos Supabase, Deep Modules y Erradicación de Casteos Dobles (Plan 2 / Fase 49)
+
+Para garantizar la máxima solidez en tiempo de compilación y eliminar la fragilidad de tipos en consultas relacionales:
+
+1. **Esquema Canónico de Base de Datos (`types/database.ts`):**
+   - Centraliza la definición de tipos de todas las entidades de PostgreSQL (`ClienteRow`, `ServicioRow`, `PedidoRow`, `PedidoItemRow`, `PagoRow`, `AuditoriaRow`, `PerfilRow`, `TasaCambioRow`).
+   - Define el contrato estructural `Database` compatible con `@supabase/ssr` y `@supabase/postgrest-js` (incluyendo `Tables`, `Views`, `Functions`, `Enums` y `CompositeTypes`), inyectado en `createClient()` de cliente y servidor.
+   - Proporciona interfaces tipadas para consultas compuestas con joins anidados de PostgREST (`PedidoConRelaciones`, `PedidoTallerQuery`, `PedidoRotacionQuery`, `EventoAuditoriaCompleto`).
+
+2. **Erradicación Total de Dobles Casteos (`as unknown as`):**
+   - **Diagnóstico:** Existían 15 ocurrencias de dobles casteos (`as unknown as`) en 8 vistas de producción debido a que las consultas relacionales con `.select('*, clientes(...), pagos(...)')` no inferían automáticamente la forma del join.
+   - **Solución con PostgREST Nativo:** Se sustituyeron todos los dobles casteos por `.returns<T[]>()` directamente en los builders de Supabase en todas las páginas productivas (`/cuentas-por-cobrar`, `/tasas`, `/pedidos/actions`, `/recordatorios`, `/dashboard`, `/clientes`, `/clientes/[id]`, etc.).
+   - **Ampliación Tipada del DOM:** Para el control de antorcha en `app/taller/camara-escaner-modal.tsx`, se realizó una declaración de ampliación (`declare global { interface MediaTrackConstraintSet { torch?: boolean; } }`), permitiendo acceder nativamente a `track.applyConstraints` sin necesidad de forzar el sistema de tipos.
+   - **Invariante:** Cero `as any` y cero `as unknown as` en el código productivo del sistema.
+
+3. **Módulo Profundo de Cálculo Matemático (`lib/pedidos/calculos-renglones.ts`):**
+   - **Filosofía de Deep Modules (Matt Pocock):** Se desacopló por completo la matemática financiera y de taller de la interfaz gráfica de `pedido-form.tsx`.
+   - **Capacidades Puras Aisladas:**
+     - `parsearMedida`: Normaliza números con coma o punto decimal (`"1,50"` -> `1.5`), rechazando valores no numéricos o negativos.
+     - `extraerDimensionesMetros`: Parsea expresiones de texto libre típicas de imprentas/talleres (`"1.20 x 0.80"`, `"1,50 x 2,00 m"`, `"120 x 80 cm"`) convirtiendo automáticamente a metros y calculando el área en m².
+     - `calcularAreaM2`: Cálculo de área con 4 decimales de precisión para gran formato.
+     - `calcularSubtotalItem` y `calcularTotalRenglones`: Multiplicación y agregación con redondeo estricto a 2 decimales para evitar artefactos de punto flotante binario IEEE 754.
+   - **Cobertura TDD:** Suite dedicada `test/pedidos-calculos-renglones.test.ts` con 19 pruebas unitarias independientes del DOM.
+
+4. **Suscripción Tipada a Realtime en Taller:**
+   - La escucha de WebSocket en `app/taller/taller-tablero.tsx` tipa formalmente su carga útil con `RealtimePostgresChangesPayload<PedidoRow>`, garantizando consistencia en eventos de inserción y actualización en segundo plano.

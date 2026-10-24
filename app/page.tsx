@@ -27,6 +27,26 @@ import { formatearFechaHoraCaracas } from "@/lib/fechas";
 
 export const instant = false;
 
+type PagoRecienteItem = {
+  id: string;
+  monto: number | string;
+  moneda: string;
+  referencia?: string | null;
+  creado_en: string;
+  pedidos?:
+    | {
+        id: string;
+        numero_orden: number;
+        clientes?: { nombre: string } | Array<{ nombre: string }> | null;
+      }
+    | Array<{
+        id: string;
+        numero_orden: number;
+        clientes?: { nombre: string } | Array<{ nombre: string }> | null;
+      }>
+    | null;
+};
+
 function normalizarWhatsAppOrden(
   telefono: string,
   clienteNombre: string,
@@ -128,7 +148,8 @@ export default async function Home() {
     `,
     )
     .order("creado_en", { ascending: false })
-    .limit(6);
+    .limit(6)
+    .returns<PagoRecienteItem[]>();
 
   return (
     <AuthenticatedShell>
@@ -394,26 +415,7 @@ export default async function Home() {
               <Card className="p-4 space-y-3">
                 {ultimosPagosRaw && ultimosPagosRaw.length > 0 ? (
                   <div className="divide-y divide-zinc-100 dark:divide-[#24283b]">
-                    {ultimosPagosRaw.map((pagoItem) => {
-                      const p = pagoItem as unknown as {
-                        id: string;
-                        monto: number | string;
-                        moneda: string;
-                        referencia?: string | null;
-                        creado_en: string;
-                        pedidos?:
-                          | {
-                              id: string;
-                              numero_orden: number;
-                              clientes?: { nombre: string } | Array<{ nombre: string }> | null;
-                            }
-                          | Array<{
-                              id: string;
-                              numero_orden: number;
-                              clientes?: { nombre: string } | Array<{ nombre: string }> | null;
-                            }>
-                          | null;
-                      };
+                    {ultimosPagosRaw.map((p) => {
                       const esUsd = p.moneda === "USD";
                       const pedidoRel = Array.isArray(p.pedidos) ? p.pedidos[0] : p.pedidos;
                       const clienteRel = Array.isArray(pedidoRel?.clientes)

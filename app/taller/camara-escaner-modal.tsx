@@ -33,6 +33,9 @@ interface BarcodeDetectorInstance {
 }
 
 declare global {
+  interface MediaTrackConstraintSet {
+    torch?: boolean;
+  }
   interface Window {
     BarcodeDetector?: {
       new (options?: { formats: readonly string[] }): BarcodeDetectorInstance;
@@ -182,7 +185,7 @@ export function CamaraEscanerModal({
 
     try {
       const nuevoEstado = !antorchaActiva;
-      await (track as unknown as { applyConstraints: (c: unknown) => Promise<void> }).applyConstraints({
+      await track.applyConstraints({
         advanced: [{ torch: nuevoEstado }],
       });
       setAntorchaActiva(nuevoEstado);

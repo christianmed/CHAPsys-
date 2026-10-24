@@ -65,7 +65,7 @@ export default async function ClientesPage({
 
   query = query.limit(TAMANO_PAGINA_CLIENTES + 1);
 
-  const { data: clientes } = await query;
+  const { data: clientes } = await query.returns<ClienteItem[]>();
   const { datos: lista, siguienteCursor } = procesarPaginacionCursor(
     clientes ?? [],
     TAMANO_PAGINA_CLIENTES,
@@ -91,7 +91,7 @@ export default async function ClientesPage({
         />
 
         <ClientesDirectorioView
-          clientes={lista as unknown as ClienteItem[]}
+          clientes={lista}
           q={q}
         />
 

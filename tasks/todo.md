@@ -577,11 +577,16 @@
   - [ ] **TB-VD-01:** Implementar Vista Dividida en `/pedidos` con selección activa y ficha viva del pedido.
   - [ ] **TB-VD-02:** Implementar Vista Dividida en `/cuentas-por-cobrar` con registro de abonos sin recarga.
 
-- [ ] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
-  - [ ] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase.
-  - [ ] **TB-ARQ-02:** Reemplazar las 15 ocurrencias de `as unknown as` por tipos inferidos seguros.
-  - [ ] **TB-ARQ-03:** Extraer matemática de m² y precios de `pedido-form.tsx` a `lib/pedidos/calculos-renglones.ts` (módulo puro testeable sin DOM).
-  - [ ] **TB-ARQ-04:** Tipar eventos Realtime en `app/taller/taller-tablero.tsx` con `RealtimePostgresChangesPayload`.
+- [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
+  - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.
+  - [x] **TB-ARQ-02:** Reemplazar las 15 ocurrencias de `as unknown as` por tipos inferidos seguros (`.returns<T[]>()` y ampliación de DOM API para antorcha).
+  - [x] **TB-ARQ-03:** Extraer matemática de m² y precios de `pedido-form.tsx` a `lib/pedidos/calculos-renglones.ts` (Deep Module puro con 19 tests unitarios TDD).
+  - [x] **TB-ARQ-04:** Tipar eventos Realtime en `app/taller/taller-tablero.tsx` con `RealtimePostgresChangesPayload<PedidoRow>` y cliente tipado con `Database`.
+  - [x] **Criterios de Aceptación Cumplidos:**
+    - [x] 65 suites de prueba pasadas, 370/370 tests en verde en Vitest.
+    - [x] 0 errores de compilación TypeScript (`next typegen && tsc --noEmit`).
+    - [x] Cero `as any` y cero `as unknown as` en todo el código productivo (`app/` y `lib/`).
+    - [x] Documentación técnica actualizada en `docs/arquitectura/manual-tecnico-sistema.md` (Sección 15.20).
 
 - [ ] **Fase 50+: Potencia Comercial (v1.1.0)**
   - [ ] Presupuestos y cotizaciones en PDF vectorial descargable.

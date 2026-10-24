@@ -151,11 +151,9 @@ export default async function RotacionServiciosPage({ searchParams }: Props) {
     query = query.lte("creado_en", fechaHasta);
   }
 
-  const { data: pedidosRaw } = await query;
+  const { data: pedidosRaw } = await query.returns<PedidoRaw[]>();
 
-  const pedidosMapeados: PedidoRotacionInput[] = (
-    (pedidosRaw as unknown as PedidoRaw[]) ?? []
-  ).map((p) => ({
+  const pedidosMapeados: PedidoRotacionInput[] = (pedidosRaw ?? []).map((p) => ({
     id: p.id,
     anulado: Boolean(p.anulado),
     creado_en: p.creado_en,
