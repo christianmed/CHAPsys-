@@ -984,3 +984,21 @@ Para resolver la sobrecarga visual de listas monolíticas y unificar el patrón 
 3. **Adaptabilidad Móvil Pura (< 1024px):**
    - En viewports reducidos (móviles y tabletas compactas), la vista colapsa inteligentemente: muestra la lista de órdenes por defecto; al presionar una orden, se eleva la Ficha Viva a pantalla completa presentando el botón táctil `← Volver a lista de órdenes` (área táctil >= 44px), permitiendo un flujo de navegación sin desbordes ni parpadeos.
 
+### 15.22 Unificación Visual Base, Contraste de Botones y Responsividad Móvil (Bloque 1 — Fase 48.1)
+
+Para consolidar la coherencia de diseño en toda la aplicación tras la auditoría conjunta de `Impeccable`, `/taste-design` y `/browser`:
+
+1. **Estabilidad Geométrica en Cabeceras y Scroll (`PageHeader`, `globals.css`, `AppShell`):**
+   - `PageHeader` (`components/shell/page-header.tsx`) unifica su radio a `rounded-2xl` (16px) coincidiendo exactamente con la tarjeta de bienvenida en `/` (`<Card>`), y se elimina el estrechamiento de cabecera en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+   - `html` aplica `scrollbar-gutter: stable;` evitando desplazamientos horizontales de `~10.4px` entre páginas largas y cortas.
+   - `body` hereda `var(--font-geist-sans)` en `app/globals.css`, garantizando tipografía consistente incluso en rutas standalone (`/comanda/[id]`, `/reportes/imprimir`).
+2. **Contraste de Acciones Primarias en Modo Oscuro (`Button`):**
+   - `Button variant="primary"` (`components/ui/button.tsx`) adopta contraste invertido en oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`), distinguiendo claramente las acciones principales sobre superficies `#1a1b26`.
+3. **Responsividad Móvil sin Desbordamientos (`390px`):**
+   - El header móvil de `AppShell` (`min-h-[100dvh]`) oculta la píldora secundaria EUR debajo de `sm:` manteniendo el botón hamburguesa siempre visible; el `<nav>` lateral usa `scrollbar-none`.
+   - `<Tabs variant="segmented">` utiliza `flex-wrap sm:inline-flex sm:flex-nowrap`, impidiendo recortes horizontales de filtros en pantallas estrechas.
+   - `/cuentas-por-cobrar` y `/dashboard/rotacion` incorporan listados en tarjetas (`md:hidden`) junto a las tablas de escritorio (`hidden md:block`) y aplican `font-mono tabular-nums` en montos.
+   - `KpiCard` incorpora `tabular-nums` y escala móvil ajustada (`text-[10px] sm:text-xs`, `text-xl sm:text-2xl`) preservando `truncate` anti-estrés.
+   - Reparados los enlaces rotos `/pedidos/[id]` en historial de clientes y cuentas por cobrar apuntando a `/pedidos?q=${numero_orden}`.
+
+

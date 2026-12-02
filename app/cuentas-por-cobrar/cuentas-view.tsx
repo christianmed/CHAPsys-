@@ -148,7 +148,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
         <KpiCard
           title="Total por Cobrar (USD)"
           value={formatearMonedaUSD(resumenInicial.total_por_cobrar_usd)}
-          subtitle={`En ${resumenInicial.total_pedidos_con_deuda} orden${resumenInicial.total_pedidos_con_deuda === 1 ? "" : "es"} activas`}
+          subtitle={`En ${resumenInicial.total_pedidos_con_deuda} ${resumenInicial.total_pedidos_con_deuda === 1 ? "orden activa" : "órdenes activas"}`}
           icon={Wallet}
           variant="danger"
         />
@@ -312,129 +312,219 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
-                <tr>
-                  <th className="px-6 py-3.5">Orden</th>
-                  <th className="px-6 py-3.5">Cliente</th>
-                  <th className="px-6 py-3.5">Antigüedad</th>
-                  <th className="px-6 py-3.5 text-right">Total</th>
-                  <th className="px-6 py-3.5 text-right">Abonado</th>
-                  <th className="px-6 py-3.5 text-right">Saldo Pendiente</th>
-                  <th className="px-6 py-3.5 text-center">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-[#24283b]">
-                {cuentasFiltradas.map((cuenta) => {
-                  const meta = NOMBRES_TRAMOS[cuenta.tramo];
-                  const { enlaceWhatsApp } = generarMensajeCobranza({
-                    cliente_nombre: cuenta.cliente_nombre,
-                    cliente_telefono: cuenta.cliente_telefono,
-                    numero_orden: cuenta.numero_orden,
-                    saldo_usd: cuenta.saldo_usd,
-                    saldo_bs: cuenta.saldo_bs,
-                    dias_antiguedad: cuenta.dias_antiguedad,
-                  });
+          <>
+            {/* Vista Móvil en Tarjetas (< md) */}
+            <div className="divide-y divide-zinc-200 md:hidden dark:divide-[#24283b]">
+              {cuentasFiltradas.map((cuenta) => {
+                const meta = NOMBRES_TRAMOS[cuenta.tramo];
+                const { enlaceWhatsApp } = generarMensajeCobranza({
+                  cliente_nombre: cuenta.cliente_nombre,
+                  cliente_telefono: cuenta.cliente_telefono,
+                  numero_orden: cuenta.numero_orden,
+                  saldo_usd: cuenta.saldo_usd,
+                  saldo_bs: cuenta.saldo_bs,
+                  dias_antiguedad: cuenta.dias_antiguedad,
+                });
+                const pedidoHref = `/pedidos?q=${encodeURIComponent(cuenta.numero_orden)}`;
 
-                  return (
-                    <tr
-                      key={cuenta.pedido_id}
-                      className="transition-colors hover:bg-zinc-50/70 dark:hover:bg-[#1f202c]/50"
-                    >
-                      {/* Orden */}
-                      <td className="px-6 py-4 font-bold text-zinc-900 dark:text-white">
+                return (
+                  <div key={cuenta.pedido_id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <Link
-                          href={`/pedidos/${cuenta.pedido_id}`}
-                          className="inline-flex items-center gap-1.5 hover:underline"
+                          href={pedidoHref}
+                          className="inline-flex items-center gap-1.5 font-mono text-sm font-bold text-zinc-900 hover:underline dark:text-white"
                         >
                           {cuenta.numero_orden}
                           <ExternalLink className="size-3 text-zinc-400" />
                         </Link>
-                        <div className="mt-0.5 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
-                          {cuenta.estado.replace(/_/g, " ")}
-                        </div>
-                      </td>
+                        <p className="mt-0.5 truncate text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                          {cuenta.cliente_nombre}
+                        </p>
+                      </div>
+                      <Badge variant={meta.variant} icon={Clock} size="sm">
+                        {cuenta.dias_antiguedad === 0
+                          ? "Hoy"
+                          : `${cuenta.dias_antiguedad}d`}
+                      </Badge>
+                    </div>
 
-                      {/* Cliente */}
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2">
-                          <User className="size-3.5 text-zinc-400" />
-                          <span className="font-semibold text-zinc-900 dark:text-white">
-                            {cuenta.cliente_nombre}
-                          </span>
-                        </div>
-                        {cuenta.cliente_telefono && (
-                          <div className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                            {cuenta.cliente_telefono}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Antigüedad */}
-                      <td className="px-6 py-4">
-                        <Badge variant={meta.variant} icon={Clock}>
-                          {cuenta.dias_antiguedad === 0
-                            ? "Hoy"
-                            : `${cuenta.dias_antiguedad} día${cuenta.dias_antiguedad === 1 ? "" : "s"}`}
-                        </Badge>
-                        <div className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                          {formatoFechaCorta(cuenta.creado_en)}
-                        </div>
-                      </td>
-
-                      {/* Total */}
-                      <td className="px-6 py-4 text-right font-medium text-zinc-700 dark:text-zinc-300">
-                        {formatearMonedaUSD(cuenta.total_usd)}
-                      </td>
-
-                      {/* Abonado */}
-                      <td className="px-6 py-4 text-right font-medium text-emerald-600 dark:text-emerald-400">
-                        {formatearMonedaUSD(cuenta.total_pagado_usd)}
-                      </td>
-
-                      {/* Saldo Pendiente */}
-                      <td className="px-6 py-4 text-right font-bold text-rose-600 dark:text-rose-400">
-                        <div className="text-sm font-extrabold">
+                    <div className="grid grid-cols-3 gap-2 text-[11px]">
+                      <div>
+                        <span className="block text-zinc-500 dark:text-zinc-400">Total</span>
+                        <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                          {formatearMonedaUSD(cuenta.total_usd)}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-zinc-500 dark:text-zinc-400">Abonado</span>
+                        <span className="font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {formatearMonedaUSD(cuenta.total_pagado_usd)}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="block text-zinc-500 dark:text-zinc-400">Saldo</span>
+                        <span className="font-mono font-extrabold tabular-nums text-rose-600 dark:text-rose-400">
                           {formatearMonedaUSD(cuenta.saldo_usd)}
-                        </div>
-                        <div className="mt-0.5 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
-                          {formatearMonedaBs(cuenta.saldo_bs)}
-                        </div>
-                      </td>
+                        </span>
+                      </div>
+                    </div>
 
-                      {/* Acciones */}
-                      <td className="px-6 py-4 text-center">
-                        <div className="flex items-center justify-center gap-2">
-                          {enlaceWhatsApp ? (
-                            <a
-                              href={enlaceWhatsApp}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a] dark:hover:border-emerald-700/60 dark:hover:bg-[#252b42]"
-                              title="Enviar recordatorio formal de cobro por WhatsApp"
-                            >
-                              <MessageCircle className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
-                              Cobrar WA
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-zinc-400 italic">Sin tlf</span>
-                          )}
-
-                          <Link
-                            href={`/pedidos/${cuenta.pedido_id}`}
-                            className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400">
+                        {formatearMonedaBs(cuenta.saldo_bs)}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {enlaceWhatsApp ? (
+                          <a
+                            href={enlaceWhatsApp}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a]"
                           >
-                            Abonar
+                            <MessageCircle className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
+                            Cobrar WA
+                          </a>
+                        ) : null}
+                        <Link
+                          href={pedidoHref}
+                          className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200"
+                        >
+                          Abonar
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Tabla Escritorio (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
+                  <tr>
+                    <th className="px-6 py-3.5">Orden</th>
+                    <th className="px-6 py-3.5">Cliente</th>
+                    <th className="px-6 py-3.5">Antigüedad</th>
+                    <th className="px-6 py-3.5 text-right">Total</th>
+                    <th className="px-6 py-3.5 text-right">Abonado</th>
+                    <th className="px-6 py-3.5 text-right">Saldo Pendiente</th>
+                    <th className="px-6 py-3.5 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200 dark:divide-[#24283b]">
+                  {cuentasFiltradas.map((cuenta) => {
+                    const meta = NOMBRES_TRAMOS[cuenta.tramo];
+                    const { enlaceWhatsApp } = generarMensajeCobranza({
+                      cliente_nombre: cuenta.cliente_nombre,
+                      cliente_telefono: cuenta.cliente_telefono,
+                      numero_orden: cuenta.numero_orden,
+                      saldo_usd: cuenta.saldo_usd,
+                      saldo_bs: cuenta.saldo_bs,
+                      dias_antiguedad: cuenta.dias_antiguedad,
+                    });
+                    const pedidoHref = `/pedidos?q=${encodeURIComponent(cuenta.numero_orden)}`;
+
+                    return (
+                      <tr
+                        key={cuenta.pedido_id}
+                        className="transition-colors hover:bg-zinc-50/70 dark:hover:bg-[#1f202c]/50"
+                      >
+                        {/* Orden */}
+                        <td className="px-6 py-4 font-bold text-zinc-900 dark:text-white">
+                          <Link
+                            href={pedidoHref}
+                            className="inline-flex items-center gap-1.5 font-mono hover:underline"
+                          >
+                            {cuenta.numero_orden}
+                            <ExternalLink className="size-3 text-zinc-400" />
                           </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                          <div className="mt-0.5 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+                            {cuenta.estado.replace(/_/g, " ")}
+                          </div>
+                        </td>
+
+                        {/* Cliente */}
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-2">
+                            <User className="size-3.5 text-zinc-400" />
+                            <span className="font-semibold text-zinc-900 dark:text-white">
+                              {cuenta.cliente_nombre}
+                            </span>
+                          </div>
+                          {cuenta.cliente_telefono && (
+                            <div className="mt-0.5 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                              {cuenta.cliente_telefono}
+                            </div>
+                          )}
+                        </td>
+
+                        {/* Antigüedad */}
+                        <td className="px-6 py-4">
+                          <Badge variant={meta.variant} icon={Clock}>
+                            {cuenta.dias_antiguedad === 0
+                              ? "Hoy"
+                              : `${cuenta.dias_antiguedad} día${cuenta.dias_antiguedad === 1 ? "" : "s"}`}
+                          </Badge>
+                          <div className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                            {formatoFechaCorta(cuenta.creado_en)}
+                          </div>
+                        </td>
+
+                        {/* Total */}
+                        <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
+                          {formatearMonedaUSD(cuenta.total_usd)}
+                        </td>
+
+                        {/* Abonado */}
+                        <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                          {formatearMonedaUSD(cuenta.total_pagado_usd)}
+                        </td>
+
+                        {/* Saldo Pendiente */}
+                        <td className="px-6 py-4 text-right font-mono font-bold tabular-nums text-rose-600 dark:text-rose-400">
+                          <div className="text-sm font-extrabold">
+                            {formatearMonedaUSD(cuenta.saldo_usd)}
+                          </div>
+                          <div className="mt-0.5 text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+                            {formatearMonedaBs(cuenta.saldo_bs)}
+                          </div>
+                        </td>
+
+                        {/* Acciones */}
+                        <td className="px-6 py-4 text-center">
+                          <div className="flex items-center justify-center gap-2">
+                            {enlaceWhatsApp ? (
+                              <a
+                                href={enlaceWhatsApp}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a] dark:hover:border-emerald-700/60 dark:hover:bg-[#252b42]"
+                                title="Enviar recordatorio formal de cobro por WhatsApp"
+                              >
+                                <MessageCircle className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
+                                Cobrar WA
+                              </a>
+                            ) : (
+                              <span className="text-[11px] text-zinc-400 italic">Sin tlf</span>
+                            )}
+
+                            <Link
+                              href={pedidoHref}
+                              className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+                            >
+                              Abonar
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
     </div>

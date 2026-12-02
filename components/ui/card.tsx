@@ -102,13 +102,13 @@ export function KpiCard({
   const content = (
     <div
       className={`flex flex-col justify-between h-full ${
-        isSmall ? "p-3.5 min-h-[92px]" : "p-5 min-h-[115px]"
+        isSmall ? "p-3.5 min-h-[92px]" : "p-4 sm:p-5 min-h-[115px]"
       }`}
     >
       <div className="flex items-center justify-between gap-2">
         <span
           className={`min-w-0 truncate font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 ${
-            isSmall ? "text-[11px]" : "text-xs"
+            isSmall ? "text-[11px]" : "text-[10px] sm:text-xs"
           }`}
         >
           {title}
@@ -124,10 +124,10 @@ export function KpiCard({
 
       <div className={isSmall ? "mt-2" : "mt-3"}>
         <div
-          className={`tracking-tight truncate ${
+          className={`tracking-tight truncate tabular-nums ${
             isSmall
-              ? "text-xl font-bold font-mono"
-              : "text-2xl sm:text-3xl font-extrabold"
+              ? "text-lg sm:text-xl font-bold font-mono"
+              : "text-xl sm:text-2xl font-extrabold"
           } ${KPI_VALUE_STYLES[variant]}`}
         >
           {value}

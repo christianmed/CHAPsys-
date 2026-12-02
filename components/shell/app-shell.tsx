@@ -86,7 +86,7 @@ export function AppShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-[#16161e] font-sans text-zinc-900 dark:text-zinc-50">
+    <div className="flex min-h-[100dvh] bg-zinc-50 dark:bg-[#16161e] font-sans text-zinc-900 dark:text-zinc-50">
       {/* =========================================================================
           1. SIDEBAR DESKTOP (visible en md y superior)
           ========================================================================= */}
@@ -143,7 +143,7 @@ export function AppShell({
         <nav
           ref={navDesktopRef}
           onScroll={guardarScrollDesktop}
-          className="flex-1 space-y-6 overflow-y-auto px-3 py-4 text-xs"
+          className="flex-1 space-y-6 overflow-y-auto scrollbar-none px-3 py-4 text-xs"
         >
           {NAVIGATION_GROUPS.map((grupo) => {
             // Filtrar grupos/items que requieren rol gerencial
@@ -241,29 +241,29 @@ export function AppShell({
       {/* =========================================================================
           2. HEADER MÓVIL (visible en móviles < md)
           ========================================================================= */}
-      <header className="md:hidden fixed top-0 inset-x-0 z-40 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/95 px-4 backdrop-blur dark:border-[#24283b] dark:bg-[#1a1b26]/95">
-        <Link href="/" className="flex items-center gap-2">
+      <header className="md:hidden fixed top-0 inset-x-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-zinc-200 bg-white/95 px-3 backdrop-blur dark:border-[#24283b] dark:bg-[#1a1b26]/95">
+        <Link href="/" className="flex items-center gap-1.5 min-w-0 shrink-0">
           <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-900 text-white font-mono font-black text-xs dark:bg-zinc-100 dark:text-zinc-900">
             AP
           </div>
-          <span className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+          <span className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50">
             APSys
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           {tasaHoy && (
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-mono font-bold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <Banknote className="size-3 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-mono font-bold tabular-nums text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300 whitespace-nowrap">
+                <Banknote className="size-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 Bs. {tasaHoy.toFixed(2)}
               </span>
               {tasaEurHoy && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-mono font-bold text-indigo-800 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300"
+                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-mono font-bold tabular-nums text-indigo-800 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300 whitespace-nowrap"
                   title={`Euro BCV Oficial: Bs. ${tasaEurHoy.toFixed(4)}`}
                 >
-                  <Euro className="size-3 text-indigo-600 dark:text-indigo-400" />
+                  <Euro className="size-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   Bs. {tasaEurHoy.toFixed(2)}
                 </span>
               )}
@@ -430,7 +430,7 @@ export function AppShell({
         <Link
           href="/taller"
           className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/taller") ? "text-amber-600 font-bold" : "text-zinc-400 hover:text-zinc-600"
+            pathname.startsWith("/taller") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
           }`}
         >
           <Flame className="size-5" />

@@ -39,7 +39,7 @@ export function Tabs({
     return (
       <div
         role="tablist"
-        className={`inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 overflow-x-auto scrollbar-none min-w-0 max-w-full dark:border-[#24283b] dark:bg-[#16161e] ${className}`}
+        className={`flex flex-wrap sm:inline-flex sm:flex-nowrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 min-w-0 max-w-full dark:border-[#24283b] dark:bg-[#16161e] ${className}`}
       >
         {items.map((tab) => {
           const isActive = tab.key === activeKey;

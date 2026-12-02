@@ -462,65 +462,65 @@ export default async function Home() {
             <Card
               href="/pedidos"
               disableScale
-              className="p-3.5 flex items-center justify-between hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
+              className="p-3.5 flex items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
                   <ClipboardList className="size-4" />
                 </div>
-                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                   Pedidos
                 </span>
               </div>
-              <ArrowRight className="size-3.5 text-zinc-400" />
+              <ArrowRight className="size-3.5 shrink-0 text-zinc-400" />
             </Card>
 
             <Card
               href="/clientes"
               disableScale
-              className="p-3.5 flex items-center justify-between hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
+              className="p-3.5 flex items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
                   <Users className="size-4" />
                 </div>
-                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                   Clientes
                 </span>
               </div>
-              <ArrowRight className="size-3.5 text-zinc-400" />
+              <ArrowRight className="size-3.5 shrink-0 text-zinc-400" />
             </Card>
 
             <Card
               href="/servicios"
               disableScale
-              className="p-3.5 flex items-center justify-between hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
+              className="p-3.5 flex items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
                   <Tag className="size-4" />
                 </div>
-                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                   Servicios
                 </span>
               </div>
-              <ArrowRight className="size-3.5 text-zinc-400" />
+              <ArrowRight className="size-3.5 shrink-0 text-zinc-400" />
             </Card>
 
             <Card
               href="/recordatorios"
               disableScale
-              className="p-3.5 flex items-center justify-between hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
+              className="p-3.5 flex items-center justify-between gap-3 hover:border-zinc-300 dark:hover:border-[#2f3654] transition-all"
             >
-              <div className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-100 dark:bg-[#1f202c] text-zinc-700 dark:text-zinc-300">
                   <Flame className="size-4" />
                 </div>
-                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                   Recordatorios
                 </span>
               </div>
-              <ArrowRight className="size-3.5 text-zinc-400" />
+              <ArrowRight className="size-3.5 shrink-0 text-zinc-400" />
             </Card>
           </div>
         </Section>

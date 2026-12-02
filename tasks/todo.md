@@ -593,22 +593,21 @@
       - [x] Validación visual en navegador en resoluciones Desktop (1536x826) y Mobile (390x844).
       - [x] Sincronización de manuales técnico y de usuario.
 
-- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI (Hallazgos de Auditoría Impeccable)**
-  - [ ] **Prioridad 1 (P1 — Inconsistencias de Experiencia de Usuario):**
-    - [ ] Pestañas de Taller con `<Tabs variant="segmented">` y contraste activo nítido en modo oscuro Tokyo Night.
-    - [ ] Unificación del formateador numérico contable en Bolívares (`Bs. 00.000,00`) con redondeo financiero estándar a exactamente 2 decimales (`half-up`).
-  - [ ] **Prioridad 2 (P2 — Jerarquía y Coherencia Estructural):**
-    - [ ] Estandarización de títulos de subsección y tarjetas en `app/ayuda/page.tsx` a `variant="form"`.
-    - [ ] Encabezados `<SectionHeader>` y contadores consistentes en todas las listas del sistema.
-    - [ ] Unificación de barra de herramientas en `/dashboard` combinando filtros y exportación.
-  - [ ] **Prioridad 3 (P3 — Pulido Fino y Micro-Detalles):**
-    - [ ] Botón primario estandarizado `+ Nueva Orden` en cabeceras.
-    - [ ] Verificación de despeje inferior móvil (`pb-24`) en todas las vistas de datos.
-  - [ ] **Ajustes 1 al 4 (Plan de Acción Recomendado de Auditoría):**
-    - [ ] Ajuste 1: Pestañas de Taller en Tokyo Night con fondo contrastado y micro-escalado.
-    - [ ] Ajuste 2: Formateador financiero universal de 2 decimales exactos en Bs y USD.
-    - [ ] Ajuste 3: Tarjetas de Ayuda alineadas al sistema `<Section>`.
-    - [ ] Ajuste 4: Barra de herramientas compacta y cohesiva en Dashboard Gerencial.
+- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI y Cohesión Total (Auditoría Impeccable + `/taste-design` + `/browser`)**
+  - [x] **Bloque 1 — Tokens Base, Contraste, Móvil y Enlaces Seguros (Rama `feat/unificacion-visual-bloque-1`):**
+    - [x] Unificar radio `rounded-2xl` en `PageHeader`, `CamaraEscanerModal` y ancho completo de cabeceras en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+    - [x] Actualizar `body` a `var(--font-geist-sans)` y agregar `scrollbar-gutter: stable` en `app/globals.css` + actualizar `DESIGN.md`.
+    - [x] Corregir contraste de `<Button variant="primary">` en modo oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`).
+    - [x] Corregir topbar móvil `390px`, `min-h-[100dvh]`, `scrollbar-none` en sidebar y espaciado en Navegación Rápida de `/`.
+    - [x] Añadir `tabular-nums` y ajuste móvil a `KpiCard`, wrapping en `<Tabs variant="segmented">`, y tarjetas móviles (`md:hidden`) en `/cuentas-por-cobrar` y `/dashboard/rotacion`.
+    - [x] Corregir enlaces rotos `/pedidos/[id]` → `/pedidos?q=...`, errata `"órdenes activas"`, color `info` para Bs. y etiqueta legible de período en `/dashboard`.
+    - [x] Pruebas TDD en `test/bloque-1-unificacion.test.tsx` (69 suites, 394/394 tests en verde).
+  - [ ] **Bloque 2 — Rediseño y Nivelación de Pantallas Desconectadas:**
+    - [ ] Migrar `/taller` (`taller-tablero.tsx`) y todos los modales artesanales (`camara-escaner-modal`, `estado-control`, `auditoria-modal`, `anular-pedido-modal`) a `<Card>`, `<Tabs>`, `<Badge>`, `<Button>` y `<Modal>`.
+    - [ ] Rediseñar listado de `/servicios` como tabla estructurada dentro de `<Card>` (o vista dividida) y ajustar título/CTA en `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`).
+    - [ ] Unificar `/clientes/[id]` (4ª `KpiCard`, tabla dentro de `<Card>`, badges de estado legibles), `/ayuda` (copy actualizado a v1.0.0 sin *card-in-a-card*), `/reportes/imprimir` y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`, `min-h-[100dvh]`).
+    - [ ] Unificar formateador contable en Bolívares (`Bs. 00.000,00`, 2 decimales `half-up`), eliminar `card-in-a-card` en `pedido-detalle-vivo.tsx` / `bcv-sync-panel.tsx`, reemplazar `bg-blue-600` y violetas fuera de `DESIGN.md`, y limpiar `(T-015)`/`*texto*` en `/plantillas`.
+    - [ ] Unificar barra de herramientas de `/dashboard` y crear `<EmptyState />`, `<AccesoGerencialCard />` y `loading.tsx`.
 
 - [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
   - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.

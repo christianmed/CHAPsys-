@@ -202,8 +202,8 @@ export function HistorialClienteView({
                     >
                       <td className="px-6 py-4 font-bold text-zinc-900 dark:text-white">
                         <Link
-                          href={`/pedidos/${pedido.pedido_id}`}
-                          className="inline-flex items-center gap-1 hover:underline"
+                          href={`/pedidos?q=${encodeURIComponent(pedido.numero_orden)}`}
+                          className="inline-flex items-center gap-1 font-mono hover:underline"
                         >
                           {pedido.numero_orden}
                           <ExternalLink className="size-3 text-zinc-400" />
@@ -226,15 +226,15 @@ export function HistorialClienteView({
                         )}
                       </td>
 
-                      <td className="px-6 py-4 text-right font-medium text-zinc-800 dark:text-zinc-200">
+                      <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-zinc-800 dark:text-zinc-200">
                         {formatearUSD(pedido.total_usd)}
                       </td>
 
-                      <td className="px-6 py-4 text-right font-medium text-emerald-600 dark:text-emerald-400">
+                      <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
                         {formatearUSD(pedido.total_pagado_usd)}
                       </td>
 
-                      <td className="px-6 py-4 text-right font-bold">
+                      <td className="px-6 py-4 text-right font-mono font-bold tabular-nums">
                         {pedido.anulado ? (
                           <span className="text-zinc-400">-</span>
                         ) : tieneSaldo ? (

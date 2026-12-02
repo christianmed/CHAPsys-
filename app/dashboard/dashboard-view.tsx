@@ -175,7 +175,7 @@ export function DashboardView({
           </div>
           <button
             type="submit"
-            className="inline-flex h-9 w-full sm:w-auto items-center justify-center rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-700 touch-manipulation active:scale-[0.97] dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] dark:hover:bg-[#252b42] shrink-0"
+            className="inline-flex h-9 w-full sm:w-auto items-center justify-center rounded-xl bg-zinc-900 px-4 text-xs font-semibold text-white transition hover:bg-zinc-800 touch-manipulation active:scale-[0.97] dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200 shrink-0"
           >
             Filtrar
           </button>
@@ -188,8 +188,14 @@ export function DashboardView({
           <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             Exportar reporte del período:
           </span>
-          <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-mono font-bold text-zinc-800 dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]">
-            {preset}
+          <span className="rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-semibold text-zinc-800 dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]">
+            {({
+              hoy: "Hoy",
+              esta_semana: "Esta semana",
+              este_mes: "Este mes",
+              todo: "Todo el histórico",
+              personalizado: "Personalizado",
+            } as Record<string, string>)[preset] ?? preset}
           </span>
         </div>
 
@@ -206,7 +212,7 @@ export function DashboardView({
           <Link
             href={`/reportes/imprimir?periodo=${preset}${fechaDesde ? `&desde=${fechaDesde}T00:00:00Z` : ""}${fechaHasta ? `&hasta=${fechaHasta}T23:59:59Z` : ""}`}
             target="_blank"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-700 touch-manipulation active:scale-[0.97] dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] dark:hover:bg-[#252b42] truncate"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-zinc-800 touch-manipulation active:scale-[0.97] dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200 truncate"
           >
             <Printer className="size-3.5 shrink-0" />
             <span className="truncate">Imprimir / PDF</span>
@@ -240,7 +246,7 @@ export function DashboardView({
           value={`Bs. ${consolidado.totalBs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           subtitle={`${consolidado.conteoPagosBs} cobros en Pago Móvil / Punto`}
           icon={CreditCard}
-          variant="warning"
+          variant="info"
         />
 
         {/* Transacciones */}
@@ -310,10 +316,10 @@ export function DashboardView({
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <span
-                          className={`font-bold ${
+                          className={`font-mono font-bold tabular-nums ${
                             esUsd
-                              ? "text-emerald-700 dark:text-emerald-400"
-                              : "text-amber-700 dark:text-amber-400"
+                              ? "text-emerald-700 dark:text-[#9ece6a]"
+                              : "text-[#3b5998] dark:text-[#7aa2f7]"
                           }`}
                         >
                           {esUsd ? "$" : "Bs. "}
@@ -327,7 +333,7 @@ export function DashboardView({
                       <td className="py-3 px-4 text-zinc-500 font-mono">
                         {pago.referencia || "—"}
                       </td>
-                      <td className="py-3 px-4 text-right font-semibold text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 whitespace-nowrap">
                         ${equivUsd.toLocaleString("en-US", {
                           minimumFractionDigits: 2,
                           maximumFractionDigits: 2,

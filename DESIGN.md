@@ -53,9 +53,9 @@ tokens:
       success-subtle: "rgba(158, 206, 106, 0.12)"
       success-text: "#9ece6a"
 typography:
-  display: "Inter, system-ui, -apple-system, sans-serif"
-  body: "Inter, system-ui, -apple-system, sans-serif"
-  mono: "ui-monospace, SFMono-Regular, Menlo, monospace"
+  display: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif"
+  body: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif"
+  mono: "var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace"
   numeric: "tabular-nums"
 radii:
   sm: "8px"
