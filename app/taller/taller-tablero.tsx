@@ -87,13 +87,17 @@ export function TallerTablero({
   const [tabActual, setTabActual] = useState<TabEstado>(
     tabValidoDesdeUrl ?? tabInicial,
   );
+  const [prevTabUrl, setPrevTabUrl] = useState<TabEstado | null>(
+    tabValidoDesdeUrl,
+  );
 
   // Sincronizar reactivamente cuando cambia la URL desde enlaces externos o tarjetas KPI
-  useEffect(() => {
+  if (tabValidoDesdeUrl !== prevTabUrl) {
+    setPrevTabUrl(tabValidoDesdeUrl);
     if (tabValidoDesdeUrl) {
       setTabActual(tabValidoDesdeUrl);
     }
-  }, [tabValidoDesdeUrl]);
+  }
 
   const cambiarTab = (nuevaTab: TabEstado) => {
     setTabActual(nuevaTab);
