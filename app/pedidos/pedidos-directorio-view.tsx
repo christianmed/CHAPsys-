@@ -174,13 +174,13 @@ export function PedidosDirectorioView({
         </section>
 
         {/* Pestañas Segmentadas de Filtro de Estados */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-x-auto pb-1 scrollbar-none">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-x-auto py-1 scrollbar-none">
           <Tabs
             items={tabItems}
             activeKey={filtroEstado}
             onChange={setFiltroEstado}
             variant="segmented"
-            size="sm"
+            size="md"
           />
 
           <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono hidden sm:inline-block">

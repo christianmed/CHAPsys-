@@ -93,10 +93,11 @@ describe("Bloque 1 — Unificación Visual, Contraste y Enlaces Seguros", () => 
     expect(titleEl.className).toContain("text-[10px]");
   });
 
-  it("Tabs variant='segmented' usa flex-wrap en móvil para evitar recorte de opciones", () => {
+  it("Tabs variant='segmented' usa flex-wrap en móvil y size='md' comparte altura estándar (h-8)", () => {
     render(
       <Tabs
         variant="segmented"
+        size="md"
         activeKey="todos"
         onChange={() => {}}
         items={[
@@ -106,7 +107,9 @@ describe("Bloque 1 — Unificación Visual, Contraste y Enlaces Seguros", () => 
       />,
     );
     const tablist = screen.getByRole("tablist");
+    const firstTab = screen.getByRole("tab", { name: "Todos" });
     expect(tablist.className).toContain("flex-wrap");
+    expect(firstTab.className).toContain("h-8");
   });
 
   it("CuentasCobrarView corrige tilde en 'órdenes activas', evita enlaces 404 /pedidos/[id] y ofrece tarjetas móviles", () => {
