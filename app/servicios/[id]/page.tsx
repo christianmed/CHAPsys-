@@ -49,13 +49,13 @@ export default async function EditarServicioPage({
 
   return (
     <AuthenticatedShell>
-      <div className="mx-auto max-w-xl space-y-6">
+      <div className="space-y-6">
         <PageHeader
           title={servicio.nombre}
           description="Modifica los parámetros y disponibilidad del servicio."
         />
 
-        <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-[#24283b] dark:bg-[#1a1b26]">
+        <section className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-[#24283b] dark:bg-[#1a1b26]">
           <ServicioForm
             modo="editar"
             servicio={{

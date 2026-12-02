@@ -213,7 +213,7 @@ export function CamaraEscanerModal({
       aria-labelledby="titulo-escaner"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
     >
-      <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-zinc-900 shadow-2xl border border-zinc-800 text-white">
+      <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-zinc-900 shadow-2xl border border-zinc-800 text-white">
         {/* Cabecera del modal */}
         <div className="flex items-center justify-between border-b border-zinc-800 p-4">
           <div className="flex items-center gap-2">

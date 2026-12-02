@@ -79,3 +79,67 @@
 | **Tablero de Taller (`/taller`)** | **8.2 / 10** | 🛡️ **Sólido** (Requiere pestañas segmented) |
 | **Dashboard Gerencial (`/dashboard`)** | **8.0 / 10** | 🟡 **Mejorable** (Unificar tarjetas de filtro) |
 | **Guía Rápida de Ayuda (`/ayuda`)** | **8.0 / 10** | 🟡 **Mejorable** (Ajustar tipografía de títulos) |
+
+---
+
+## 4. Segundo Barrido Integral (`/impeccable` Polish + `/taste-design` + `/browser` — 02/12/2026)
+
+Inspección conjunta sobre **todas las rutas (`20` `page.tsx` en código y `15` rutas activas en navegador)** en Desktop (`1440×900`) y Mobile (`390×844`), modos Claro y Oscuro (Tokyo Night).
+
+### ✅ Correcciones Aplicadas en Este Ciclo
+1. **Unificación de Radio en Primeras Tarjetas y Ancho de `<PageHeader />`:**
+   - `components/shell/page-header.tsx`: unificado de `rounded-2xl sm:rounded-3xl` a **`rounded-2xl`** (16px exactos, idéntico al `<Card>` de bienvenida en `/`) y padding estandarizado `p-5 sm:p-8`.
+   - `app/taller/camara-escaner-modal.tsx`: eliminado último `rounded-3xl` residual → `rounded-2xl`.
+   - `app/servicios/nuevo/page.tsx`, `app/servicios/[id]/page.tsx` y `app/ayuda/page.tsx`: retirados wrappers estrechos (`max-w-xl` / `max-w-4xl`) alrededor de `<PageHeader />` para alinear el ancho de la primera tarjeta con `/`, `/clientes/nuevo` y `/pedidos`.
+
+---
+
+### 🔴 Prioridad 0 / Alta (Defectos Visuales, Contraste y Móvil `390×844`)
+
+1. **Botón Primario (`variant="primary"`) sin contraste en Modo Oscuro (`components/ui/button.tsx`)**
+   - `primary` usa `dark:bg-[#1f202c]` sobre tarjetas `#1a1b26`, perdiendo jerarquía frente a `outline` y `secondary` (observado en vivo en `/servicios/nuevo`, `/servicios`, `/clientes/nuevo`).
+   - **Acción:** Invertir en oscuro siguiendo el patrón de `AP` en `app-shell.tsx` (`dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200`) o un contraste nítido verificable WCAG AA.
+2. **Colisión en Topbar Móvil cuando existen 2 tasas BCV (`components/shell/app-shell.tsx`)**
+   - En `390×844`, mostrar USD + EUR (`Bs. 932.09` + `€ Bs. 1012.29`) junto al logo y los 3 botones (`Search`, `Theme`, `Menu`) empuja y recorta el botón hamburguesa derecho.
+   - **Acción:** Ocultar la píldora EUR secundaria en `< sm` (`hidden sm:inline-flex`, dejando USD en topbar y ambas tasas en el menú/sidebar) o compactar a formato abreviado con `min-w-0`.
+3. **Desbordamiento de `<Tabs>` y Tablas HTML anchas en Móvil (`390×844`)**
+   - Pestañas segmentadas se cortan fuera del viewport en `/pedidos`, `/recordatorios`, `/cuentas-por-cobrar`, `/dashboard`, `/dashboard/rotacion` y `/plantillas`.
+   - Tablas de `/cuentas-por-cobrar` (`866px`) y `/dashboard/rotacion` (`691px`) obligan a scroll horizontal en móvil en lugar de colapsar a tarjetas táctiles (`hidden md:block` / `md:hidden`).
+   - En desarrollo, el badge flotante de Next.js (`N`) ocluye el botón `Menú` de la barra inferior móvil (`bottom-16` sugerido o ajuste en CSS de dev).
+4. **Enlaces Rotos a Ruta Inexistente `/pedidos/[id]`**
+   - `app/clientes/[id]/historial-cliente-view.tsx` y `app/cuentas-por-cobrar/cuentas-view.tsx` enlazan a `/pedidos/${id}`, ruta sin `page.tsx` (404). Redirigir a `/pedidos?q=${numeroOrden}` o `/comanda/${id}`.
+
+---
+
+### 🟠 Prioridad Media (Pantallas "Sin Rediseñar" y Coherencia `/taste-design`)
+
+5. **Tablero de Taller (`/taller`) y Modales Artesanales**
+   - `app/taller/taller-tablero.tsx` sigue sin usar `<Tabs>`, `<Card>`, `<Badge>`, `<Button>` ni `<SectionHeader>`; conserva clases Zinc legacy (`dark:bg-zinc-800/60`), `border-l-4` coloreado y texto meta de desarrollo en la barra superior.
+   - `CamaraEscanerModal`, `EstadoControl`, `AuditoriaModal` y `AnularPedidoModal` usan modales artesanales (`dark:bg-zinc-900`, `bg-black`) fuera de `<Modal />`.
+6. **Catálogo de Servicios (`/servicios` y `/servicios/nuevo`)**
+   - `/servicios` renderiza tarjetas sueltas de ancho completo con 2 líneas por ítem; requiere tabla estructurada dentro de `<Card>` (Posición `font-mono`, Servicio, `<Badge>`, Editar) o vista dividida.
+   - `/servicios/nuevo`: título en *sentence case* (`"Nuevo servicio"`) y botón de creación etiquetado `"Guardar cambios"` en lugar de `"Registrar servicio"`.
+7. **Ficha de Pedidos (`pedido-detalle-vivo.tsx`) y Clientes (`clientes-directorio-view.tsx`)**
+   - `pedido-detalle-vivo.tsx`: anida 3 mini-KPIs manuales dentro de `<Card>` (*card-in-a-card*) en lugar de reutilizar `<KpiCard size="sm">`, y usa `bg-violet-100 / #bb9af7` en el tab *Entregados* (fuera de paleta `DESIGN.md`).
+   - `clientes-directorio-view.tsx`: avatar usa `bg-blue-600` (prohibido en claro por `DESIGN.md §1.2`), pestaña *Editar* no usa `<Input>` ni `<Alert>`, y lista de órdenes muestra slugs crudos (`en_produccion`).
+8. **Ayuda (`/ayuda`), Plantillas (`/plantillas`), Tasas (`/tasas`) y Login (`/login`)**
+   - `/ayuda`: anida subcajas dentro de `<Card>`, grilla de 3 columnas iguales, versión desactualizada (`v0.9.1`), estados obsoletos (*Por Imprimir / En Impresión*) y ruta antigua (*Pedidos → Nuevo*).
+   - `/plantillas`: expone IDs internos `(T-015)`, `(T-016)` en pestañas y muestra asteriscos literales `*...*` en la burbuja WhatsApp.
+   - `/tasas`: `bcv-sync-panel.tsx` anida cajas con relleno completo verde/azul dentro de `<Card>` y mezcla coma decimal (`932,0864`) vs punto decimal (`934.2954`).
+   - `/login`: `app/login/page.tsx` no usa `<Card>`, carece de isotipo `AP` y `ThemeToggleButton`, y usa `min-h-screen` en vez de `min-h-[100dvh]`.
+9. **Dashboard (`/dashboard`), Rotación (`/dashboard/rotacion`), Cuentas (`/cuentas-por-cobrar`) e Imprimir (`/reportes/imprimir`)**
+   - Truncamiento de títulos/cifras en KPIs (`Bs. 61.612,...`, `MAYOR DEMANDA (PI...`, `ACTIVAS EN T...` en móvil) y slug `este_mes` visible en `/dashboard`.
+   - Errata `"En 6 ordenes activas"` (sin tilde) en `/cuentas-por-cobrar` y duplicación de botones de Aging bajo la barra segmentada.
+   - Color de Bolívares inconsistente: azul en `/` vs ámbar en `/dashboard`.
+   - `app/reportes/imprimir` no usa `<Button>` ni `dark:bg-[#16161e]` como `/comanda/[id]`.
+
+---
+
+### 🟡 Prioridad Baja (Tokens Base, Tipografía y Pulido Fino)
+
+10. **Fuente Base, `tabular-nums` y Tokens Legacy (`app/globals.css`, `DESIGN.md`, `AppShell`)**
+    - `app/globals.css:154` declara `font-family: Arial, Helvetica, sans-serif;` en `body` (detectado también por `impeccable detect`); cambiar a `var(--font-geist-sans)`. Actualizar YAML de `DESIGN.md` (menciona `Inter`).
+    - Aplicar `font-mono tabular-nums` de forma uniforme en todas las cifras financieras (`KpiCard`, tablas de pagos, rotación, cuentas por cobrar, tasas, comanda).
+    - `AppShell`: cambiar `min-h-screen` por `min-h-[100dvh]`, estilizar/ocultar scrollbar nativo en `<nav>` lateral, y en `/` (*Navegación Rápida*) aumentar `gap-3` para que `Recordatorios` no roce `→`.
+    - Crear `<EmptyState />`, `<AccesoGerencialCard />` y archivos `loading.tsx` / `error.tsx` en rutas críticas.
+

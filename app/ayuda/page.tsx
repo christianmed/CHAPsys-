@@ -41,7 +41,7 @@ export default async function AyudaPage() {
 
   return (
     <AuthenticatedShell>
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="space-y-6">
         <PageHeader
           title="Guía Rápida de Uso"
           description="Manual operativo por perfil para el personal del taller de imprenta (v0.9.1)."
