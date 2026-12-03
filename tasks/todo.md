@@ -569,22 +569,46 @@
 ## 📌 Backlog de Hoja de Ruta Pendiente (Próximas Fases)
 
 - [ ] **Fase 48: Extrapolación de Vista Dividida (Master-Detail) a Páginas Candidatas**
-  - [ ] **Análisis de Idoneidad:**
-    - [ ] `/pedidos` (**Candidata Principal**): Lista a la izquierda con filtros de estado; a la derecha Ficha Viva de la orden seleccionada (ítems, medidas, acabados, saldo, botón comanda y avance sin salir de la vista).
-    - [ ] `/cuentas-por-cobrar` (**Candidata Alta**): Clientes morosos a la izquierda; a la derecha desglose de deuda, historial de pagos y registro de abono inmediato en USD/Bs.
-    - [ ] `/servicios` (**Candidata Media**): Catálogo a la izquierda; ficha de configuración, precio base y edición rápida a la derecha.
-    - [ ] *Descartadas deliberadamente:* `/taller` (requiere Kanban ancho), `/dashboard` (cuadrícula analítica) y `/pedidos/nuevo` (formulario de alta densidad).
-  - [ ] **TB-VD-01:** Implementar Vista Dividida en `/pedidos` con selección activa y ficha viva del pedido.
-  - [ ] **TB-VD-02:** Implementar Vista Dividida en `/cuentas-por-cobrar` con registro de abonos sin recarga.
+  - [x] **Fase 48A: Vista Dividida en `/pedidos` (Propuesta 1 — Master-Detail 5:7)**
+    - [x] **TB-PED-01: Componente Ficha Viva (`app/pedidos/pedido-detalle-vivo.tsx`)**
+      - [x] Cabecera de orden con `#ORD-XXXX`, badge de estado, fecha Caracas y datos de cliente con acceso directo a WhatsApp.
+      - [x] Mini-KPIs financieros en fila compacta: Total USD (y Bs a tasa), Total Abonado y Saldo Pendiente con semántica estricta.
+      - [x] Desglose técnico de renglones/servicios con dimensiones, acabados, cantidad y subtotal.
+      - [x] Botonera operativa integrada: avance de estado (`EstadoControl`), comanda (`/comanda/[id]`), WhatsApp y auditoría/anulación para rol gerencial.
+    - [x] **TB-PED-02: Vista Dividida Interactiva (`app/pedidos/pedidos-directorio-view.tsx`)**
+      - [x] Filtro superior por estados operativos con `<Tabs variant="segmented">` (`Todos`, `Recibido`, `En Producción`, `Listo`, `Entregado`).
+      - [x] Columna izquierda (5 columnas): buscador con atajo `/`, contador dinámico de órdenes, lista vertical con `max-h-[720px]`, tarjetas compactas táctiles (`active:scale-[0.98]`) y paginación por cursor.
+      - [x] Columna derecha (7 columnas): renderizado reactivo instantáneo de la ficha viva del pedido seleccionado.
+      - [x] Adaptabilidad móvil (< 1024px): alternancia fluida de lista a detalle completo con botón táctil `← Volver a lista de órdenes`.
+    - [x] **TB-PED-03: Enriquecimiento de Consulta Server Component en `app/pedidos/page.tsx`**
+      - [x] Ampliar query Supabase para incluir `pedido_items` relacionales con sus servicios, dimensiones y acabados.
+      - [x] Integrar `<PedidosDirectorioView />` conectando roles de usuario y paginación.
+    - [x] **TB-PED-04: Suite de Pruebas Unitarias TDD (`test/pedidos-vista-dividida.test.tsx`)**
+      - [x] Test de renderizado inicial y selección automática de la primera orden.
+      - [x] Test de cambio reactivo de ficha viva al seleccionar otra orden.
+      - [x] Test de filtrado por tabs de estado operativo.
+      - [x] Test de transición móvil de lista a detalle y regreso.
+    - [x] **TB-PED-05: Verificación de Calidad DoD, Inspección Visual y Sincronización Mandatoria**
+      - [x] `npm run typecheck` (0 errores) y `npm test` (100% verde — 68 suites, 389/389 tests).
+      - [x] Validación visual en navegador en resoluciones Desktop (1536x826) y Mobile (390x844).
+      - [x] Sincronización de manuales técnico y de usuario.
 
-- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI (Hallazgos de Auditoría Visual)**
-  - [ ] **TB-UI-01:** Pestañas de Taller con `<Tabs variant="segmented">` y contraste activo nítido en modo oscuro.
-  - [ ] **TB-UI-02:** Unificar formato numérico en Bolívares (`Bs. 00.000,00`) en `/dashboard` y utilitarios contables.
-  - [ ] **TB-UI-03:** Corregir jerarquía de títulos de tarjeta en `app/ayuda/page.tsx` a `variant="form"`.
-  - [ ] **TB-UI-04:** Encabezado `<SectionHeader>` y contador de registros sobre lista de `/pedidos`.
-  - [ ] **TB-UI-05:** Unificar tarjeta de filtros y exportación en `/dashboard` en una sola barra de herramientas.
-  - [ ] **TB-UI-06:** Botón primario estandarizado `+ Nueva Orden` en cabecera de `/pedidos`.
-  - [ ] **TB-UI-07:** Verificación de `pb-24` en layouts móviles para despeje de la barra de navegación inferior.
+- [x] **Fase 48.1: Plan de Refinamiento Quirúrgico UI y Cohesión Total (Auditoría Impeccable + `/taste-design` + `/browser`)**
+  - [x] **Bloque 1 — Tokens Base, Contraste, Móvil y Enlaces Seguros (Rama `feat/unificacion-visual-bloque-1`):**
+    - [x] Unificar radio `rounded-2xl` en `PageHeader`, `CamaraEscanerModal` y ancho completo de cabeceras en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+    - [x] Actualizar `body` a `var(--font-geist-sans)` y agregar `scrollbar-gutter: stable` en `app/globals.css` + actualizar `DESIGN.md`.
+    - [x] Corregir contraste de `<Button variant="primary">` en modo oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`).
+    - [x] Corregir topbar móvil `390px`, `min-h-[100dvh]`, `scrollbar-none` en sidebar y espaciado en Navegación Rápida de `/`.
+    - [x] Añadir `tabular-nums` y ajuste móvil a `KpiCard`, wrapping en `<Tabs variant="segmented">`, y tarjetas móviles (`md:hidden`) en `/cuentas-por-cobrar` y `/dashboard/rotacion`.
+    - [x] Corregir enlaces rotos `/pedidos/[id]` → `/pedidos?q=...`, errata `"órdenes activas"`, color `info` para Bs. y etiqueta legible de período en `/dashboard`.
+    - [x] Pruebas TDD en `test/bloque-1-unificacion.test.tsx` (69 suites, 394/394 tests en verde).
+  - [x] **Bloque 2 — Rediseño y Nivelación de Pantallas Desconectadas:**
+    - [x] Migrar `/taller` (`taller-tablero.tsx`) y todos los modales artesanales (`camara-escaner-modal`, `estado-control`, `auditoria-modal`, `anular-pedido-modal`) a `<Card>`, `<Badge>`, `<Button>` y `<Modal>`.
+    - [x] Rediseñar listado de `/servicios` como tabla estructurada dentro de `<Card>` en escritorio + tarjetas apiladas móviles (`md:hidden`) y ajustar título/CTA en `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`).
+    - [x] Unificar `/clientes/[id]` (4ª `KpiCard`, tabla dentro de `<Card>`, badges de estado legibles), `/ayuda` (copy actualizado a v1.0.0 sin *card-in-a-card*), `/reportes/imprimir` y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`, `min-h-[100dvh]`).
+    - [x] Unificar formateador contable `lib/moneda.ts` (`Bs. 00.000,00` / `$0,000.00`, 2 decimales `half-up`), eliminar `card-in-a-card` en `pedido-detalle-vivo.tsx` / `bcv-sync-panel.tsx`, reemplazar `bg-blue-600` y violetas fuera de `DESIGN.md`, y limpiar `(T-015)`/`*texto*` en `/plantillas`.
+    - [x] Unificar barra de herramientas de `/dashboard` (filtros + exportación) y crear `<EmptyState />` y `<AccesoGerencialCard />` reutilizables (preservando la ausencia de `loading.tsx` definida en Fase 17).
+    - [x] Suites TDD en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx`, verificación en vivo con Browser Subagent y `impeccable detect --json` (`[]`).
 
 - [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
   - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.

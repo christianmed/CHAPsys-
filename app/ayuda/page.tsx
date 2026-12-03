@@ -13,7 +13,7 @@ import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Section, SectionHeader } from "@/components/ui/section";
+import { SectionHeader } from "@/components/ui/section";
 
 export const instant = false;
 
@@ -41,10 +41,10 @@ export default async function AyudaPage() {
 
   return (
     <AuthenticatedShell>
-      <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="space-y-6">
         <PageHeader
           title="Guía Rápida de Uso"
-          description="Manual operativo por perfil para el personal del taller de imprenta (v0.9.1)."
+          description="Manual operativo por perfil para el personal del taller de imprenta (v1.0.0)."
         />
 
         {/* Banner de perfil actual */}
@@ -80,22 +80,22 @@ export default async function AyudaPage() {
               }
             />
 
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 rounded-xl bg-zinc-50 p-4 dark:border dark:border-[#24283b] dark:bg-[#1f202c]">
+            <div className="mt-4 grid gap-6 sm:grid-cols-2 sm:divide-x divide-zinc-200 dark:divide-[#24283b]">
+              <div className="space-y-1.5">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Paso A: Registrar la orden
                 </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                  Ingresa a <strong>Pedidos → Nuevo</strong>. Selecciona o crea el cliente ingresando su WhatsApp. Agrega el servicio, dimensiones y acabados.
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  Ingresa a <strong>Nueva Orden</strong> desde el menú o el panel de inicio. Selecciona o crea el cliente con su WhatsApp y añade servicios, medidas en m² y acabados.
                 </p>
               </div>
 
-              <div className="space-y-2 rounded-xl bg-zinc-50 p-4 dark:border dark:border-[#24283b] dark:bg-[#1f202c]">
+              <div className="space-y-1.5 sm:pl-6">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Paso B: Cobranza y Comanda
                 </h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                  Registra abonos en USD efectivo o Pago Móvil (Bs). La tasa oficial se aplica al centavo. Guarda e imprime la <strong>Comanda Técnica</strong> con código de barras.
+                <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
+                  Registra abonos en USD efectivo o Pago Móvil (Bs.). La tasa oficial BCV se aplica al centavo. Guarda e imprime la <strong>Comanda Técnica</strong> con código QR y de barras.
                 </p>
               </div>
             </div>
@@ -121,19 +121,19 @@ export default async function AyudaPage() {
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
-                  <strong>Por Imprimir:</strong> Lee el código de barras o pulsa &quot;Comenzar Impresión&quot; al cargar el rollo o material en máquina.
+                  <strong>Recibido:</strong> Lee el código de barras o pulsa &quot;Iniciar Producción&quot; al cargar el rollo o material en máquina.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
-                  <strong>En Impresión:</strong> Al terminar corte, laminado y empaque, pulsa &quot;Marcar Listo&quot;.
+                  <strong>En Producción:</strong> Al terminar impresión, corte, laminado y empaque, pulsa &quot;Listo para Retiro&quot;.
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
-                  <strong>Aviso WhatsApp:</strong> Al pasar a &quot;Listo&quot;, pulsa el botón verde de WhatsApp para enviar el mensaje automático de retiro y saldo pendiente.
+                  <strong>Listo para Retiro y Entrega:</strong> Envía el aviso por WhatsApp y recuerda que el sistema exige saldo $0.00 (o cobrar saldo contra entrega) para marcar la orden como entregada.
                 </span>
               </li>
             </ul>
@@ -155,31 +155,31 @@ export default async function AyudaPage() {
               }
             />
 
-            <div className="mt-4 grid gap-3 text-xs text-zinc-600 sm:grid-cols-3 dark:text-zinc-300">
-              <div className="rounded-xl border border-zinc-200 p-3 dark:border-[#24283b] dark:bg-[#1f202c]">
-                <h4 className="font-bold text-zinc-900 dark:text-zinc-100">Tasas BCV y Sidebar</h4>
-                <p className="mt-1">
-                  Visualiza en la barra lateral las tasas oficiales de <strong>Hoy</strong> y <strong>Mañana</strong> (USD y EUR). Los acordeones memorizan su estado abierto/cerrado al navegar. La gerencia puede sincronizar o ajustar vigencias en <strong>/tasas</strong>.
-                </p>
+            <dl className="mt-4 divide-y divide-zinc-100 text-xs text-zinc-600 dark:divide-[#24283b] dark:text-zinc-300">
+              <div className="py-3 first:pt-0 sm:grid sm:grid-cols-4 sm:gap-4">
+                <dt className="font-bold text-zinc-900 dark:text-zinc-100">Tasas BCV y Sidebar</dt>
+                <dd className="mt-1 sm:col-span-3 sm:mt-0 leading-relaxed">
+                  Visualiza en la barra lateral las tasas oficiales de <strong>Hoy</strong> y <strong>Mañana</strong> (USD y EUR). Los acordeones memorizan su estado al navegar y la gerencia sincroniza vigencias desde <strong>Tasas BCV</strong>.
+                </dd>
               </div>
-              <div className="rounded-xl border border-zinc-200 p-3 dark:border-[#24283b] dark:bg-[#1f202c]">
-                <h4 className="font-bold text-zinc-900 dark:text-zinc-100">Cobranzas</h4>
-                <p className="mt-1">
-                  Revisa la cartera morosa en <strong>/cuentas-por-cobrar</strong> clasificada en 4 tramos de antigüedad con cobro WhatsApp a 1 toque.
-                </p>
+              <div className="py-3 sm:grid sm:grid-cols-4 sm:gap-4">
+                <dt className="font-bold text-zinc-900 dark:text-zinc-100">Cuentas por Cobrar</dt>
+                <dd className="mt-1 sm:col-span-3 sm:mt-0 leading-relaxed">
+                  Supervisa la cartera pendiente en 4 tramos de antigüedad con recordatorios formales por WhatsApp a un toque.
+                </dd>
               </div>
-              <div className="rounded-xl border border-zinc-200 p-3 dark:border-[#24283b] dark:bg-[#1f202c]">
-                <h4 className="font-bold text-zinc-900 dark:text-zinc-100">Exportación</h4>
-                <p className="mt-1">
-                  En el <strong>Dashboard</strong>, descarga en CSV para Excel o genera reportes ejecutivos listos para imprimir en PDF.
-                </p>
+              <div className="py-3 last:pb-0 sm:grid sm:grid-cols-4 sm:gap-4">
+                <dt className="font-bold text-zinc-900 dark:text-zinc-100">Reportes y Exportación</dt>
+                <dd className="mt-1 sm:col-span-3 sm:mt-0 leading-relaxed">
+                  En el <strong>Dashboard Financiero</strong> descarga libros en CSV o genera reportes ejecutivos listos para imprimir en PDF.
+                </dd>
               </div>
-            </div>
+            </dl>
           </section>
         </Card>
 
         {/* Preguntas frecuentes */}
-        <div className="rounded-2xl border border-dashed border-zinc-300 bg-white p-6 dark:border-[#24283b] dark:bg-[#1a1b26]">
+        <Card className="border-dashed p-6">
           <div className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
             <HelpCircle className="size-5 text-zinc-500 dark:text-zinc-400" />
             <h3 className="text-sm font-bold">¿Tienes dudas o necesitas asistencia?</h3>
@@ -187,7 +187,7 @@ export default async function AyudaPage() {
           <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
             El sistema incluye auditoría inmutable de todas las anulaciones y modificaciones de pedidos. Para reportes de incidencias o soporte técnico presencial, comunícate con la administración del taller.
           </p>
-        </div>
+        </Card>
       </div>
     </AuthenticatedShell>
   );

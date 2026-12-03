@@ -296,7 +296,67 @@ export function RotacionServiciosView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Vista Móvil en Tarjetas (< md) */}
+        <div className="divide-y divide-zinc-200 md:hidden dark:divide-[#24283b]">
+          {metricasIniciales.map((m, index) => {
+            let rotacionBadge = <Badge variant="neutral" size="sm">Sin ventas</Badge>;
+            if (m.cantidad_total > 0) {
+              if (index < 2 && m.porcentaje_ingresos >= 25) {
+                rotacionBadge = (
+                  <Badge variant="success" icon={Flame} size="sm">
+                    Alta rotación
+                  </Badge>
+                );
+              } else if (m.cantidad_total >= 3) {
+                rotacionBadge = <Badge variant="info" size="sm">Media rotación</Badge>;
+              } else {
+                rotacionBadge = <Badge variant="warning" size="sm">Baja rotación</Badge>;
+              }
+            }
+
+            return (
+              <div key={m.servicio_id} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`inline-block size-2 shrink-0 rounded-full ${
+                        m.activo ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-600"
+                      }`}
+                    />
+                    <span className="truncate text-sm font-bold text-zinc-900 dark:text-white">
+                      {m.nombre}
+                    </span>
+                  </div>
+                  {rotacionBadge}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <span className="block text-zinc-500 dark:text-zinc-400">Órdenes</span>
+                    <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                      {m.ordenes_count}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-zinc-500 dark:text-zinc-400">Cantidad</span>
+                    <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                      {m.cantidad_total} ({m.porcentaje_cantidad}%)
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="block text-zinc-500 dark:text-zinc-400">Facturación</span>
+                    <span className="font-mono font-bold tabular-nums text-[#3b5998] dark:text-[#7aa2f7]">
+                      {formatearUSD(m.ingresos_usd)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tabla Escritorio (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
               <tr>
@@ -356,18 +416,18 @@ export function RotacionServiciosView({
                       />
                     </td>
 
-                    <td className="px-6 py-4 text-right font-medium text-zinc-700 dark:text-zinc-300">
+                    <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
                       {m.ordenes_count} {m.ordenes_count === 1 ? "orden" : "órdenes"}
                     </td>
 
-                    <td className="px-6 py-4 text-right font-bold text-zinc-900 dark:text-white">
+                    <td className="px-6 py-4 text-right font-mono font-bold tabular-nums text-zinc-900 dark:text-white">
                       <div>{m.cantidad_total}</div>
                       <div className="text-[10px] font-normal text-zinc-500 dark:text-zinc-400">
                         {m.porcentaje_cantidad}% volumen
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-right font-bold text-[#7aa2f7] dark:text-[#7aa2f7]">
+                    <td className="px-6 py-4 text-right font-mono font-bold tabular-nums text-[#3b5998] dark:text-[#7aa2f7]">
                       <div className="text-sm font-extrabold">{formatearUSD(m.ingresos_usd)}</div>
                       <div className="text-[10px] font-normal text-zinc-500 dark:text-zinc-400">
                         {m.porcentaje_ingresos}% ingresos

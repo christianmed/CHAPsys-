@@ -49,13 +49,18 @@
      - **Post-Medianoche (12:00 a. m. en adelante):** Si el operador no la aplicó manualmente antes de las 11:59 PM, el sistema la auto-adopta y guarda en la base de datos de forma obligatoria e inmediata al primer acceso, protegiendo el margen del taller sin depender de la memoria del personal.
 5. Haz clic en **"Crear Pedido"** e imprime la **Comanda Técnica**.
 
-### Buscadores Unificados y Gestión de Pedidos (`/pedidos` y `/clientes`)
+### Buscadores Unificados y Gestión de Pedidos con Vista Dividida (`/pedidos` y `/clientes`)
 
 - **Buscador Moderno Unificado con Atajo `/`:** En las pantallas de Pedidos y Directorio de Clientes se cuenta con una barra de búsqueda integrada tipo píldora. Al presionar `/` en el teclado se enfoca instantáneamente el campo, con botón de limpieza inmediata `X`.
-- **Organización Ergonómica de Tarjetas de Pedidos (`/pedidos`):**
-  - **Columna Izquierda:** Contiene el número de orden con su píldora de estado actual (`Recibido`, `En Producción`, `Listo para Retiro`), datos del cliente, teléfono y fecha de registro. Justo debajo de la fecha se sitúa el **botón de avance operativo de estado** (`Iniciar producción`, `Listo para Retiro`, `Entregar pedido`) con icono vectorial Lucide, permitiendo transiciones de flujo a un toque sin interferir con la cabecera.
-  - **Columna Derecha:** Muestra el Total en USD, seguido de las **píldoras semánticas financieras** vectoriales (`100% Pagado`, `Abonado: $xx.xx`, `Resta: $xx.xx`, `Sin abono`) con códigos cromáticos Tokyo Night e iconos Lucide. Inmediatamente debajo se agrupa la botonera de utilidades técnicas: `[Comanda]` `[Aviso WhatsApp]` `[Auditoría]` `[Anular]`.
-- **Estandarización Iconográfica Global (Cero Emoticones):** Toda la interfaz del sistema utiliza exclusivamente iconos vectoriales tipográficos de la librería `lucide-react` para garantizar consistencia, sobriedad y legibilidad profesional.
+- **Filtros Segmentados por Estado Operativo:** Encima del listado se integran pestañas segmentadas (`Todos`, `Recibidos`, `En Producción`, `Listos`, `Entregados`) con contadores numéricos en vivo, permitiendo filtrar pedidos en memoria al instante sin recargas de página.
+- **Topología de Vista Dividida Asimétrica (Master-Detail 5:7):**
+  - **Panel Izquierdo (5 columnas):** Lista interactiva de órdenes con tarjetas compactas táctiles (`active:scale-[0.98]`). Muestra el número correlativo `#ORD-XXXX`, estado actual, cliente, resumen financiero (`100% Pagado`, `Abonado`, `Resta $X`), fecha de ingreso y cantidad de ítems.
+  - **Panel Derecho (7 columnas — Ficha Viva):** Al seleccionar cualquier orden de la izquierda, la derecha despliega al instante su ficha técnica completa:
+    - **Cabecera e Identidad:** Número de orden en grande, estado, fecha exacta Caracas, acceso directo a Comanda Técnica y enlace a WhatsApp del cliente.
+    - **Mini-KPIs Financieros:** 3 cuadrantes limpios con Total Orden (USD y Bs a tasa fijada), Total Abonado y Saldo Pendiente con badge de certeza de cobro.
+    - **Especificaciones Técnicas y Renglones:** Desglose pormenorizado de servicios, dimensiones calculadas en m², acabados y notas de producción.
+    - **Botonera Operativa Integrada:** Botón para avanzar estado de producción a un toque, notificación directa por WhatsApp para avisar retiro y controles gerenciales de auditoría y anulación.
+- **Experiencia Móvil y Tabletas (< 1024px):** En pantallas táctiles compactas, el sistema muestra la lista por defecto. Al tocar una orden, se abre la Ficha Viva a pantalla completa con el botón táctil superior `← Volver a lista de órdenes` (área táctil >= 44px).
 - **Paginación Inteligente:** Las listas muestran **25 registros por página** con navegación por cursor (`[ Siguiente → ]` y `[ ← Inicio ]`).
 
 ---

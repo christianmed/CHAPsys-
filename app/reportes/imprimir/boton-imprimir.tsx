@@ -1,16 +1,19 @@
 "use client";
 
 import { Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function BotonImprimir() {
   return (
-    <button
+    <Button
       type="button"
+      variant="primary"
+      size="md"
+      icon={Printer}
       onClick={() => window.print()}
-      className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-zinc-800 print:hidden dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+      className="print:hidden"
     >
-      <Printer className="size-4" />
       Imprimir / Guardar en PDF
-    </button>
+    </Button>
   );
 }

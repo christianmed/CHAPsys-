@@ -26,15 +26,16 @@ import { CamaraEscanerModal } from "./camara-escaner-modal";
 import { CobrarYEntregarModal } from "./cobrar-entregar-modal";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
-import { formatearMonedaUSD } from "@/lib/cobranzas/cuentas-por-cobrar";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatearMonedaUSD } from "@/lib/moneda";
 import {
   ESTADOS_METADATA,
   type EstadoPedido,
   obtenerSiguienteEstadoSugerido,
 } from "@/lib/pedidos/estados";
 import { obtenerEstilosTarjetaTaller } from "@/lib/taller/estilos-tarjeta";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
-import type { PedidoRow } from "@/types/database";
 import {
   mapearPedidosTaller,
   type PedidoTaller,
@@ -87,13 +88,17 @@ export function TallerTablero({
   const [tabActual, setTabActual] = useState<TabEstado>(
     tabValidoDesdeUrl ?? tabInicial,
   );
+  const [prevTabUrl, setPrevTabUrl] = useState<TabEstado | null>(
+    tabValidoDesdeUrl,
+  );
 
   // Sincronizar reactivamente cuando cambia la URL desde enlaces externos o tarjetas KPI
-  useEffect(() => {
+  if (tabValidoDesdeUrl !== prevTabUrl) {
+    setPrevTabUrl(tabValidoDesdeUrl);
     if (tabValidoDesdeUrl) {
       setTabActual(tabValidoDesdeUrl);
     }
-  }, [tabValidoDesdeUrl]);
+  }
 
   const cambiarTab = (nuevaTab: TabEstado) => {
     setTabActual(nuevaTab);
@@ -187,7 +192,7 @@ export function TallerTablero({
           schema: "public",
           table: "pedidos",
         },
-        (_payload: RealtimePostgresChangesPayload<PedidoRow>) => {
+        () => {
           recargarPedidosCliente();
         },
       )
@@ -210,24 +215,13 @@ export function TallerTablero({
   const conteoListo = pedidos.filter((p) => p.estado === "listo").length;
   const conteoActivos = conteoRecibido + conteoProduccion + conteoListo;
 
-  // Clases dinámicas de pestañas según estado activo y tema Tokyo Night
-  const getTabClass = (tab: TabEstado) => {
-    const isActivo = tabActual === tab;
-    if (!isActivo) {
-      return "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-[#24283b] dark:bg-[#1a1b26] dark:text-zinc-300 dark:hover:bg-[#1f202c]";
-    }
-
-    switch (tab) {
-      case "recibido":
-        return "border-sky-300 bg-sky-100 text-sky-950 shadow-xs dark:border-sky-800 dark:bg-sky-950/70 dark:text-sky-200 font-bold";
-      case "en_produccion":
-        return "border-amber-300 bg-amber-100 text-amber-950 shadow-xs dark:border-amber-800 dark:bg-amber-950/70 dark:text-amber-200 font-bold";
-      case "listo":
-        return "border-emerald-300 bg-emerald-100 text-emerald-950 shadow-xs dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200 font-bold";
-      default:
-        return "border-zinc-900 bg-zinc-900 text-white shadow-xs dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-100 font-bold";
-    }
-  };
+  // Clases dinámicas de pestañas segmentadas según estado activo y tema Tokyo Night
+  const getTabButtonClass = (isActivo: boolean) =>
+    `inline-flex shrink-0 items-center justify-center gap-2 rounded-lg h-8 px-3.5 text-xs font-medium transition-all duration-150 touch-manipulation active:scale-[0.97] ${
+      isActivo
+        ? "bg-zinc-900 font-semibold text-white shadow-xs dark:border dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#f8fafc]"
+        : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-[#f8fafc]"
+    }`;
 
   // Filtrado de pedidos según la pestaña y la búsqueda
   const busquedaObj = sanearTerminoBusquedaOrden(busqueda);
@@ -366,75 +360,119 @@ export function TallerTablero({
       )}
 
       {/* Barra de estado del flujo de taller */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-xs dark:border-[#24283b] dark:bg-[#1a1b26]">
-        <div className="flex items-center gap-2 text-xs">
-          <span className="flex size-2 rounded-full bg-emerald-500 animate-pulse" />
+      <Card className="flex flex-wrap items-center justify-between gap-3 p-3.5">
+        <div className="flex items-center gap-2.5 text-xs">
+          <Badge variant="success" size="sm">
+            En vivo
+          </Badge>
           <span className="font-bold text-zinc-800 dark:text-zinc-200">
             Flujo de Producción Táctil
           </span>
-          <span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 text-[11px]">
-            — Tarjetas con fondo tonal por estado y botonera neutral de alta legibilidad
-          </span>
         </div>
         <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-blue-500" />Recibido</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-amber-500" />En Producción</span>
-          <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-emerald-500" />Listos</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[#5a82d6] dark:bg-[#7aa2f7]" />
+            Recibido
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[#cf9b4e] dark:bg-[#e0af68]" />
+            En Producción
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-[#4f8a5a] dark:bg-[#9ece6a]" />
+            Listos
+          </span>
         </div>
-      </div>
+      </Card>
 
-      {/* Selector de pestañas táctiles grandes (min 48px de altura táctil) */}
-      <nav aria-label="Filtro de estados de taller" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <button
-          type="button"
-          onClick={() => cambiarTab("activos")}
-          className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("activos")}`}
-        >
-          <span className="text-xs font-semibold uppercase tracking-wider">Activos en Taller</span>
-          <span className="text-lg font-bold leading-tight">{conteoActivos}</span>
-        </button>
+      {/* Selector de pestañas segmentado consistente con Pedidos y Recordatorios */}
+      <nav aria-label="Filtro de estados de taller" className="py-1">
+        <div className="flex flex-wrap sm:inline-flex sm:flex-nowrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 min-w-0 max-w-full dark:border-[#24283b] dark:bg-[#16161e]">
+          <button
+            type="button"
+            aria-pressed={tabActual === "activos"}
+            onClick={() => cambiarTab("activos")}
+            className={getTabButtonClass(tabActual === "activos")}
+          >
+            <span>Activos en Taller</span>
+            <span
+              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+                tabActual === "activos"
+                  ? "bg-white/20 text-white"
+                  : "bg-white text-zinc-900 border border-zinc-200/90 shadow-2xs dark:bg-[#1f202c] dark:border-[#2f3654] dark:text-[#f8fafc]"
+              }`}
+            >
+              {conteoActivos}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => cambiarTab("recibido")}
-          className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("recibido")}`}
-        >
-          <span className="text-xs font-semibold uppercase tracking-wider">Recibido</span>
-          <span className="text-lg font-bold leading-tight">{conteoRecibido}</span>
-        </button>
+          <button
+            type="button"
+            aria-pressed={tabActual === "recibido"}
+            onClick={() => cambiarTab("recibido")}
+            className={getTabButtonClass(tabActual === "recibido")}
+          >
+            <span>Recibido</span>
+            <span
+              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+                tabActual === "recibido"
+                  ? "bg-white/20 text-white"
+                  : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-[#7aa2f7]"
+              }`}
+            >
+              {conteoRecibido}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => cambiarTab("en_produccion")}
-          className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("en_produccion")}`}
-        >
-          <span className="text-xs font-semibold uppercase tracking-wider">En Producción</span>
-          <span className="text-lg font-bold leading-tight">{conteoProduccion}</span>
-        </button>
+          <button
+            type="button"
+            aria-pressed={tabActual === "en_produccion"}
+            onClick={() => cambiarTab("en_produccion")}
+            className={getTabButtonClass(tabActual === "en_produccion")}
+          >
+            <span>En Producción</span>
+            <span
+              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+                tabActual === "en_produccion"
+                  ? "bg-white/20 text-white"
+                  : "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-[#e0af68]"
+              }`}
+            >
+              {conteoProduccion}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => cambiarTab("listo")}
-          className={`flex h-14 flex-col items-center justify-center rounded-xl border px-3 transition touch-manipulation active:scale-[0.97] ${getTabClass("listo")}`}
-        >
-          <span className="text-xs font-semibold uppercase tracking-wider">Listos para Retiro</span>
-          <span className="text-lg font-bold leading-tight">{conteoListo}</span>
-        </button>
+          <button
+            type="button"
+            aria-pressed={tabActual === "listo"}
+            onClick={() => cambiarTab("listo")}
+            className={getTabButtonClass(tabActual === "listo")}
+          >
+            <span>Listos para Retiro</span>
+            <span
+              className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold tabular-nums ${
+                tabActual === "listo"
+                  ? "bg-white/20 text-white"
+                  : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-[#9ece6a]"
+              }`}
+            >
+              {conteoListo}
+            </span>
+          </button>
+        </div>
       </nav>
 
       {/* Listado de tarjetas de taller */}
       {pedidosFiltrados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-[#24283b] dark:bg-[#1a1b26]">
-          <Package className="size-10 text-zinc-400" />
-          <h2 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            No hay órdenes en este estado
-          </h2>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            {busqueda
+        <EmptyState
+          icon={Package}
+          title="No hay órdenes en este estado"
+          description={
+            busqueda
               ? `No se encontró ninguna orden que coincida con "${busqueda}".`
-              : "Todas las órdenes asignadas a esta categoría han sido procesadas."}
-          </p>
-        </div>
+              : "Todas las órdenes asignadas a esta categoría han sido procesadas."
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {pedidosFiltrados.map((pedido) => {
@@ -454,14 +492,14 @@ export function TallerTablero({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
+                        <span className="font-mono text-2xl font-black tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">
                           {numeroFormateado}
                         </span>
                         <Link
                           href={`/comanda/${pedido.id}?volver=/taller`}
                           target="_blank"
                           aria-label={`Ver comanda de ${numeroFormateado}`}
-                          className="inline-flex size-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                          className="inline-flex size-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:border-[#24283b] dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
                         >
                           <ExternalLink className="size-3.5" />
                         </Link>
@@ -480,24 +518,24 @@ export function TallerTablero({
                   </div>
 
                   {/* Datos del cliente */}
-                  <div className="flex items-center gap-2 rounded-xl bg-zinc-50 px-3 py-2 text-sm dark:bg-zinc-800/60">
+                  <div className="flex items-center gap-2 rounded-xl bg-zinc-50 px-3 py-2 text-sm dark:bg-[#16161e]">
                     <User className="size-4 shrink-0 text-zinc-400" />
                     <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                       {pedido.clientes?.nombre ?? "Cliente sin registrar"}
                     </span>
                     {pedido.clientes?.telefono && (
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400 ml-auto shrink-0">
+                      <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 ml-auto shrink-0">
                         {pedido.clientes.telefono}
                       </span>
                     )}
                   </div>
 
-                  {/* Lista de ítems a producir (dimensiones y acabados) */}
-                  <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  {/* Lista de ítems a producir (divisores limpios sin card-in-a-card) */}
+                  <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-[#24283b]">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                       Materiales y Especificaciones ({pedido.items.length})
                     </h3>
-                    <ul className="space-y-2">
+                    <ul className="divide-y divide-zinc-100 dark:divide-[#24283b]">
                       {pedido.items.map((item, idx) => {
                         const tieneMedidas =
                           Boolean(item.dimensiones) ||
@@ -510,14 +548,14 @@ export function TallerTablero({
                         return (
                           <li
                             key={item.id ?? idx}
-                            className="rounded-xl border border-zinc-100 bg-zinc-50/70 p-2.5 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-300"
+                            className="py-2 first:pt-0 last:pb-0 text-xs text-zinc-700 dark:text-zinc-300"
                           >
-                            <div className="flex items-center justify-between font-semibold text-zinc-900 dark:text-zinc-100">
+                            <div className="flex items-center justify-between gap-2 font-semibold text-zinc-900 dark:text-zinc-100">
                               <span>
                                 {item.cantidad}× {item.servicios?.nombre ?? "Servicio"}
                               </span>
                               {tieneMedidas && (
-                                <span className="font-mono text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                                <span className="font-mono text-xs font-medium tabular-nums text-zinc-600 dark:text-zinc-400">
                                   {textoMedidas}
                                 </span>
                               )}
@@ -571,7 +609,7 @@ export function TallerTablero({
                         type="button"
                         disabled={cargandoEste}
                         onClick={() => handleRetroceder(pedido, "recibido")}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-[#1f202c] dark:text-zinc-400"
+                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
                       >
                         <RotateCcw className="size-3" />
                         Revertir a recibido
@@ -599,10 +637,10 @@ export function TallerTablero({
                           className={estilos.btnCobrarSaldo ?? estilos.btnAction}
                         >
                           <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold">
-                            <HandCoins className="size-4 shrink-0 text-amber-400 dark:text-amber-300" />
+                            <HandCoins className="size-4 shrink-0 text-amber-300 dark:text-amber-700" />
                             <span>Cobrar Saldo y Entregar</span>
                           </div>
-                          <span className="text-[11px] text-zinc-300 dark:text-zinc-400">
+                          <span className="text-[11px] font-mono tabular-nums text-zinc-300 dark:text-zinc-600">
                             Resta por cobrar: {formatearMonedaUSD(pedido.saldo_usd ?? 0)}
                           </span>
                         </button>
@@ -614,7 +652,7 @@ export function TallerTablero({
                           data-testid={`btn-avanzar-${pedido.numero_orden}`}
                           className={estilos.btnAction}
                         >
-                          <PackageCheck className="size-4 shrink-0 text-emerald-400 dark:text-emerald-300" />
+                          <PackageCheck className="size-4 shrink-0 text-emerald-400 dark:text-emerald-700" />
                           <span>{cargandoEste ? "Guardando..." : "Entregar al Cliente"}</span>
                         </button>
                       )}
@@ -622,7 +660,7 @@ export function TallerTablero({
                         type="button"
                         disabled={cargandoEste}
                         onClick={() => handleRetroceder(pedido, "en_produccion")}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-[#1f202c] dark:text-zinc-400"
+                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
                       >
                         <RotateCcw className="size-3" />
                         Reabrir a taller (reimpresión)

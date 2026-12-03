@@ -111,11 +111,11 @@ export default async function TasasPage() {
                   Tasa Vigente — USD
                 </Badge>
               </div>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-4xl font-black tracking-tight text-zinc-900 dark:text-white sm:text-5xl">
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-mono text-3xl sm:text-5xl font-black tracking-tight tabular-nums text-zinc-900 dark:text-white">
                   Bs. {tasaVigente ? formatearTasaBs(tasaVigente.valor_bs_por_usd) : "—"}
                 </span>
-                <span className="text-sm font-bold text-zinc-500 dark:text-zinc-400">
+                <span className="whitespace-nowrap font-mono text-sm font-bold text-zinc-500 dark:text-zinc-400">
                   / 1.00 USD
                 </span>
               </div>
@@ -127,21 +127,19 @@ export default async function TasasPage() {
                 </span>
               </p>
               <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                Aplica para nuevos pedidos y cobros
+                Paridad oficial BCV (4 decimales) · Totales contables a 2 decimales
               </p>
             </div>
 
-            {/* Nota de inmutabilidad */}
-            <div className="min-w-[200px] max-w-sm">
-              <div className="space-y-1 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-4 text-xs text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c]/70 dark:text-zinc-300">
-                <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-zinc-100">
-                  <ShieldCheck className="size-4 text-[#2e6237] dark:text-[#9ece6a]" />
-                  Inmutabilidad Histórica
-                </div>
-                <p className="leading-relaxed text-[11px] text-zinc-500 dark:text-zinc-400">
-                  Al actualizar la tasa, ninguna orden ni cobro emitido con anterioridad sufrirá cambios en sus totales en bolívares.
-                </p>
+            {/* Nota de inmutabilidad sin card-in-a-card */}
+            <div className="min-w-[200px] max-w-sm border-t pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 border-zinc-200 dark:border-[#24283b] space-y-1 text-xs text-zinc-600 dark:text-zinc-300">
+              <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-zinc-100">
+                <ShieldCheck className="size-4 text-[#2e6237] dark:text-[#9ece6a]" />
+                Inmutabilidad Histórica
               </div>
+              <p className="leading-relaxed text-[11px] text-zinc-500 dark:text-zinc-400">
+                Al actualizar la tasa, ninguna orden ni cobro emitido con anterioridad sufrirá cambios en sus totales en bolívares.
+              </p>
             </div>
           </div>
 
@@ -208,15 +206,9 @@ export default async function TasasPage() {
                         return (
                           <tr
                             key={t.id}
-                            className={`transition-colors hover:bg-zinc-50/70 dark:hover:bg-[#1f202c]/50 ${
-                              esLaVigente
-                                ? "bg-emerald-50/30 dark:bg-emerald-950/10 font-bold"
-                                : esLaProgramada
-                                ? "bg-amber-50/30 dark:bg-amber-950/10 font-bold"
-                                : ""
-                            }`}
+                            className="transition-colors hover:bg-zinc-50/70 dark:hover:bg-[#1f202c]/50"
                           >
-                            <td className="px-6 py-4 font-mono font-bold text-zinc-900 dark:text-white">
+                            <td className="px-6 py-4 font-mono font-bold tabular-nums text-zinc-900 dark:text-white">
                               Bs. {formatearTasaBs(t.valor_bs_por_usd)}
                             </td>
                             <td className="px-6 py-4 text-zinc-600 dark:text-zinc-400">

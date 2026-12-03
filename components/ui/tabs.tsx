@@ -5,7 +5,7 @@ export type TabItem = {
   key: string;
   label: ReactNode;
   icon?: LucideIcon;
-  badge?: ReactNode;
+  badge?: ReactNode | ((isActive: boolean) => ReactNode);
 };
 
 export type TabsProps = {
@@ -39,11 +39,13 @@ export function Tabs({
     return (
       <div
         role="tablist"
-        className={`inline-flex items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 overflow-x-auto scrollbar-none min-w-0 max-w-full dark:border-[#24283b] dark:bg-[#16161e] ${className}`}
+        className={`flex flex-wrap sm:inline-flex sm:flex-nowrap items-center gap-1 rounded-xl border border-zinc-200/80 bg-zinc-100/90 p-1 min-w-0 max-w-full dark:border-[#24283b] dark:bg-[#16161e] ${className}`}
       >
         {items.map((tab) => {
           const isActive = tab.key === activeKey;
           const Icon = tab.icon;
+          const badgeNode =
+            typeof tab.badge === "function" ? tab.badge(isActive) : tab.badge;
 
           return (
             <button
@@ -60,7 +62,7 @@ export function Tabs({
             >
               {Icon && <Icon className="size-3.5 shrink-0" />}
               <span className="truncate">{tab.label}</span>
-              {tab.badge && <span className="ml-0.5 shrink-0">{tab.badge}</span>}
+              {badgeNode && <span className="ml-0.5 shrink-0">{badgeNode}</span>}
             </button>
           );
         })}
@@ -76,6 +78,8 @@ export function Tabs({
       {items.map((tab) => {
         const isActive = tab.key === activeKey;
         const Icon = tab.icon;
+        const badgeNode =
+          typeof tab.badge === "function" ? tab.badge(isActive) : tab.badge;
 
         return (
           <button
@@ -92,7 +96,7 @@ export function Tabs({
           >
             {Icon && <Icon className="size-3.5 shrink-0" />}
             <span className="truncate">{tab.label}</span>
-            {tab.badge && <span className="ml-0.5 shrink-0">{tab.badge}</span>}
+            {badgeNode && <span className="ml-0.5 shrink-0">{badgeNode}</span>}
           </button>
         );
       })}

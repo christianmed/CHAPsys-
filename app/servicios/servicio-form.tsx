@@ -198,7 +198,7 @@ export function ServicioForm({ modo, servicio, pedidosAsociados = 0 }: Props) {
           ) : (
             <Save aria-hidden className="size-4" />
           )}
-          <span>Guardar cambios</span>
+          <span>{enEdicion ? "Guardar cambios" : "Registrar servicio"}</span>
         </Button>
 
         <Button

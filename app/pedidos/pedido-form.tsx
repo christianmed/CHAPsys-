@@ -268,6 +268,7 @@ export function PedidoForm({
             searchPlaceholder="Buscar por nombre o teléfono..."
             emptyText="No se encontraron clientes registrados"
             error={Boolean(estado.errores?.cliente_id)}
+            size="lg"
             actionButton={{
               label: "Registrar Nuevo Cliente",
               icon: UserPlus,
@@ -348,7 +349,7 @@ export function PedidoForm({
                       searchable={servicios.length > 5}
                       searchPlaceholder="Buscar servicio..."
                       error={Boolean(errServicio)}
-                      size="sm"
+                      size="lg"
                     />
                     {errServicio ? (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400">
@@ -592,11 +593,11 @@ export function PedidoForm({
                 <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Moneda
                 </label>
-                <div className="grid grid-cols-2 gap-1 rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-[#24283b] dark:bg-[#16161e]">
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-[#24283b] dark:bg-[#16161e]">
                   <button
                     type="button"
                     onClick={() => setAbonoMoneda("USD")}
-                    className={`flex h-9 items-center justify-center gap-1 rounded-md text-xs font-semibold transition-colors ${
+                    className={`flex h-[34px] items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors ${
                       abonoMoneda === "USD"
                         ? "bg-white text-zinc-900 shadow-sm dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
                         : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
@@ -607,7 +608,7 @@ export function PedidoForm({
                   <button
                     type="button"
                     onClick={() => setAbonoMoneda("Bs")}
-                    className={`flex h-9 items-center justify-center gap-1 rounded-md text-xs font-semibold transition-colors ${
+                    className={`flex h-[34px] items-center justify-center gap-1 rounded-lg text-xs font-semibold transition-colors ${
                       abonoMoneda === "Bs"
                         ? "bg-white text-zinc-900 shadow-sm dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
                         : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"

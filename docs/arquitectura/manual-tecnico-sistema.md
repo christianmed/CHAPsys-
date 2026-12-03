@@ -969,3 +969,60 @@ Para garantizar la máxima solidez en tiempo de compilación y eliminar la fragi
 
 4. **Suscripción Tipada a Realtime en Taller:**
    - La escucha de WebSocket en `app/taller/taller-tablero.tsx` tipa formalmente su carga útil con `RealtimePostgresChangesPayload<PedidoRow>`, garantizando consistencia en eventos de inserción y actualización en segundo plano.
+
+### 15.21 Arquitectura de Vista Dividida Master-Detail en Gestión de Pedidos (Propuesta 1 — Fase 48A)
+
+Para resolver la sobrecarga visual de listas monolíticas y unificar el patrón de diseño ya validado en el Directorio de Clientes:
+
+1. **Topología de Doble Panel Asimétrico (Grid 5:7):**
+   - **Columna Izquierda (5 columnas — Master):** Aloja el buscador rápido con captura USB (`PedidosBuscador`), selector de estados por pestañas segmentadas (`<Tabs variant="segmented">`), listado scrolleable de órdenes de trabajo (`max-h-[640px]`) y paginación por cursor (`<CursorPagination />`). Cada tarjeta de orden ofrece respuesta táctil instantánea (`active:scale-[0.98] transition-all touch-manipulation`) y resalta la selección activa con borde azul e iluminación Tokyo Night (`border-blue-500 bg-blue-50/50 dark:border-[#7aa2f7] dark:bg-[#1f202c]`).
+   - **Columna Derecha (7 columnas — Detail / Ficha Viva):** Renderiza en tiempo real `PedidoDetalleVivo` sin requerir transiciones de página ni recargas de red. Desglosa la cabecera de la orden con identificador `#ORD-XXXX`, estado operativo (`EstadoControl` en modo badge), fecha Caracas, tarjeta de cliente con acceso directo a WhatsApp, mini-KPIs financieros en tres cuadrantes (Total Orden, Abonado y Saldo Pendiente en USD y Bs a tasa congelada), matriz de renglones técnicos con medidas calculadas y acabados, y botonera operativa unificada (`Avanzar Estado`, `Comanda Técnica`, `Avisar WhatsApp` y `Auditoría/Anulación`).
+
+2. **Cero Latencia en Memoria (In-Memory Reactivity):**
+   - El Server Component en `app/pedidos/page.tsx` pre-carga en una sola consulta relacional optimizada los datos de la orden junto a sus `pedido_items` (con sus `servicios`), `pagos` y `tasas_cambio`. Al seleccionar cualquier orden de la columna izquierda o alternar entre pestañas segmentadas (`Todos`, `Recibidos`, `En Producción`, `Listos`, `Entregados`), el renderizado es inmediato (0ms de latencia de red).
+
+3. **Adaptabilidad Móvil Pura (< 1024px):**
+   - En viewports reducidos (móviles y tabletas compactas), la vista colapsa inteligentemente: muestra la lista de órdenes por defecto; al presionar una orden, se eleva la Ficha Viva a pantalla completa presentando el botón táctil `← Volver a lista de órdenes` (área táctil >= 44px), permitiendo un flujo de navegación sin desbordes ni parpadeos.
+
+### 15.22 Unificación Visual Base, Contraste de Botones y Responsividad Móvil (Bloque 1 — Fase 48.1)
+
+Para consolidar la coherencia de diseño en toda la aplicación tras la auditoría conjunta de `Impeccable`, `/taste-design` y `/browser`:
+
+1. **Estabilidad Geométrica en Cabeceras y Scroll (`PageHeader`, `globals.css`, `AppShell`):**
+   - `PageHeader` (`components/shell/page-header.tsx`) unifica su radio a `rounded-2xl` (16px) coincidiendo exactamente con la tarjeta de bienvenida en `/` (`<Card>`), y se elimina el estrechamiento de cabecera en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+   - `html` aplica `scrollbar-gutter: stable;` evitando desplazamientos horizontales de `~10.4px` entre páginas largas y cortas.
+   - `body` hereda `var(--font-geist-sans)` en `app/globals.css`, garantizando tipografía consistente incluso en rutas standalone (`/comanda/[id]`, `/reportes/imprimir`).
+2. **Contraste de Acciones Primarias en Modo Oscuro (`Button`):**
+   - `Button variant="primary"` (`components/ui/button.tsx`) adopta contraste invertido en oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`), distinguiendo claramente las acciones principales sobre superficies `#1a1b26`.
+3. **Responsividad Móvil sin Desbordamientos (`390px`):**
+   - El header móvil de `AppShell` (`min-h-[100dvh]`) oculta la píldora secundaria EUR debajo de `sm:` manteniendo el botón hamburguesa siempre visible; el `<nav>` lateral usa `scrollbar-none`.
+   - `<Tabs variant="segmented">` utiliza `flex-wrap sm:inline-flex sm:flex-nowrap`, impidiendo recortes horizontales de filtros en pantallas estrechas.
+   - `/cuentas-por-cobrar` y `/dashboard/rotacion` incorporan listados en tarjetas (`md:hidden`) junto a las tablas de escritorio (`hidden md:block`) y aplican `font-mono tabular-nums` en montos.
+   - `KpiCard` incorpora `tabular-nums` y escala móvil ajustada (`text-[10px] sm:text-xs`, `text-xl sm:text-2xl`) preservando `truncate` anti-estrés.
+   10. Reparados los enlaces rotos `/pedidos/[id]` en historial de clientes y cuentas por cobrar apuntando a `/pedidos?q=${numero_orden}`.
+
+### 15.23 Rediseño y Nivelación Visual de Pantallas Desconectadas (Bloque 2 — Fase 48.1)
+
+Para cerrar la brecha estética y estructural entre módulos legados y el sistema canónico (`DESIGN.md` — Tokyo Night & Editorial Light):
+
+1. **Módulo Puro de Moneda Contable (`lib/moneda.ts`):**
+   - Introduce `redondearMonedaHalfUp(valor)`, `formatearMonedaBs(valor)` (`"Bs. 35.071,90"`) y `formatearMonedaUSD(valor)` (`"$1,250.50"`) con precisión estricta de 2 decimales (*half-up*).
+   - `lib/cobranzas/cuentas-por-cobrar.ts` re-exporta estas funciones evitando implementaciones duplicadas; aplicado uniformemente en `/pedidos`, `/dashboard`, `/recordatorios`, `/reportes/imprimir`, `/clientes/[id]`, `/clientes` y `/`.
+2. **Primitivas Compartidas (`EmptyState` y `AccesoGerencialCard`):**
+   - `components/ui/empty-state.tsx`: reemplaza bloques artesanales *card-in-a-card* vacíos en `/taller`, `/pedidos`, `/clientes`, `/servicios`, `/dashboard` y `/recordatorios`.
+   - `components/shell/acceso-gerencial-card.tsx`: centraliza el aviso de acceso reservado para rol gerencial consumido en `/dashboard`, `/dashboard/rotacion` y `/cuentas-por-cobrar`.
+3. **Tablero de Taller y Unificación Total de Modales (`<Modal />`):**
+   - `app/taller/taller-tablero.tsx` abandona clases `zinc` de bajo contraste, limpia el texto de desarrollo en cabecera (`En vivo`), alinea la franja de filtros segmentados y estructura los ítems con divisores horizontales (`divide-y`) y `<EmptyState />`.
+   - `AuditoriaModal`, `AnularPedidoModal`, `EstadoControl` (`app/pedidos/`) y `CamaraEscanerModal` (`app/taller/`) migran a `<Modal />` accesible con foco, cierre por `Escape` y botones `<Button />`.
+4. **Nivelación de Catálogo, Historial, Login y Pantallas Auxiliares:**
+   - `/servicios` (`app/servicios/page.tsx`) y `/servicios/nuevo` (`app/servicios/servicio-form.tsx`): tabla estructurada en `<Card>` en escritorio + lista apilada en móvil (`md:hidden`), título `"Nuevo Servicio"` y botón `"Registrar servicio"`.
+   - `/clientes`, `/clientes/[id]` y `/pedidos`: erradica `bg-blue-600` y tonos violeta fuera de `DESIGN.md`, sustituye mini-KPIs manuales por `<KpiCard size="sm">`, usa `<Input>` / `<Alert>` y mapea estados técnicos (`en_produccion` → `En Producción`).
+   - `/ayuda`, `/plantillas`, `/tasas`, `/dashboard`, `/reportes/imprimir` y `/login`: limpia copy a `v1.0.0`, remueve `(T-015)`/`(T-016)` y asteriscos literales en vista previa WhatsApp (`<strong>`), unifica toolbar de período + exportación en `/dashboard`, añade `md:hidden` en detalle de pagos, habilita soporte Dark Mode `#16161e` en `/reportes/imprimir` y dota a `/login` de `<Card>`, isotipo `AP`, `ThemeToggleButton` y `min-h-[100dvh]`.
+5. **Homologación de Hover Oscuro y Alturas de Selectores (`CustomSelect`, `PedidoForm`, `TallerTablero`):**
+   - `TallerTablero` (`Revertir a recibido` y `Reabrir a taller`), `CuentasView` (botones móviles `Cobrar WA` / `Abonar`), `AppShell` (navegación inferior móvil) y `DESIGN_SYSTEM.buttonSecondary` explicitan `dark:hover:text-[#f8fafc]` / `dark:hover:bg-[#252b42]` evitando pérdida de contraste al pasar el cursor en modo oscuro.
+   - `PedidoForm` unifica `CustomSelect` de Cliente y Servicio a `size="lg"` (`h-11` / `44px`), igualando la altura de los campos `Dimensiones`, `Cantidad`, `Acabados`, `Precio unit.` y el selector `Moneda`, mientras `CustomSelect variant="header"` estandariza `h-9` (`36px`) y `w-full` en móvil sin truncamiento de `160px`.
+6. **Verificación Integral:**
+   - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `407` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+
+
+
