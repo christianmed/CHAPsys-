@@ -380,7 +380,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                             href={enlaceWhatsApp}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a]"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#9ece6a] dark:hover:border-emerald-700/60 dark:hover:bg-[#252b42]"
                           >
                             <MessageCircle className="size-3.5 text-emerald-600 dark:text-[#9ece6a]" />
                             Cobrar WA
@@ -388,7 +388,7 @@ export function CuentasCobrarView({ cuentasIniciales, resumenInicial }: Props) {
                         ) : null}
                         <Link
                           href={pedidoHref}
-                          className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200"
+                          className="inline-flex h-8 items-center rounded-xl border border-zinc-200 bg-white px-2.5 text-[11px] font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
                         >
                           Abonar
                         </Link>

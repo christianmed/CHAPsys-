@@ -1018,8 +1018,11 @@ Para cerrar la brecha estética y estructural entre módulos legados y el sistem
    - `/servicios` (`app/servicios/page.tsx`) y `/servicios/nuevo` (`app/servicios/servicio-form.tsx`): tabla estructurada en `<Card>` en escritorio + lista apilada en móvil (`md:hidden`), título `"Nuevo Servicio"` y botón `"Registrar servicio"`.
    - `/clientes`, `/clientes/[id]` y `/pedidos`: erradica `bg-blue-600` y tonos violeta fuera de `DESIGN.md`, sustituye mini-KPIs manuales por `<KpiCard size="sm">`, usa `<Input>` / `<Alert>` y mapea estados técnicos (`en_produccion` → `En Producción`).
    - `/ayuda`, `/plantillas`, `/tasas`, `/dashboard`, `/reportes/imprimir` y `/login`: limpia copy a `v1.0.0`, remueve `(T-015)`/`(T-016)` y asteriscos literales en vista previa WhatsApp (`<strong>`), unifica toolbar de período + exportación en `/dashboard`, añade `md:hidden` en detalle de pagos, habilita soporte Dark Mode `#16161e` en `/reportes/imprimir` y dota a `/login` de `<Card>`, isotipo `AP`, `ThemeToggleButton` y `min-h-[100dvh]`.
-5. **Verificación Integral:**
-   - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `404` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+5. **Homologación de Hover Oscuro y Alturas de Selectores (`CustomSelect`, `PedidoForm`, `TallerTablero`):**
+   - `TallerTablero` (`Revertir a recibido` y `Reabrir a taller`), `CuentasView` (botones móviles `Cobrar WA` / `Abonar`), `AppShell` (navegación inferior móvil) y `DESIGN_SYSTEM.buttonSecondary` explicitan `dark:hover:text-[#f8fafc]` / `dark:hover:bg-[#252b42]` evitando pérdida de contraste al pasar el cursor en modo oscuro.
+   - `PedidoForm` unifica `CustomSelect` de Cliente y Servicio a `size="lg"` (`h-11` / `44px`), igualando la altura de los campos `Dimensiones`, `Cantidad`, `Acabados`, `Precio unit.` y el selector `Moneda`, mientras `CustomSelect variant="header"` estandariza `h-9` (`36px`) y `w-full` en móvil sin truncamiento de `160px`.
+6. **Verificación Integral:**
+   - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `407` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
 
 
 

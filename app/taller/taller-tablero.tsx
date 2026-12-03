@@ -609,7 +609,7 @@ export function TallerTablero({
                         type="button"
                         disabled={cargandoEste}
                         onClick={() => handleRetroceder(pedido, "recibido")}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-[#1f202c] dark:text-zinc-400"
+                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
                       >
                         <RotateCcw className="size-3" />
                         Revertir a recibido
@@ -660,7 +660,7 @@ export function TallerTablero({
                         type="button"
                         disabled={cargandoEste}
                         onClick={() => handleRetroceder(pedido, "en_produccion")}
-                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-[#1f202c] dark:text-zinc-400"
+                        className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
                       >
                         <RotateCcw className="size-3" />
                         Reabrir a taller (reimpresión)

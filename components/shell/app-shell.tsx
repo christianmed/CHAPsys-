@@ -410,7 +410,7 @@ export function AppShell({
         <Link
           href="/"
           className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname === "/" ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+            pathname === "/" ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Home className="size-5" />
@@ -420,7 +420,7 @@ export function AppShell({
         <Link
           href="/pedidos"
           className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/pedidos") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+            pathname.startsWith("/pedidos") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <ClipboardList className="size-5" />
@@ -430,7 +430,7 @@ export function AppShell({
         <Link
           href="/taller"
           className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/taller") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+            pathname.startsWith("/taller") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Flame className="size-5" />
@@ -440,7 +440,7 @@ export function AppShell({
         <Link
           href="/clientes"
           className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/clientes") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+            pathname.startsWith("/clientes") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Users className="size-5" />
@@ -450,7 +450,7 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setMenuMovilAbierto(true)}
-          className="flex flex-col items-center gap-1 p-1 text-[10px] font-medium text-zinc-400 hover:text-zinc-600"
+          className="flex flex-col items-center gap-1 p-1 text-[10px] font-medium text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
         >
           <Menu className="size-5" />
           <span>Menú</span>

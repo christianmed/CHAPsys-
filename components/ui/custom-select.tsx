@@ -239,7 +239,7 @@ export function CustomSelect<T extends string | number = string>({
   const sizeClasses = {
     sm: "h-8 px-2.5 text-xs",
     md: "h-10 px-3.5 text-sm",
-    lg: "h-11 px-4 text-sm",
+    lg: "h-11 px-3.5 text-sm",
   }[size];
 
   // 1. VARIANTE HEADER: Selector compacto tipo píldora para cabeceras y barras de filtro
@@ -266,7 +266,7 @@ export function CustomSelect<T extends string | number = string>({
           aria-haspopup="listbox"
           aria-expanded={isOpen}
           aria-label={ariaLabel || placeholder}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1f202c] dark:hover:bg-[#252b42] border border-zinc-200 dark:border-[#24283b] transition-all cursor-pointer max-w-[160px] sm:max-w-[260px] active:scale-[0.98] select-none ${
+          className={`flex h-9 w-full justify-between sm:w-auto sm:justify-start items-center gap-1.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1f202c] dark:hover:bg-[#252b42] border border-zinc-200 dark:border-[#24283b] transition-all cursor-pointer max-w-full sm:max-w-[260px] active:scale-[0.98] select-none ${
             disabled ? "opacity-50 cursor-not-allowed" : ""
           }`}
         >

@@ -6,6 +6,9 @@ import { PedidosDirectorioView } from "@/app/pedidos/pedidos-directorio-view";
 import { ClientesDirectorioView } from "@/app/clientes/clientes-directorio-view";
 import { ServicioForm } from "@/app/servicios/servicio-form";
 import { PlantillaEditor } from "@/app/plantillas/plantilla-editor";
+import { TallerTablero } from "@/app/taller/taller-tablero";
+import { PedidoForm } from "@/app/pedidos/pedido-form";
+import { CustomSelect } from "@/components/ui/custom-select";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
@@ -13,10 +16,22 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/pedidos",
 }));
 
+vi.mock("@/lib/supabase/client", () => ({
+  createClient: () => ({
+    channel: () => ({
+      on: () => ({
+        subscribe: () => ({}),
+      }),
+    }),
+    removeChannel: () => {},
+  }),
+}));
+
 vi.mock("@/app/pedidos/actions", () => ({
   consultarAuditoriaPedido: vi.fn().mockResolvedValue([]),
   anularPedidoConAuditoria: vi.fn().mockResolvedValue({ ok: true }),
   cambiarEstadoPedido: vi.fn().mockResolvedValue({ ok: true }),
+  crearPedido: vi.fn().mockResolvedValue({}),
 }));
 
 vi.mock("@/app/clientes/actions", () => ({
@@ -173,5 +188,81 @@ describe("Bloque 2D — Consistencia Visual, Moneda Half-Up y Limpieza Editorial
     );
     expect(strongNodes.length).toBeGreaterThanOrEqual(2);
     expect(container.textContent).not.toContain("*#1042*");
+  });
+
+  it("TallerTablero aplica dark:hover:text-[#f8fafc] en los botones de retroceso y reapertura", () => {
+    render(
+      <TallerTablero
+        rolUsuario="operativo"
+        pedidosIniciales={[
+          {
+            id: "ped-ep",
+            numero_orden: 1005,
+            estado: "en_produccion",
+            creado_en: "2026-12-01T15:00:00Z",
+            listo_en: null,
+            entregado_en: null,
+            anulado: false,
+            items: [],
+          },
+          {
+            id: "ped-ls",
+            numero_orden: 1008,
+            estado: "listo",
+            creado_en: "2026-12-01T15:00:00Z",
+            listo_en: "2026-12-01T16:00:00Z",
+            entregado_en: null,
+            anulado: false,
+            items: [],
+          },
+        ]}
+      />,
+    );
+
+    const btnRevertir = screen.getByRole("button", {
+      name: /revertir a recibido/i,
+    });
+    const btnReabrir = screen.getByRole("button", {
+      name: /reabrir a taller/i,
+    });
+
+    expect(btnRevertir.className).toContain("dark:hover:text-[#f8fafc]");
+    expect(btnReabrir.className).toContain("dark:hover:text-[#f8fafc]");
+  });
+
+  it("PedidoForm unifica la altura h-11 (44px) en selectores de Cliente y Servicio igual que los inputs", () => {
+    render(
+      <PedidoForm
+        clientes={[{ id: "cli-1", nombre: "Christian", telefono: "04141234567" }]}
+        servicios={[{ id: "srv-1", nombre: "Pendones" }]}
+        tasaCambio={934.3}
+      />,
+    );
+
+    const triggerCliente = screen.getByRole("button", {
+      name: /-- seleccionar cliente --/i,
+    });
+    const triggerServicio = screen.getByRole("button", {
+      name: /-- seleccionar servicio --/i,
+    });
+
+    expect(triggerCliente.className).toContain("h-11");
+    expect(triggerServicio.className).toContain("h-11");
+  });
+
+  it("CustomSelect variant='header' estandariza altura h-9 (36px) alineada con buscadores de barra", () => {
+    render(
+      <CustomSelect
+        variant="header"
+        aria-label="Ordenar por"
+        value="a"
+        options={[{ value: "a", label: "Mayor deuda" }]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: /ordenar por/i });
+    expect(trigger.className).toContain("h-9");
+    expect(trigger.className).toContain("w-full");
+    expect(trigger.className).not.toContain("max-w-[160px]");
   });
 });
