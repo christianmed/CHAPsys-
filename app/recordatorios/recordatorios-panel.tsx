@@ -25,8 +25,14 @@ import { PageHeader } from "@/components/shell/page-header";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Tabs } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import {
+  formatearMonedaBs,
+  formatearMonedaUSD,
+  redondearMonedaHalfUp,
+} from "@/lib/moneda";
 
 type Props = {
   pedidosIniciales: PedidoListoRecordatorio[];
@@ -117,7 +123,7 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
 
         <KpiCard
           title="Saldo Retenido"
-          value={`$${saldoTotalRetenidoUsd.toFixed(2)}`}
+          value={formatearMonedaUSD(saldoTotalRetenidoUsd)}
           subtitle="USD pendiente de cobro"
           icon={Wallet}
           variant="success"
@@ -185,17 +191,15 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
 
       {/* Lista de Pedidos en Espera */}
       {pedidosFiltrados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-[#24283b] dark:bg-[#1a1b26]">
-          <Package className="size-12 text-zinc-400" />
-          <h2 className="mt-3 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            No hay pedidos en este umbral
-          </h2>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-            {busqueda
+        <EmptyState
+          icon={Package}
+          title="No hay pedidos en este umbral"
+          description={
+            busqueda
               ? `No se encontraron coincidencias para "${busqueda}".`
-              : "No hay órdenes pendientes de retiro bajo el criterio seleccionado."}
-          </p>
-        </div>
+              : "No hay órdenes pendientes de retiro bajo el criterio seleccionado."
+          }
+        />
       ) : (
         <div className="space-y-3">
           {pedidosFiltrados.map((pedido) => {
@@ -274,15 +278,17 @@ export function RecordatoriosPanel({ pedidosIniciales }: Props) {
                         100% Pagado ($0.00 pendiente)
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-[#f7768e]">
+                      <span className="inline-flex items-center gap-1 font-semibold font-mono tabular-nums text-rose-600 dark:text-[#f7768e]">
                         <DollarSign className="size-3.5 text-rose-600 dark:text-[#f7768e] shrink-0" />
-                        Saldo pendiente: ${pedido.saldoUsd.toFixed(2)} USD
+                        Saldo pendiente: {formatearMonedaUSD(pedido.saldoUsd)} USD
                         {pedido.tasaBsPorUsd ? (
                           <span className="font-normal text-zinc-500 ml-1">
-                            (aprox. Bs.{" "}
-                            {(
-                              Math.round(pedido.saldoUsd * pedido.tasaBsPorUsd * 100) / 100
-                            ).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            (aprox.{" "}
+                            {formatearMonedaBs(
+                              redondearMonedaHalfUp(
+                                pedido.saldoUsd * pedido.tasaBsPorUsd,
+                              ),
+                            )}
                             )
                           </span>
                         ) : null}

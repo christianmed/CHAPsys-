@@ -1,11 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
-  AlertCircle,
   ArrowLeft,
-  CheckCircle2,
   DollarSign,
   Loader2,
   MessageCircle,
@@ -19,7 +16,12 @@ import { Tabs } from "@/components/ui/tabs";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section";
+import { formatearMonedaUSD } from "@/lib/moneda";
+import { ESTADOS_METADATA, type EstadoPedido } from "@/lib/pedidos/estados";
 import { ClientesBuscador } from "./clientes-buscador";
 import { actualizarClienteRapido } from "./actions";
 
@@ -179,34 +181,18 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
       </div>
 
       {listaClientes.length === 0 ? (
-        <Card className="p-12 text-center border-dashed">
-          <div className="flex size-12 mx-auto items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:bg-[#1f202c] dark:text-[#7aa2f7]">
-            <User className="size-6" />
-          </div>
-          <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-            {q ? `Sin resultados para «${q}»` : "No hay clientes registrados"}
-          </h3>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
-            {q
+        <EmptyState
+          icon={User}
+          title={q ? `Sin resultados para «${q}»` : "No hay clientes registrados"}
+          description={
+            q
               ? "Prueba con otro término de búsqueda o limpia el filtro para ver todos los contactos."
-              : "Comienza dando de alta al primer cliente para registrar órdenes de trabajo."}
-          </p>
-          {q ? (
-            <Button href="/clientes" variant="outline" size="sm" className="mt-4">
-              Limpiar búsqueda
-            </Button>
-          ) : (
-            <Button
-              href="/clientes/nuevo"
-              variant="primary"
-              size="sm"
-              icon={Plus}
-              className="mt-4"
-            >
-              Registrar Nuevo Cliente
-            </Button>
-          )}
-        </Card>
+              : "Comienza dando de alta al primer cliente para registrar órdenes de trabajo."
+          }
+          actionLabel={q ? "Limpiar búsqueda" : "Registrar Nuevo Cliente"}
+          actionHref={q ? "/clientes" : "/clientes/nuevo"}
+          actionIcon={q ? undefined : Plus}
+        />
       ) : (
         /* =========================================================================
             VISTA DIVIDIDA DEFINITIVA / MASTER-DETAIL CON FICHA VIVA INTEGRADA
@@ -255,7 +241,7 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                         <div
                           className={`flex size-9 shrink-0 items-center justify-center rounded-xl font-bold text-xs ${
                             esSeleccionado
-                              ? "bg-blue-600 text-white dark:bg-[#7aa2f7] dark:text-[#16161e]"
+                              ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
                               : "bg-zinc-100 text-zinc-700 dark:bg-[#16161e] dark:text-zinc-300 border border-zinc-200 dark:border-[#24283b]"
                           }`}
                         >
@@ -272,8 +258,8 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                       </div>
 
                       <div className="text-right shrink-0">
-                        <span className="block font-bold font-mono text-xs text-zinc-900 dark:text-zinc-100">
-                          ${totalGastado.toFixed(2)}
+                        <span className="block font-bold font-mono tabular-nums text-xs text-zinc-900 dark:text-zinc-100">
+                          {formatearMonedaUSD(totalGastado)}
                         </span>
                         <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
                           {pedidosActivos.length} ord.
@@ -309,7 +295,7 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                 {/* Cabecera del Inspector con Identidad y Acción Rápida */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#24283b]">
                   <div className="flex items-center gap-3.5">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white dark:bg-[#7aa2f7] dark:text-[#16161e] font-black text-sm shadow-xs">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] font-black text-sm shadow-xs">
                       {obtenerIniciales(clienteSeleccionado.nombre)}
                     </div>
                     <div>
@@ -371,7 +357,7 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                       <KpiCard
                         size="sm"
                         title="Facturado"
-                        value={`$${totalGastado.toFixed(2)}`}
+                        value={formatearMonedaUSD(totalGastado)}
                         subtitle={`${pedidosActivos.length} órdenes`}
                         icon={DollarSign}
                       />
@@ -387,7 +373,7 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                       <KpiCard
                         size="sm"
                         title="Ticket Prom."
-                        value={`$${ticketPromedio.toFixed(2)}`}
+                        value={formatearMonedaUSD(ticketPromedio)}
                         subtitle="Promedio por orden"
                         icon={TrendingUp}
                       />
@@ -450,62 +436,69 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                         <div className="divide-y divide-zinc-100 dark:divide-[#24283b] rounded-xl border border-zinc-200 dark:border-[#24283b] overflow-hidden">
                           {clienteSeleccionado.pedidos
                             .slice(0, 8)
-                            .map((ped) => (
-                              <div
-                                key={ped.id}
-                                className="p-3 flex items-center justify-between bg-white dark:bg-[#1a1b26] text-xs hover:bg-zinc-50 dark:hover:bg-[#1f202c]/50 transition-colors gap-3"
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <Receipt className="size-3.5 text-zinc-400 shrink-0" />
-                                  <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono shrink-0">
-                                    #{ped.numero_orden || ped.id.slice(0, 6)}
-                                  </span>
-                                  {ped.estado && (
-                                    <Badge
-                                      variant={
-                                        ped.estado === "listo"
-                                          ? "success"
-                                          : ped.estado === "en_produccion"
-                                            ? "warning"
-                                            : "neutral"
-                                      }
-                                      size="sm"
-                                    >
-                                      {ped.estado}
-                                    </Badge>
-                                  )}
-                                </div>
+                            .map((ped) => {
+                              const metaEstado =
+                                ESTADOS_METADATA[ped.estado as EstadoPedido];
 
-                                <div className="flex items-center gap-3 shrink-0">
-                                  <span className="font-bold font-mono text-zinc-900 dark:text-zinc-100">
-                                    ${Number(ped.total_usd || 0).toFixed(2)}
-                                  </span>
-                                  <Link
-                                    href={`/comanda/${ped.id}?volver=/clientes`}
-                                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-700 shadow-xs transition hover:bg-zinc-50 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300 dark:hover:bg-[#252b42] touch-manipulation active:scale-[0.98]"
-                                    title={`Ver comanda técnica de orden #${ped.numero_orden || ped.id.slice(0, 6)}`}
-                                  >
-                                    <Receipt className="size-3 text-zinc-500 dark:text-zinc-400" />
-                                    <span>Comanda</span>
-                                  </Link>
+                              return (
+                                <div
+                                  key={ped.id}
+                                  className="p-3 flex items-center justify-between bg-white dark:bg-[#1a1b26] text-xs hover:bg-zinc-50 dark:hover:bg-[#1f202c]/50 transition-colors gap-3"
+                                >
+                                  <div className="flex items-center gap-2.5 min-w-0">
+                                    <Receipt className="size-3.5 text-zinc-400 shrink-0" />
+                                    <span className="font-semibold text-zinc-900 dark:text-zinc-100 font-mono shrink-0">
+                                      #{ped.numero_orden || ped.id.slice(0, 6)}
+                                    </span>
+                                    {ped.estado && (
+                                      <Badge
+                                        variant={
+                                          ped.estado === "listo"
+                                            ? "success"
+                                            : ped.estado === "en_produccion"
+                                              ? "warning"
+                                              : ped.estado === "recibido"
+                                                ? "info"
+                                                : ped.estado === "cancelado"
+                                                  ? "danger"
+                                                  : "neutral"
+                                        }
+                                        size="sm"
+                                      >
+                                        {metaEstado?.label ?? ped.estado}
+                                      </Badge>
+                                    )}
+                                  </div>
+
+                                  <div className="flex items-center gap-3 shrink-0">
+                                    <span className="font-bold font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
+                                      {formatearMonedaUSD(
+                                        Number(ped.total_usd || 0),
+                                      )}
+                                    </span>
+                                    <Button
+                                      href={`/comanda/${ped.id}?volver=/clientes`}
+                                      variant="outline"
+                                      size="sm"
+                                      icon={Receipt}
+                                    >
+                                      Comanda
+                                    </Button>
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
+                              );
+                            })}
                         </div>
                       ) : (
-                        <div className="text-center py-8 px-4 rounded-xl border border-dashed border-zinc-200 dark:border-[#24283b]">
-                          <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-3">
-                            Este cliente aún no registra órdenes de trabajo.
-                          </p>
-                          <Button
-                            href={`/pedidos/nuevo?cliente_id=${clienteSeleccionado.id}`}
-                            variant="outline"
-                            size="sm"
-                            icon={Plus}
-                          >
-                            Crear Primera Orden
-                          </Button>
-                        </div>
+                        <EmptyState
+                          icon={Receipt}
+                          title="Sin órdenes registradas"
+                          description="Este cliente aún no registra órdenes de trabajo."
+                          actionLabel="Crear Primera Orden"
+                          actionHref={`/pedidos/nuevo?cliente_id=${clienteSeleccionado.id}`}
+                          actionIcon={Plus}
+                          className="py-8"
+                        />
                       )}
                     </div>
                   </div>
@@ -515,20 +508,13 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                 {pestanaDetalle === "edicion" && (
                   <form onSubmit={handleGuardarCambios} className="space-y-4">
                     {mensajeEdicion && (
-                      <div
-                        className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs ${
-                          mensajeEdicion.tipo === "exito"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300"
-                            : "border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
-                        }`}
+                      <Alert
+                        variant={
+                          mensajeEdicion.tipo === "exito" ? "success" : "danger"
+                        }
                       >
-                        {mensajeEdicion.tipo === "exito" ? (
-                          <CheckCircle2 className="size-4 shrink-0" />
-                        ) : (
-                          <AlertCircle className="size-4 shrink-0" />
-                        )}
-                        <span>{mensajeEdicion.texto}</span>
-                      </div>
+                        {mensajeEdicion.texto}
+                      </Alert>
                     )}
 
                     <div className="space-y-1.5">
@@ -538,14 +524,15 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                       >
                         Nombre Completo o Razón Social
                       </label>
-                      <input
+                      <Input
                         id="edit_nombre"
                         type="text"
                         required
                         value={editNombre}
                         onChange={(e) => setEditNombre(e.target.value)}
                         placeholder="Ej. Inversiones Gráficas C.A."
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base sm:text-xs text-zinc-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500 dark:border-[#24283b] dark:bg-[#16161e] dark:text-zinc-100 dark:focus:border-[#7aa2f7] dark:focus:ring-[#7aa2f7] min-h-[44px]"
+                        sizeVariant="lg"
+                        className="text-base sm:text-xs"
                       />
                     </div>
 
@@ -556,13 +543,14 @@ export function ClientesDirectorioView({ clientes, q }: Props) {
                       >
                         Teléfono (con WhatsApp)
                       </label>
-                      <input
+                      <Input
                         id="edit_telefono"
                         type="tel"
                         value={editTelefono}
                         onChange={(e) => setEditTelefono(e.target.value)}
                         placeholder="Ej. 04141234567"
-                        className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-base sm:text-xs text-zinc-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500 dark:border-[#24283b] dark:bg-[#16161e] dark:text-zinc-100 dark:focus:border-[#7aa2f7] dark:focus:ring-[#7aa2f7] min-h-[44px] font-mono"
+                        sizeVariant="lg"
+                        className="text-base sm:text-xs font-mono"
                       />
                     </div>
 

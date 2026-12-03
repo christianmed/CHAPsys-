@@ -1,5 +1,3 @@
-import { ShieldAlert } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   calcularCuentasPorCobrar,
@@ -7,6 +5,7 @@ import {
 } from "@/lib/cobranzas/cuentas-por-cobrar";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
+import { AccesoGerencialCard } from "@/components/shell/acceso-gerencial-card";
 import { CuentasCobrarView } from "./cuentas-view";
 
 export const instant = false;
@@ -50,26 +49,7 @@ export default async function CuentasPorCobrarPage() {
   if (rolUsuario !== "gerencial") {
     return (
       <AuthenticatedShell>
-        <div className="flex min-h-[60vh] items-center justify-center p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]">
-            <ShieldAlert className="mx-auto size-12 text-amber-500" />
-            <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-              Acceso Reservado a Gerencia
-            </h1>
-            <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              La vista consolidada de cartera de cuentas por cobrar y análisis de antigüedad
-              es confidencial y requiere perfil <strong>gerencial</strong> (RF-18 / RF-19).
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/pedidos"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] dark:hover:bg-[#252b42]"
-              >
-                ← Volver a Pedidos
-              </Link>
-            </div>
-          </div>
-        </div>
+        <AccesoGerencialCard descripcion="La vista consolidada de cartera de cuentas por cobrar y análisis de antigüedad es confidencial y requiere perfil gerencial." />
       </AuthenticatedShell>
     );
   }

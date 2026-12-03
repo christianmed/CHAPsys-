@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
+import { formatearMonedaBs, formatearMonedaUSD } from "@/lib/moneda";
 
 export const instant = false;
 
@@ -426,15 +427,15 @@ export default async function Home() {
 
                           <div className="text-right shrink-0">
                             <span
-                              className={`text-xs font-mono font-bold ${
+                              className={`text-xs font-mono font-bold tabular-nums ${
                                 esUsd
                                   ? "text-emerald-600 dark:text-[#9ece6a]"
                                   : "text-blue-600 dark:text-[#7aa2f7]"
                               }`}
                             >
                               {esUsd
-                                ? `$${Number(p.monto).toFixed(2)}`
-                                : `Bs. ${Number(p.monto).toFixed(2)}`}
+                                ? formatearMonedaUSD(Number(p.monto))
+                                : formatearMonedaBs(Number(p.monto))}
                             </span>
                             <span className="block text-[10px] uppercase font-bold text-zinc-400">
                               {p.moneda}
@@ -625,12 +626,9 @@ export default async function Home() {
               </div>
             </div>
 
-            <Link
-              href="/ayuda"
-              className="inline-flex h-8 items-center justify-center rounded-lg border border-transparent bg-zinc-100 px-3 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-200 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
-            >
+            <Button href="/ayuda" variant="secondary" size="sm">
               Consultar Guía
-            </Link>
+            </Button>
           </div>
         </Card>
       </div>

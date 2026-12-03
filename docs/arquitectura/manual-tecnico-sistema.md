@@ -999,6 +999,27 @@ Para consolidar la coherencia de diseño en toda la aplicación tras la auditor�
    - `<Tabs variant="segmented">` utiliza `flex-wrap sm:inline-flex sm:flex-nowrap`, impidiendo recortes horizontales de filtros en pantallas estrechas.
    - `/cuentas-por-cobrar` y `/dashboard/rotacion` incorporan listados en tarjetas (`md:hidden`) junto a las tablas de escritorio (`hidden md:block`) y aplican `font-mono tabular-nums` en montos.
    - `KpiCard` incorpora `tabular-nums` y escala móvil ajustada (`text-[10px] sm:text-xs`, `text-xl sm:text-2xl`) preservando `truncate` anti-estrés.
-   - Reparados los enlaces rotos `/pedidos/[id]` en historial de clientes y cuentas por cobrar apuntando a `/pedidos?q=${numero_orden}`.
+   10. Reparados los enlaces rotos `/pedidos/[id]` en historial de clientes y cuentas por cobrar apuntando a `/pedidos?q=${numero_orden}`.
+
+### 15.23 Rediseño y Nivelación Visual de Pantallas Desconectadas (Bloque 2 — Fase 48.1)
+
+Para cerrar la brecha estética y estructural entre módulos legados y el sistema canónico (`DESIGN.md` — Tokyo Night & Editorial Light):
+
+1. **Módulo Puro de Moneda Contable (`lib/moneda.ts`):**
+   - Introduce `redondearMonedaHalfUp(valor)`, `formatearMonedaBs(valor)` (`"Bs. 35.071,90"`) y `formatearMonedaUSD(valor)` (`"$1,250.50"`) con precisión estricta de 2 decimales (*half-up*).
+   - `lib/cobranzas/cuentas-por-cobrar.ts` re-exporta estas funciones evitando implementaciones duplicadas; aplicado uniformemente en `/pedidos`, `/dashboard`, `/recordatorios`, `/reportes/imprimir`, `/clientes/[id]`, `/clientes` y `/`.
+2. **Primitivas Compartidas (`EmptyState` y `AccesoGerencialCard`):**
+   - `components/ui/empty-state.tsx`: reemplaza bloques artesanales *card-in-a-card* vacíos en `/taller`, `/pedidos`, `/clientes`, `/servicios`, `/dashboard` y `/recordatorios`.
+   - `components/shell/acceso-gerencial-card.tsx`: centraliza el aviso de acceso reservado para rol gerencial consumido en `/dashboard`, `/dashboard/rotacion` y `/cuentas-por-cobrar`.
+3. **Tablero de Taller y Unificación Total de Modales (`<Modal />`):**
+   - `app/taller/taller-tablero.tsx` abandona clases `zinc` de bajo contraste, limpia el texto de desarrollo en cabecera (`En vivo`), alinea la franja de filtros segmentados y estructura los ítems con divisores horizontales (`divide-y`) y `<EmptyState />`.
+   - `AuditoriaModal`, `AnularPedidoModal`, `EstadoControl` (`app/pedidos/`) y `CamaraEscanerModal` (`app/taller/`) migran a `<Modal />` accesible con foco, cierre por `Escape` y botones `<Button />`.
+4. **Nivelación de Catálogo, Historial, Login y Pantallas Auxiliares:**
+   - `/servicios` (`app/servicios/page.tsx`) y `/servicios/nuevo` (`app/servicios/servicio-form.tsx`): tabla estructurada en `<Card>` en escritorio + lista apilada en móvil (`md:hidden`), título `"Nuevo Servicio"` y botón `"Registrar servicio"`.
+   - `/clientes`, `/clientes/[id]` y `/pedidos`: erradica `bg-blue-600` y tonos violeta fuera de `DESIGN.md`, sustituye mini-KPIs manuales por `<KpiCard size="sm">`, usa `<Input>` / `<Alert>` y mapea estados técnicos (`en_produccion` → `En Producción`).
+   - `/ayuda`, `/plantillas`, `/tasas`, `/dashboard`, `/reportes/imprimir` y `/login`: limpia copy a `v1.0.0`, remueve `(T-015)`/`(T-016)` y asteriscos literales en vista previa WhatsApp (`<strong>`), unifica toolbar de período + exportación en `/dashboard`, añade `md:hidden` en detalle de pagos, habilita soporte Dark Mode `#16161e` en `/reportes/imprimir` y dota a `/login` de `<Card>`, isotipo `AP`, `ThemeToggleButton` y `min-h-[100dvh]`.
+5. **Verificación Integral:**
+   - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `404` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+
 
 

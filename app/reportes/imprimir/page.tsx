@@ -1,7 +1,9 @@
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
 import { type PresetFecha } from "@/lib/dashboard/ingresos";
+import { formatearMonedaUSD, redondearMonedaHalfUp } from "@/lib/moneda";
+import { ESTADOS_METADATA, type EstadoPedido } from "@/lib/pedidos/estados";
 import {
   calcularResumenReporte,
   filtrarPedidosPorPeriodo,
@@ -110,17 +112,18 @@ export default async function ReporteImprimirPage({ searchParams }: Props) {
             : "Histórico completo";
 
   return (
-    <div className="min-h-dvh bg-zinc-100 p-4 font-sans text-zinc-900 print:bg-white print:p-0">
-      <div className="mx-auto max-w-4xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-200 print:max-w-none print:rounded-none print:p-4 print:shadow-none print:ring-0">
+    <div className="min-h-dvh bg-zinc-100 dark:bg-[#16161e] p-4 font-sans text-zinc-900 print:bg-white print:p-0">
+      <div className="mx-auto max-w-4xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-200 dark:ring-[#24283b] print:max-w-none print:rounded-none print:p-4 print:shadow-none print:ring-0">
         {/* Barra superior de acciones (oculta al imprimir) */}
         <div className="mb-8 flex items-center justify-between border-b border-zinc-200 pb-4 print:hidden">
-          <Link
+          <Button
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900"
+            variant="outline"
+            size="sm"
+            icon={ArrowLeft}
           >
-            <ArrowLeft className="size-4" />
             Volver al Dashboard
-          </Link>
+          </Button>
 
           <BotonImprimir />
         </div>
@@ -160,30 +163,30 @@ export default async function ReporteImprimirPage({ searchParams }: Props) {
 
         {/* Resumen ejecutivo de cifras clave */}
         <section className="my-6 grid grid-cols-2 gap-4 sm:grid-cols-4" aria-label="Resumen financiero">
-          <div className="rounded-lg border border-zinc-200 p-3.5">
+          <div className="rounded-xl border border-zinc-200 p-3.5">
             <span className="text-[11px] font-medium text-zinc-500">Total Facturado</span>
-            <p className="mt-1 text-lg font-bold text-zinc-900">
-              ${resumen.totalFacturadoUsd.toFixed(2)} USD
+            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-zinc-900">
+              {formatearMonedaUSD(resumen.totalFacturadoUsd)} USD
             </p>
           </div>
 
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3.5">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
             <span className="text-[11px] font-medium text-emerald-800">Total Cobrado</span>
-            <p className="mt-1 text-lg font-bold text-emerald-950">
-              ${resumen.totalCobradoUsd.toFixed(2)} USD
+            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-950">
+              {formatearMonedaUSD(resumen.totalCobradoUsd)} USD
             </p>
           </div>
 
-          <div className="rounded-lg border border-rose-200 bg-rose-50/40 p-3.5">
+          <div className="rounded-xl border border-rose-200 bg-rose-50/40 p-3.5">
             <span className="text-[11px] font-medium text-rose-800">Saldo Pendiente</span>
-            <p className="mt-1 text-lg font-bold text-rose-950">
-              ${resumen.saldoPendienteUsd.toFixed(2)} USD
+            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-rose-950">
+              {formatearMonedaUSD(resumen.saldoPendienteUsd)} USD
             </p>
           </div>
 
-          <div className="rounded-lg border border-zinc-200 p-3.5">
+          <div className="rounded-xl border border-zinc-200 p-3.5">
             <span className="text-[11px] font-medium text-zinc-500">Cantidad de Órdenes</span>
-            <p className="mt-1 text-lg font-bold text-zinc-900">
+            <p className="mt-1 font-mono text-lg font-bold tabular-nums text-zinc-900">
               {resumen.totalPedidos}
             </p>
           </div>
@@ -226,31 +229,34 @@ export default async function ReporteImprimirPage({ searchParams }: Props) {
                         cobrado += pago.monto / p.tasaBsPorUsd;
                       }
                     }
-                    cobrado = Math.round(cobrado * 100) / 100;
-                    const saldo = Math.max(0, Math.round((p.totalUsd - cobrado) * 100) / 100);
+                    cobrado = redondearMonedaHalfUp(cobrado);
+                    const saldo = Math.max(0, redondearMonedaHalfUp(p.totalUsd - cobrado));
+                    const estadoLabel =
+                      ESTADOS_METADATA[p.estado as EstadoPedido]?.label ??
+                      p.estado.replace(/_/g, " ");
 
                     return (
                       <tr key={p.id} className="hover:bg-zinc-50/50">
                         <td className="py-2.5 pr-2 font-mono font-bold text-zinc-900">
                           #{p.numeroOrden}
                         </td>
-                        <td className="px-2 py-2.5 text-zinc-500">
+                        <td className="px-2 py-2.5 font-mono tabular-nums text-zinc-500">
                           {new Date(p.creadoEn).toLocaleDateString("es-VE")}
                         </td>
                         <td className="px-2 py-2.5 font-medium text-zinc-800">
                           {p.clienteNombre}
                         </td>
-                        <td className="px-2 py-2.5 capitalize text-zinc-600">
-                          {p.estado}
+                        <td className="px-2 py-2.5 text-zinc-600">
+                          {estadoLabel}
                         </td>
-                        <td className="px-2 py-2.5 text-right font-semibold text-zinc-900">
-                          ${p.totalUsd.toFixed(2)}
+                        <td className="px-2 py-2.5 text-right font-mono font-semibold tabular-nums text-zinc-900">
+                          {formatearMonedaUSD(p.totalUsd)}
                         </td>
-                        <td className="px-2 py-2.5 text-right text-emerald-800">
-                          ${cobrado.toFixed(2)}
+                        <td className="px-2 py-2.5 text-right font-mono tabular-nums text-emerald-800">
+                          {formatearMonedaUSD(cobrado)}
                         </td>
-                        <td className="px-2 py-2.5 text-right font-medium text-zinc-900">
-                          ${saldo.toFixed(2)}
+                        <td className="px-2 py-2.5 text-right font-mono font-medium tabular-nums text-zinc-900">
+                          {formatearMonedaUSD(saldo)}
                         </td>
                         <td className="py-2.5 pl-2 text-right">
                           {saldo === 0 ? (

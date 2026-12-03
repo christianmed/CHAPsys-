@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
+import { Card } from "@/components/ui/card";
 import { ServicioForm } from "../servicio-form";
 
 // Con Cache Components, leer la sesión (cookies) impide el shell estático:
@@ -28,13 +29,13 @@ export default async function NuevoServicioPage() {
     <AuthenticatedShell>
       <div className="space-y-6">
         <PageHeader
-          title="Nuevo servicio"
+          title="Nuevo Servicio"
           description="Registra una nueva categoría de trabajo en el catálogo de producción."
         />
 
-        <section className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-[#24283b] dark:bg-[#1a1b26]">
+        <Card className="mx-auto max-w-xl p-6 sm:p-8">
           <ServicioForm modo="crear" />
-        </section>
+        </Card>
       </div>
     </AuthenticatedShell>
   );

@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Tabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { SectionHeader } from "@/components/ui/section";
 import { guardarPlantilla } from "./actions";
 
 type Props = {
@@ -32,15 +33,32 @@ type Props = {
 const TAB_PLANTILLAS = [
   {
     key: "aviso_retiro",
-    label: "Aviso de Retiro (T-015)",
+    label: "Aviso de Retiro",
     icon: MessageCircle,
   },
   {
     key: "recordatorio",
-    label: "Recordatorio de 48–72 h (T-016)",
+    label: "Recordatorio de 48–72 h",
     icon: Bell,
   },
 ];
+
+/**
+ * Convierte marcas de negrita estilo WhatsApp (*texto*) a nodos React seguros sin HTML crudo.
+ */
+function renderizarTextoWhatsApp(texto: string) {
+  const segmentos = texto.split(/(\*[^*\n]+\*)/g);
+  return segmentos.map((parte, idx) => {
+    if (parte.startsWith("*") && parte.endsWith("*") && parte.length > 2) {
+      return (
+        <strong key={idx} className="font-bold text-zinc-950 dark:text-white">
+          {parte.slice(1, -1)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{parte}</span>;
+  });
+}
 
 export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
   const [tipoActivo, setTipoActivo] = useState<TipoPlantilla>("aviso_retiro");
@@ -147,14 +165,12 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Editor */}
         <Card className="space-y-4 p-5">
-          <div>
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-              Contenido de la Plantilla
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Escriba el texto del mensaje e inserte variables dinámicas entre llaves.
-            </p>
-          </div>
+          <SectionHeader
+            level={2}
+            variant="form"
+            title="Contenido de la Plantilla"
+            subtitle="Escribe el texto del mensaje e inserta variables dinámicas entre llaves."
+          />
 
           {/* Selector rápido de variables */}
           <div>
@@ -177,7 +193,7 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
           </div>
 
           {/* Textarea */}
-          <div className="space-y-1">
+          <div className="space-y-2">
             <textarea
               rows={12}
               value={contenidoActual}
@@ -192,10 +208,10 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
             />
 
             {!validacionActual.valido && (
-              <p className="text-xs text-rose-600 dark:text-[#f7768e]">
+              <Alert variant="danger">
                 Variables no permitidas detectadas:{" "}
                 {validacionActual.variablesDesconocidas.join(", ")}
-              </p>
+              </Alert>
             )}
           </div>
 
@@ -226,19 +242,17 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
 
         {/* Preview en vivo */}
         <Card className="space-y-4 p-5">
-          <div>
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-              Vista Previa en Vivo (Simulador WhatsApp)
-            </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Así visualizará el cliente el mensaje con los datos de ejemplo interpolados.
-            </p>
-          </div>
+          <SectionHeader
+            level={2}
+            variant="form"
+            title="Vista Previa en Vivo (Simulador WhatsApp)"
+            subtitle="Así visualizará el cliente el mensaje con los datos de ejemplo interpolados."
+          />
 
           {/* Burbuja estilo WhatsApp */}
           <div className="min-h-[300px] rounded-2xl border border-zinc-200 bg-[#EFEAE2] p-4 dark:border-[#24283b] dark:bg-[#16161e]">
             <div className="max-w-[85%] rounded-2xl bg-white p-4 font-sans text-xs leading-relaxed text-zinc-900 shadow-sm whitespace-pre-wrap dark:bg-[#005c4b]/30 dark:text-zinc-100">
-              {previewSimulado}
+              {renderizarTextoWhatsApp(previewSimulado)}
             </div>
           </div>
         </Card>

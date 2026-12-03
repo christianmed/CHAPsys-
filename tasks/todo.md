@@ -593,7 +593,7 @@
       - [x] Validación visual en navegador en resoluciones Desktop (1536x826) y Mobile (390x844).
       - [x] Sincronización de manuales técnico y de usuario.
 
-- [ ] **Fase 48.1: Plan de Refinamiento Quirúrgico UI y Cohesión Total (Auditoría Impeccable + `/taste-design` + `/browser`)**
+- [x] **Fase 48.1: Plan de Refinamiento Quirúrgico UI y Cohesión Total (Auditoría Impeccable + `/taste-design` + `/browser`)**
   - [x] **Bloque 1 — Tokens Base, Contraste, Móvil y Enlaces Seguros (Rama `feat/unificacion-visual-bloque-1`):**
     - [x] Unificar radio `rounded-2xl` en `PageHeader`, `CamaraEscanerModal` y ancho completo de cabeceras en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
     - [x] Actualizar `body` a `var(--font-geist-sans)` y agregar `scrollbar-gutter: stable` en `app/globals.css` + actualizar `DESIGN.md`.
@@ -602,12 +602,13 @@
     - [x] Añadir `tabular-nums` y ajuste móvil a `KpiCard`, wrapping en `<Tabs variant="segmented">`, y tarjetas móviles (`md:hidden`) en `/cuentas-por-cobrar` y `/dashboard/rotacion`.
     - [x] Corregir enlaces rotos `/pedidos/[id]` → `/pedidos?q=...`, errata `"órdenes activas"`, color `info` para Bs. y etiqueta legible de período en `/dashboard`.
     - [x] Pruebas TDD en `test/bloque-1-unificacion.test.tsx` (69 suites, 394/394 tests en verde).
-  - [ ] **Bloque 2 — Rediseño y Nivelación de Pantallas Desconectadas:**
-    - [ ] Migrar `/taller` (`taller-tablero.tsx`) y todos los modales artesanales (`camara-escaner-modal`, `estado-control`, `auditoria-modal`, `anular-pedido-modal`) a `<Card>`, `<Tabs>`, `<Badge>`, `<Button>` y `<Modal>`.
-    - [ ] Rediseñar listado de `/servicios` como tabla estructurada dentro de `<Card>` (o vista dividida) y ajustar título/CTA en `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`).
-    - [ ] Unificar `/clientes/[id]` (4ª `KpiCard`, tabla dentro de `<Card>`, badges de estado legibles), `/ayuda` (copy actualizado a v1.0.0 sin *card-in-a-card*), `/reportes/imprimir` y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`, `min-h-[100dvh]`).
-    - [ ] Unificar formateador contable en Bolívares (`Bs. 00.000,00`, 2 decimales `half-up`), eliminar `card-in-a-card` en `pedido-detalle-vivo.tsx` / `bcv-sync-panel.tsx`, reemplazar `bg-blue-600` y violetas fuera de `DESIGN.md`, y limpiar `(T-015)`/`*texto*` en `/plantillas`.
-    - [ ] Unificar barra de herramientas de `/dashboard` y crear `<EmptyState />`, `<AccesoGerencialCard />` y `loading.tsx`.
+  - [x] **Bloque 2 — Rediseño y Nivelación de Pantallas Desconectadas:**
+    - [x] Migrar `/taller` (`taller-tablero.tsx`) y todos los modales artesanales (`camara-escaner-modal`, `estado-control`, `auditoria-modal`, `anular-pedido-modal`) a `<Card>`, `<Badge>`, `<Button>` y `<Modal>`.
+    - [x] Rediseñar listado de `/servicios` como tabla estructurada dentro de `<Card>` en escritorio + tarjetas apiladas móviles (`md:hidden`) y ajustar título/CTA en `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`).
+    - [x] Unificar `/clientes/[id]` (4ª `KpiCard`, tabla dentro de `<Card>`, badges de estado legibles), `/ayuda` (copy actualizado a v1.0.0 sin *card-in-a-card*), `/reportes/imprimir` y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`, `min-h-[100dvh]`).
+    - [x] Unificar formateador contable `lib/moneda.ts` (`Bs. 00.000,00` / `$0,000.00`, 2 decimales `half-up`), eliminar `card-in-a-card` en `pedido-detalle-vivo.tsx` / `bcv-sync-panel.tsx`, reemplazar `bg-blue-600` y violetas fuera de `DESIGN.md`, y limpiar `(T-015)`/`*texto*` en `/plantillas`.
+    - [x] Unificar barra de herramientas de `/dashboard` (filtros + exportación) y crear `<EmptyState />` y `<AccesoGerencialCard />` reutilizables (preservando la ausencia de `loading.tsx` definida en Fase 17).
+    - [x] Suites TDD en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx`, verificación en vivo con Browser Subagent y `impeccable detect --json` (`[]`).
 
 - [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
   - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.

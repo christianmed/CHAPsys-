@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
 import {
   Clock,
   Package,
@@ -14,7 +13,7 @@ import {
   Filter,
 } from "lucide-react";
 import { Tabs, type TabItem } from "@/components/ui/tabs";
-import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section";
 import { CursorPagination } from "@/components/ui/cursor-pagination";
 import { PedidosBuscador } from "./pedidos-buscador";
@@ -24,6 +23,7 @@ import {
 } from "./pedido-detalle-vivo";
 import { ESTADO_CONFIG } from "./estado-control";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
+import { formatearMonedaUSD, redondearMonedaHalfUp } from "@/lib/moneda";
 import { type EstadoPedido } from "@/lib/pedidos/estados";
 
 type Props = {
@@ -155,7 +155,7 @@ export function PedidosDirectorioView({
           className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
             isActive
               ? "bg-white/20 text-white"
-              : "bg-violet-100 text-violet-800 border border-violet-200/50 dark:bg-violet-950/60 dark:text-[#bb9af7] dark:border-violet-900/40"
+              : "bg-zinc-200/80 text-zinc-900 border border-zinc-300/60 dark:bg-[#2f3654]/60 dark:text-zinc-200 dark:border-[#2f3654]"
           }`}
         >
           {conteos.entregado}
@@ -191,57 +191,32 @@ export function PedidosDirectorioView({
 
       {/* CASO: LISTA VACÍA POR BÚSQUEDA O SIN PEDIDOS */}
       {pedidos.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center dark:border-[#24283b] dark:bg-[#1a1b26]">
-          {q ? (
-            <>
-              <div className="flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 dark:bg-[#1f202c] dark:text-[#7aa2f7]">
-                <SearchX className="size-6" />
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                No se encontraron pedidos
-              </h3>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                No hay órdenes que coincidan con el criterio &quot;{q}&quot;.
-              </p>
-              <Button href="/pedidos" variant="outline" size="sm" className="mt-5">
-                Ver todos los pedidos
-              </Button>
-            </>
-          ) : (
-            <>
-              <div className="flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-600 dark:bg-[#1f202c] dark:text-[#7aa2f7]">
-                <Package className="size-6" />
-              </div>
-              <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                No hay pedidos registrados
-              </h3>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                Comienza registrando la primera orden de trabajo.
-              </p>
-              <Button href="/pedidos/nuevo" variant="primary" size="sm" className="mt-5">
-                <Plus className="size-4" />
-                Nueva Orden
-              </Button>
-            </>
-          )}
-        </div>
+        q ? (
+          <EmptyState
+            icon={SearchX}
+            title="No se encontraron pedidos"
+            description={`No hay órdenes que coincidan con el criterio "${q}".`}
+            actionLabel="Ver todos los pedidos"
+            actionHref="/pedidos"
+          />
+        ) : (
+          <EmptyState
+            icon={Package}
+            title="No hay pedidos registrados"
+            description="Comienza registrando la primera orden de trabajo."
+            actionLabel="Nueva Orden"
+            actionHref="/pedidos/nuevo"
+            actionIcon={Plus}
+          />
+        )
       ) : pedidosFiltrados.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-200 bg-white p-10 text-center dark:border-[#24283b] dark:bg-[#1a1b26]">
-          <Filter className="size-8 text-zinc-400 mb-2" />
-          <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-            Sin órdenes en estado &quot;{filtroEstado}&quot;
-          </h3>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-            Ningún pedido de la página actual coincide con este filtro operativo.
-          </p>
-          <button
-            type="button"
-            onClick={() => setFiltroEstado("todos")}
-            className="mt-4 text-xs font-semibold text-blue-600 dark:text-[#7aa2f7] hover:underline"
-          >
-            Ver todas las órdenes
-          </button>
-        </div>
+        <EmptyState
+          icon={Filter}
+          title={`Sin órdenes en estado "${filtroEstado}"`}
+          description="Ningún pedido de la página actual coincide con este filtro operativo."
+          actionLabel="Ver todas las órdenes"
+          onAction={() => setFiltroEstado("todos")}
+        />
       ) : (
         /* VISTA DIVIDIDA ASIMÉTRICA MASTER-DETAIL 5:7 */
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -280,10 +255,10 @@ export function PedidosDirectorioView({
                   return acc + monto / tasaValor;
                 }, 0);
 
-                const totalUsd = Number(pedido.total_usd) || 0;
+                const totalUsd = redondearMonedaHalfUp(Number(pedido.total_usd) || 0);
                 const saldoUsd = Math.max(
                   0,
-                  Math.round((totalUsd - totalPagadoUsd) * 100) / 100,
+                  redondearMonedaHalfUp(totalUsd - totalPagadoUsd),
                 );
 
                 const esPagado = saldoUsd === 0 && totalUsd > 0;
@@ -323,8 +298,8 @@ export function PedidosDirectorioView({
                           )}
                         </div>
 
-                        <span className="font-mono font-bold text-xs text-zinc-900 dark:text-zinc-100 shrink-0">
-                          ${totalUsd.toFixed(2)}
+                        <span className="font-mono font-bold tabular-nums text-xs text-zinc-900 dark:text-zinc-100 shrink-0">
+                          {formatearMonedaUSD(totalUsd)}
                         </span>
                       </div>
 
@@ -341,14 +316,14 @@ export function PedidosDirectorioView({
                               Pagado
                             </span>
                           ) : tieneAbonoParcial ? (
-                            <span className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-[#e0af68]">
+                            <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-amber-700 dark:text-[#e0af68]">
                               <AlertTriangle className="size-3" />
-                              Resta ${saldoUsd.toFixed(2)}
+                              Resta {formatearMonedaUSD(saldoUsd)}
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 font-medium text-rose-700 dark:text-[#f7768e]">
+                            <span className="inline-flex items-center gap-1 font-medium tabular-nums text-rose-700 dark:text-[#f7768e]">
                               <DollarSign className="size-3" />
-                              Resta ${saldoUsd.toFixed(2)}
+                              Resta {formatearMonedaUSD(saldoUsd)}
                             </span>
                           )}
                         </div>

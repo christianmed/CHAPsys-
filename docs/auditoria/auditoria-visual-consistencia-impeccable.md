@@ -141,5 +141,18 @@ Inspección conjunta sobre **todas las rutas (`20` `page.tsx` en código y `15` 
     - `app/globals.css:154` declara `font-family: Arial, Helvetica, sans-serif;` en `body` (detectado también por `impeccable detect`); cambiar a `var(--font-geist-sans)`. Actualizar YAML de `DESIGN.md` (menciona `Inter`).
     - Aplicar `font-mono tabular-nums` de forma uniforme en todas las cifras financieras (`KpiCard`, tablas de pagos, rotación, cuentas por cobrar, tasas, comanda).
     - `AppShell`: cambiar `min-h-screen` por `min-h-[100dvh]`, estilizar/ocultar scrollbar nativo en `<nav>` lateral, y en `/` (*Navegación Rápida*) aumentar `gap-3` para que `Recordatorios` no roce `→`.
-    - Crear `<EmptyState />`, `<AccesoGerencialCard />` y archivos `loading.tsx` / `error.tsx` en rutas críticas.
+    - Crear `<EmptyState />`, `<AccesoGerencialCard />` y evitar `loading.tsx` globales de ruta para preservar estabilidad del Sidebar (Fase 17).
+
+---
+
+## 5. Cierre de Bloque 1 y Bloque 2 — Verificación Final (`feat/unificacion-visual-bloque-1`)
+
+- **Bloque 1 completado y verificado:** Radio unificado `rounded-2xl` en `PageHeader`, `scrollbar-gutter: stable`, `var(--font-geist-sans)` global, contraste invertido en `<Button variant="primary">`, mobile header con botón hamburguesa visible en `390×844`, `flex-wrap` en `<Tabs>`, tarjetas `md:hidden` en `/cuentas-por-cobrar` y `/dashboard/rotacion`, enlaces reparados `/pedidos?q=...` y correcciones de copy/color.
+- **Bloque 2 completado y verificado:**
+  - Formateador contable unificado `lib/moneda.ts` (`Bs. 00.000,00` / `$0,000.00`, 2 decimales *half-up*) aplicado en todo el sistema (`app/tasas` con paridad BCV de 4 decimales etiquetada explícitamente).
+  - Primitivas `<EmptyState />` y `<AccesoGerencialCard />` integradas eliminando cajas vacías y bloques de permisos duplicados.
+  - Migración de `/taller` y 4 modales (`AuditoriaModal`, `AnularPedidoModal`, `EstadoControl`, `CamaraEscanerModal`) a `<Modal />` y `<Card>`.
+  - Rediseño de `/servicios` (tabla en `<Card>` + vista móvil), `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`), `/clientes` y `/clientes/[id]` (sin `bg-blue-600`, estados legibles, `<Input>`/`<Alert>`), `/pedidos` (sin violeta ni cajas anidadas, `<KpiCard size="sm">`), `/dashboard` (barra unificada + lista móvil), `/ayuda` (`v1.0.0`), `/plantillas` (sin IDs internos ni `*` crudos), `/tasas`, `/reportes/imprimir` (`dark:bg-[#16161e]`) y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`).
+  - Compuerta de calidad en verde: `npm run typecheck` (`0` errores), `npm run lint` (`0` errores), `impeccable detect --json` (`[]`), `npm test` (`71` suites / `404` tests) y auditoría en vivo con Browser Subagent en Desktop (`1440×900`) y Móvil (`390×844`) sin errores de consola ni desbordamiento horizontal.
+
 

@@ -1,4 +1,11 @@
 import { normalizarTelefonoWhatsApp } from "@/lib/notificaciones/whatsapp";
+import {
+  formatearMonedaBs,
+  formatearMonedaUSD,
+  redondearMonedaHalfUp,
+} from "@/lib/moneda";
+
+export { formatearMonedaBs, formatearMonedaUSD };
 
 export type TramoAntiguedad = "0_a_7" | "8_a_15" | "16_a_30" | "mas_de_30";
 
@@ -59,21 +66,7 @@ export type ResultadoCuentasPorCobrar = {
 };
 
 export function redondearCentavos(valor: number): number {
-  return Math.round(valor * 100) / 100;
-}
-
-export function formatearMonedaUSD(valor: number): string {
-  return `$${valor.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-export function formatearMonedaBs(valor: number): string {
-  return `Bs. ${valor.toLocaleString("es-VE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  return redondearMonedaHalfUp(valor);
 }
 
 /**

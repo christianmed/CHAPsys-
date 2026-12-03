@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { SectionHeader } from "@/components/ui/section";
 import {
   calcularMetricasCliente,
   type PedidoHistorialInput,
@@ -154,10 +156,8 @@ export default async function EditarClientePage({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Columna Izquierda: Formulario de Datos del Cliente */}
           <div className="lg:col-span-4">
-            <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]">
-              <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
-                Datos del Cliente
-              </h2>
+            <Card className="space-y-4 p-6">
+              <SectionHeader level={2} variant="form" title="Datos del Cliente" />
               <ClienteForm
                 modo="editar"
                 cliente={{
@@ -167,7 +167,7 @@ export default async function EditarClientePage({
                   notas: cliente.notas,
                 }}
               />
-            </section>
+            </Card>
           </div>
 
           {/* Columna Derecha: Métricas de Recurrencia e Historial */}
