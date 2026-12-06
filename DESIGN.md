@@ -141,10 +141,10 @@ Cualquier cambio en la identidad visual se realiza **modificando la variable en 
   - **Tamaño Estándar en Cabeceras y Barras:** Se utiliza de forma uniforme `size="md"` para mantener un ritmo visual balanceado.
   - **Radio de Esquinas Canónico:** Todos los botones (`sm`, `md`, `lg`) usan `rounded-xl` (`12px`) por coherencia geométrica estricta, erradicando disparidades de redondeo entre componentes.
 - **Variantes:**
-  - `"primary"`: Sólido oscuro en claro (`bg-zinc-900 text-white hover:bg-zinc-800`), superficie elevada con micro-borde Tokyo Night en oscuro (`dark:border dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#f8fafc] dark:hover:bg-[#252b42]`).
+  - `"primary"`: Sólido oscuro en claro (`bg-zinc-900 text-white hover:bg-zinc-800`), contraste invertido nítido en oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200`).
   - `"outline"` / `"secondary"`: Borde sutil, fondo blanco / `#1a1b26`, hover neutral.
   - `"danger"`: Destructivo con advertencia clara.
-- **Comportamiento:** `:active:scale-[0.97] touch-manipulation transition-all duration-150`. Soportado tanto como `<button>` interactivo o como navegación accesible (`href` renderiza `<Link>`).
+- **Comportamiento:** `:active:scale-[0.97] touch-manipulation transition-[transform,background-color,border-color,color] duration-150`. Soportado tanto como `<button>` interactivo o como navegación accesible (`href` renderiza `<Link>`).
 
 ### 3.4 `<ProgressBar />` y `<SegmentedProgressBar />` (`@/components/ui/progress-bar.tsx`)
 

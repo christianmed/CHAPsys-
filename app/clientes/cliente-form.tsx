@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Save, TriangleAlert } from "lucide-react";
+import { Save, TriangleAlert } from "lucide-react";
 import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -126,29 +126,19 @@ export function ClienteForm({ modo, cliente }: Props) {
         </Alert>
       ) : null}
 
-      <div className="space-y-2.5 pt-2">
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          disabled={pendiente}
-          className="w-full"
-        >
-          {pendiente ? (
-            <LoaderCircle aria-hidden className="size-4 animate-spin" />
-          ) : (
-            <Save aria-hidden className="size-4" />
-          )}
-          <span>{enEdicion ? "Guardar cambios" : "Registrar cliente"}</span>
+      <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
+        <Button href="/clientes" variant="outline" size="md">
+          Cancelar
         </Button>
 
         <Button
-          href="/clientes"
-          variant="outline"
-          size="lg"
-          className="w-full"
+          type="submit"
+          variant="primary"
+          size="md"
+          icon={Save}
+          isLoading={pendiente}
         >
-          Cancelar
+          {enEdicion ? "Guardar cambios" : "Registrar cliente"}
         </Button>
       </div>
     </form>

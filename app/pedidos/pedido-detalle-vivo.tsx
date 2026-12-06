@@ -13,7 +13,8 @@ import {
   AlertTriangle,
   DollarSign,
 } from "lucide-react";
-import { Card, KpiCard } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { KpiStrip } from "@/components/ui/kpi-strip";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +24,7 @@ import { EstadoControl } from "./estado-control";
 import { BotonAvisoWhatsApp } from "./boton-aviso-whatsapp";
 import { AuditoriaModal } from "./auditoria-modal";
 import { AnularPedidoModal } from "./anular-pedido-modal";
+import { RegistrarAbonoModal } from "./registrar-abono-modal";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
 import {
   formatearMonedaBs,
@@ -132,16 +134,17 @@ export function PedidoDetalleVivo({ pedido, rolUsuario, onVolverMovil }: Props) 
 
   return (
     <Card className="p-6 space-y-6">
-      {/* Botón de Retorno para Móvil */}
+      {/* Botón de Retorno para Móvil (una sola flecha visual, preservando nombre accesible) */}
       {onVolverMovil && (
         <div className="lg:hidden pb-3 border-b border-zinc-100 dark:border-[#24283b]">
           <button
             type="button"
+            aria-label="← Volver a lista de órdenes"
             onClick={onVolverMovil}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-[#7aa2f7] hover:underline touch-manipulation min-h-[44px] active:scale-[0.98]"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#3b5998] dark:text-[#7aa2f7] hover:underline touch-manipulation min-h-[44px] active:scale-[0.98]"
           >
-            <ArrowLeft className="size-4" />
-            <span>← Volver a lista de órdenes</span>
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span>Volver a lista de órdenes</span>
           </button>
         </div>
       )}
@@ -167,9 +170,9 @@ export function PedidoDetalleVivo({ pedido, rolUsuario, onVolverMovil }: Props) 
           </p>
         </div>
 
-        {/* Enlace rápido a Comanda */}
+        {/* Enlace rápido a Comanda con retorno contextual */}
         <Button
-          href={`/comanda/${pedido.id}`}
+          href={`/comanda/${pedido.id}?volver=/pedidos`}
           variant="outline"
           size="md"
           icon={Printer}
@@ -221,34 +224,34 @@ export function PedidoDetalleVivo({ pedido, rolUsuario, onVolverMovil }: Props) 
         )}
       </div>
 
-      {/* Mini-KPIs Financieros (KpiCard size="sm" unificado) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <KpiCard
-          size="sm"
-          title="Total Orden"
-          value={`${formatearMonedaUSD(totalUsd)} USD`}
-          subtitle={
-            <span className="font-mono tabular-nums">
-              {formatearMonedaBs(totalBs)}
-            </span>
-          }
-        />
-
-        <KpiCard
-          size="sm"
-          variant="info"
-          title="Total Abonado"
-          value={`${formatearMonedaUSD(totalPagadoUsd)} USD`}
-          subtitle={`${listaPagos.length} ${listaPagos.length === 1 ? "abono" : "abonos"} registrados`}
-        />
-
-        <KpiCard
-          size="sm"
-          variant={esPagado ? "success" : tieneAbonoParcial ? "warning" : "danger"}
-          title="Saldo Pendiente"
-          value={`${formatearMonedaUSD(saldoUsd)} USD`}
-          subtitle={
-            esPagado ? (
+      {/* Tira Métrica Financiera Plana (cero cajas anidadas) */}
+      <KpiStrip
+        columns={3}
+        items={[
+          {
+            title: "Total Orden",
+            value: `${formatearMonedaUSD(totalUsd)} USD`,
+            subtitle: (
+              <span className="font-mono tabular-nums">
+                {formatearMonedaBs(totalBs)}
+              </span>
+            ),
+          },
+          {
+            variant: "info",
+            title: "Total Abonado",
+            value: `${formatearMonedaUSD(totalPagadoUsd)} USD`,
+            subtitle: `${listaPagos.length} ${listaPagos.length === 1 ? "abono" : "abonos"} registrados`,
+          },
+          {
+            variant: esPagado
+              ? "success"
+              : tieneAbonoParcial
+                ? "warning"
+                : "danger",
+            title: "Saldo Pendiente",
+            value: `${formatearMonedaUSD(saldoUsd)} USD`,
+            subtitle: esPagado ? (
               <Badge variant="success" size="sm" icon={CheckCircle2}>
                 100% Pagado
               </Badge>
@@ -260,10 +263,10 @@ export function PedidoDetalleVivo({ pedido, rolUsuario, onVolverMovil }: Props) 
               <Badge variant="danger" size="sm" icon={DollarSign}>
                 Sin abono
               </Badge>
-            )
-          }
-        />
-      </div>
+            ),
+          },
+        ]}
+      />
 
       {/* Renglones / Especificaciones Técnicas */}
       <div className="space-y-3">
@@ -336,6 +339,16 @@ export function PedidoDetalleVivo({ pedido, rolUsuario, onVolverMovil }: Props) 
             anulado={pedido.anulado ?? false}
             modo="solo_boton"
           />
+
+          {/* Acción directa de registro de abono en ficha viva */}
+          {saldoUsd > 0 && !pedido.anulado && pedido.estado !== "cancelado" && (
+            <RegistrarAbonoModal
+              pedidoId={pedido.id}
+              numeroOrden={pedido.numero_orden}
+              saldoUsd={saldoUsd}
+              tasaBsPorUsd={tasaValor}
+            />
+          )}
 
           {/* Notificación de WhatsApp al estar listo */}
           {pedido.estado === "listo" && !pedido.anulado && (

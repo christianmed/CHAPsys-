@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import {
   calcularAntiguedadHoras,
+  type ItemPedidoRecordatorio,
   type PedidoListoRecordatorio,
 } from "@/lib/notificaciones/recordatorios";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
@@ -8,6 +9,13 @@ import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { RecordatoriosPanel } from "./recordatorios-panel";
 
 export const instant = false;
+
+type PedidoItemRecordatorioRaw = {
+  cantidad: number | string | null;
+  dimensiones: string | null;
+  acabados: string | null;
+  servicios: { nombre: string } | Array<{ nombre: string }> | null;
+};
 
 type PedidoRecordatorioRaw = {
   id: string;
@@ -24,6 +32,7 @@ type PedidoRecordatorioRaw = {
     | null;
   pagos: Array<{ monto: number | string; moneda: string }> | null;
   tasas_cambio: { valor_bs_por_usd?: number | string } | null;
+  pedido_items: PedidoItemRecordatorioRaw[] | null;
 };
 
 /**
@@ -39,7 +48,6 @@ export default async function RecordatoriosPage() {
 
   const rolUsuario = perfil?.rol ?? "operativo";
 
-  // Consultar pedidos listos sin retirar
   const { data: pedidosRaw } = await supabase
     .from("pedidos")
     .select(
@@ -62,6 +70,14 @@ export default async function RecordatoriosPage() {
       ),
       tasas_cambio (
         valor_bs_por_usd
+      ),
+      pedido_items (
+        cantidad,
+        dimensiones,
+        acabados,
+        servicios (
+          nombre
+        )
       )
     `,
     )
@@ -92,6 +108,18 @@ export default async function RecordatoriosPage() {
     const fechaReferencia = p.listo_en ?? p.creado_en;
     const horas = calcularAntiguedadHoras(fechaReferencia, ahora);
 
+    const items: ItemPedidoRecordatorio[] = (p.pedido_items ?? []).map((item) => {
+      const srv = Array.isArray(item.servicios)
+        ? (item.servicios[0] ?? null)
+        : item.servicios;
+      return {
+        servicioNombre: srv?.nombre ?? "Servicio",
+        cantidad: Number(item.cantidad) || 1,
+        dimensiones: item.dimensiones,
+        acabados: item.acabados,
+      };
+    });
+
     return {
       id: p.id,
       numeroOrden: p.numero_orden,
@@ -102,6 +130,7 @@ export default async function RecordatoriosPage() {
       saldoUsd,
       tasaBsPorUsd: tasaValor,
       listoEn: p.listo_en,
+      items,
     };
   });
 

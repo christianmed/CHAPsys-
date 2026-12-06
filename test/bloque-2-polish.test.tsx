@@ -243,7 +243,7 @@ describe("Bloque 2D — Consistencia Visual, Moneda Half-Up y Limpieza Editorial
       name: /-- seleccionar cliente --/i,
     });
     const triggerServicio = screen.getByRole("button", {
-      name: /-- seleccionar servicio --/i,
+      name: /^servicio$/i,
     });
 
     expect(triggerCliente.className).toContain("h-11");

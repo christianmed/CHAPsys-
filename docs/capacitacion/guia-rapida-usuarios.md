@@ -9,15 +9,18 @@
 ## 1. Pantalla Principal y Perfil Mostrador (Recepción y Cobranza)
 
 ### Banner de Bienvenida y Fecha en Vivo (Caracas)
+
 - En la parte superior de la página principal (`/`), el sistema muestra la **fecha de hoy en vivo** en español venezolano (`es-VE`) vinculada estrictamente al huso horario de Venezuela (`America/Caracas`, UTC-4).
 - **Reactiva a Medianoche:** El reloj de fecha cambia automáticamente a las 12:00 a. m. sin necesidad de recargar la página. Es totalmente independiente de la ubicación del servidor en la nube y de la tasa BCV que se encuentre activa o programada.
 
 ### Paleta de Comandos Global (Atajo `Ctrl + K` / `Cmd + K`)
+
 - En cualquier vista del sistema, presionar **`Ctrl + K`** (o **`Cmd + K`** en Mac) abre la **Paleta de Comandos Global**.
 - También es accesible mediante el botón de búsqueda integrado en el Sidebar de escritorio y en la barra superior móvil.
 - Permite saltar a cualquier pantalla (Nueva Orden, Tablero de Taller, Cobranzas, Tasas, Clientes, Reportes) en 0.2 segundos mediante búsqueda predictiva y flechas del teclado (`↑` `↓` `↵`).
 
 ### Estado de Producción en Vivo (Sincronización 1:1 con Taller)
+
 - Las tarjetas de métricas en la pantalla principal reflejan en tiempo real el estado exacto del taller bajo cromo neutro estricto y acento al 3-5%:
   - **Recibido (Azul Zafiro `#7aa2f7`):** Órdenes recibidas en mostrador que esperan inicio de trabajo (`recibido`). Coincide con la primera columna de taller.
   - **En Producción (Ámbar `#e0af68`):** Órdenes en máquinas de impresión, ploteo o mesa de corte (`en_produccion`). Coincide con la segunda columna de taller.
@@ -36,7 +39,7 @@
    - Escribe en el buscador predictivo para filtrar al instante por nombre o número de teléfono.
    - Si es nuevo, pulsa el botón integrado "Registrar Nuevo Cliente", ingresa sus datos y queda seleccionado automáticamente.
 3. **Agrega los trabajos a realizar (Desanidado Limpio con Divisores Horizontales):**
-   - El desglose de renglones prescinde de recuadros o tarjetas anidadas (*no card-in-a-card*), presentando los ítems delimitados por separadores sutiles de alta legibilidad.
+   - El desglose de renglones prescinde de recuadros o tarjetas anidadas (_no card-in-a-card_), presentando los ítems delimitados por separadores sutiles de alta legibilidad.
    - Selecciona el servicio desde el selector interactivo (ej. Vinil Adhesivo, Pendón, Talonarios).
    - Ingresa dimensiones (ancho × alto en metros o cm) y acabados (ojetes, laminado, corte).
    - Coloca la cantidad y el precio unitario pactado en USD.
@@ -83,8 +86,8 @@ El tablero de taller está diseñado para pantallas táctiles y uso con una sola
    - **Regla Estricta del Sistema:** Un pedido NO puede entregarse si tiene saldo pendiente (`saldo > 0`). El sistema bloquea de raíz cualquier intento de entrega con deuda para evitar fugas de caja.
    - **Pedidos con Saldo Pendiente:** El botón de acción se muestra como `[ 💵 Cobrar Saldo y Entregar ]`. Al presionarlo, se abre un modal rápido (≤ 3 segundos) prellenado con el saldo exacto en USD y su equivalente en Bs a la tasa del pedido. Permite elegir la moneda, registrar el comprobante/referencia (Efectivo, Pago Móvil, etc.) y liquidar la deuda registrando la entrega de inmediato.
    - **Pedidos 100% Saldados:** Muestra el botón directo `[ 📦 Entregar al Cliente ]`.
-5. **Diseño de Tarjetas con Franja de Estado (*Status Stripe*):**
-   - Las tarjetas de taller en ambos temas (claro y oscuro) comparten una superficie neutra limpia (`#ffffff` / `#1a1b26`), delimitadas por una franja lateral izquierda de 4px que identifica el estado operativo de un vistazo (azul para *Por Iniciar*, ámbar para *En Producción*, esmeralda para *Listo para Retiro*), eliminando el cansancio visual y garantizando lectura periférica instantánea en pantalla táctil.
+5. **Diseño de Tarjetas con Franja de Estado (_Status Stripe_):**
+   - Las tarjetas de taller en ambos temas (claro y oscuro) comparten una superficie neutra limpia (`#ffffff` / `#1a1b26`), delimitadas por una franja lateral izquierda de 4px que identifica el estado operativo de un vistazo (azul para _Por Iniciar_, ámbar para _En Producción_, esmeralda para _Listo para Retiro_), eliminando el cansancio visual y garantizando lectura periférica instantánea en pantalla táctil.
 6. **Historial de Pedidos en Ficha de Cliente (`/clientes/[id]`):**
    - En pedidos ya entregados, el sistema **nunca muestra el botón de cobro por WhatsApp**, dado que la orden se encuentra completamente saldada al momento del despacho físico.
 
@@ -93,6 +96,7 @@ El tablero de taller está diseñado para pantallas táctiles y uso con una sola
 ## 4. Gestión del Catálogo de Servicios (`/servicios`) — Perfil Gerencial
 
 ### Prioridad en Catálogo y Disponibilidad
+
 - **Prioridad en Catálogo (Posición):** Define el orden numérico en el cual se lista cada servicio en los selectores al crear pedidos (`/pedidos/nuevo`). Los números más bajos (1, 2, 3...) aparecen primero, permitiendo priorizar los productos más vendidos.
 - **Servicio Activo en Catálogo (Baja Lógica):** Al desmarcar esta casilla, el servicio se oculta del selector de nuevas órdenes sin eliminar ni afectar las órdenes históricas que lo hayan utilizado.
 - **Eliminación Segura vs. Protección de Integridad:**
@@ -182,7 +186,7 @@ En el tablero de producción, cada tarjeta comunica su estado actual mediante el
 2. **🟡 Tarjeta con Tinte Ámbar (En Producción):**
    - Indica que el trabajo está actualmente imprimiéndose o ensamblándose.
    - Botón neutral: **`[ 🖨 Listo para Retiro ]`** (con icono de impresora).
-   - Botón secundario discreto: *Revertir a recibido* si hubo una detención justificada.
+   - Botón secundario discreto: _Revertir a recibido_ si hubo una detención justificada.
 3. **🟢 Tarjeta con Tinte Esmeralda (Listos para Retiro):**
    - El trabajo está terminado y empacado en mostrador.
    - Botón directo de **`[ Avisar por WhatsApp ]`** para notificar al cliente.
@@ -208,9 +212,9 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
 3. **Consistencia en Todas las Pantallas:**
    - La barra lateral (Sidebar), el widget de tasas BCV, el pie de usuario, las listas de clientes, catálogo de servicios, comanda técnica, paneles de cobranza y reportes financieros comparten ahora la misma armonía cromática (`#16161e` en fondos, `#1a1b26` en tarjetas, `#1f202c` en controles interactivos y `#24283b` en divisiones), ofreciendo una apariencia profesional, moderna y libre de saturación visual.
 4. **Barras de Progreso Canónicas:**
-   - Tanto las barras de participación y demanda por servicio en *Rotación* como la barra acumulativa de vencimiento de cartera (*Aging*) en *Cuentas por Cobrar* comparten los mismos tokens cromáticos (Azul Zafiro `#7aa2f7`, Ámbar `#e0af68`, Naranja `#ff9e64` y Rojo `#f7768e` en modo oscuro, con contraste calibrado en modo claro).
+   - Tanto las barras de participación y demanda por servicio en _Rotación_ como la barra acumulativa de vencimiento de cartera (_Aging_) en _Cuentas por Cobrar_ comparten los mismos tokens cromáticos (Azul Zafiro `#7aa2f7`, Ámbar `#e0af68`, Naranja `#ff9e64` y Rojo `#f7768e` en modo oscuro, con contraste calibrado en modo claro).
 5. **Navegación Fluida y Retención de Scroll en Menú Lateral:**
-   - Al desplazarse por la barra lateral para acceder a módulos inferiores como *Rotación de Servicios* o *Cuentas por Cobrar*, el menú retiene de forma continua su posición exacta de desplazamiento entre navegaciones, evitando molestos saltos a la parte superior.
+   - Al desplazarse por la barra lateral para acceder a módulos inferiores como _Rotación de Servicios_ o _Cuentas por Cobrar_, el menú retiene de forma continua su posición exacta de desplazamiento entre navegaciones, evitando molestos saltos a la parte superior.
 6. **Tarjetas de Métricas e Indicadores Homogéneos:**
    - Todas las tarjetas de métricas cuantitativas (KPIs) en la página de Inicio, el Dashboard de Ingresos, Cuentas por Cobrar y Rotación comparten exactamente la misma anatomía visual, superficie neutra y jerarquía tipográfica audaz, asegurando que el color resalte exclusivamente la información operativa relevante.
 
@@ -220,7 +224,7 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
 
 1. **Paleta de Comandos Instantánea (`Ctrl + K` / `Cmd + K`):**
    - Desde cualquier pantalla de la aplicación puedes presionar `Ctrl + K` (o pulsar el acceso en la barra lateral o cabecera móvil) para desplegar la paleta de comandos.
-   - Permite saltar en milisegundos a *Nueva Orden*, *Tablero de Taller*, *Directorio de Clientes*, *Cuentas por Cobrar*, *Tasas BCV* y *Dashboard Financiero*.
+   - Permite saltar en milisegundos a _Nueva Orden_, _Tablero de Taller_, _Directorio de Clientes_, _Cuentas por Cobrar_, _Tasas BCV_ y _Dashboard Financiero_.
    - Cuenta con navegación completa por flechas (`↑` y `↓`), selección con `Enter` y cierre con `Escape`, con bloqueo de desplazamiento de fondo para una experiencia fluida.
 2. **Conmutadores de Filtro en Píldoras Homogéneas:**
    - Los selectores de período ("Hoy", "Esta semana", "Este mes", "Todo") en el Dashboard y Rotación de Servicios, así como los filtros de antigüedad en Cuentas por Cobrar y las alertas de Recordatorios comparten idéntica altura, tamaño de tipografía, pista oscura unificada y micro-animación al tacto.
@@ -296,6 +300,23 @@ A partir de la versión v1.0.0, la experiencia visual de APSys fue unificada tra
    - La página inyecta reglas dinámicas de impresión según el formato elegido: `@page { size: A4 portrait; margin: 8mm; }` para A4 y `@page { size: 80mm auto; margin: 2mm; }` para Ticket.
    - Todo elemento digital interactivo (barra de herramientas, botones, selectores) se oculta automáticamente (`no-print`), enviando a papel un documento 100% monocromático de máxima nitidez.
 
+---
 
+## 13. Unificación Master-Detail 5:7, Abonos Inline y Deshacer Instantáneo (Bloque 3)
 
+Para ofrecer el mismo flujo ágil sin cambios bruscos de página en todos los módulos operativos y gerenciales:
+
+1. **Vista Dividida 5:7 en Servicios, Recordatorios y Cuentas por Cobrar:**
+   - **Catálogo de Servicios (`/servicios`):** Muestra a la izquierda el catálogo ordenado por prioridad (`#1`, `#2`…) con buscador y pestañas `Todos / Activos / Inactivos`. Al tocar un servicio, el panel derecho permite a gerencia editar nombre, prioridad o estado activo directamente sin recargar la página, y confirma cualquier eliminación definitiva mediante un cuadro modal seguro.
+   - **Recordatorios 48–72 h (`/recordatorios`):** Lista a la izquierda las órdenes listas más antiguas y despliega a la derecha las piezas almacenadas en taller junto a la **vista previa exacta del mensaje de WhatsApp** antes de enviarlo en 1 toque.
+   - **Cuentas por Cobrar (`/cuentas-por-cobrar`):** Unifica el filtro de antigüedad (_Aging_) en una sola tarjeta interactiva y abre a la derecha el inspector de cobranza con el saldo en USD/Bs, vista previa del mensaje formal de WhatsApp y el botón **`Registrar Abono`** inline.
+2. **Abonos Directos y Creación Rápida de Clientes sin Perder Contexto:**
+   - Desde la ficha viva de **`/pedidos`** o desde **`/cuentas-por-cobrar`**, pulsa **`Registrar Abono`** para abonar en USD o Bolívares al instante sin salir del listado.
+   - Al registrar una **Nueva Orden (`/pedidos/nuevo`)**, el botón **`Nuevo Cliente`** abre un modal rápido en la misma pantalla: el nuevo contacto se guarda (con alerta si el teléfono ya existe) y queda seleccionado sin perder los ítems que ya habías cargado.
+   - Si ingresas a Nueva Orden desde la ficha de un cliente en **`/clientes`**, ese cliente llega preseleccionado automáticamente.
+3. **Notificaciones Toast con "Deshacer" en Taller y Pedidos:**
+   - Al avanzar o retroceder el estado de una orden en **`/taller`** o **`/pedidos`**, aparece una notificación discreta en la esquina inferior con el botón **`Deshacer`** durante 5 segundos por si ocurrió un toque accidental en tablet o móvil.
+4. **Ficha Completa en Clientes e Histórico Compacto de Tasas:**
+   - **`/clientes`** integra directamente el badge de recurrencia (`VIP`, `Recurrente`, `Nuevo`, `Inactivo`), el **Saldo por Cobrar** real y el botón para desplegar el historial completo cuando un cliente supera 8 órdenes.
+   - **`/tasas`** muestra por defecto las últimas 10 vigencias BCV con un botón para expandir el histórico completo cuando se requiera auditoría extendida.
 

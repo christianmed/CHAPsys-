@@ -7,6 +7,13 @@ import { normalizarTelefonoWhatsApp } from "./whatsapp";
 
 export type UmbralAntiguedad = "reciente" | "atencion_48h" | "urgente_72h";
 
+export type ItemPedidoRecordatorio = {
+  servicioNombre: string;
+  cantidad: number;
+  dimensiones?: string | null;
+  acabados?: string | null;
+};
+
 export type PedidoListoRecordatorio = {
   id: string;
   numeroOrden: number;
@@ -17,6 +24,7 @@ export type PedidoListoRecordatorio = {
   saldoUsd: number;
   tasaBsPorUsd?: number | null;
   listoEn?: string | null;
+  items?: ItemPedidoRecordatorio[];
 };
 
 export type MensajeRecordatorioParams = {

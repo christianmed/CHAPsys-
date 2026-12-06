@@ -112,7 +112,7 @@ describe("Bloque 1 — Unificación Visual, Contraste y Enlaces Seguros", () => 
     expect(firstTab.className).toContain("h-8");
   });
 
-  it("CuentasCobrarView corrige tilde en 'órdenes activas', evita enlaces 404 /pedidos/[id] y ofrece tarjetas móviles", () => {
+  it("CuentasCobrarView corrige tilde en 'órdenes activas', evita enlaces 404 /pedidos/[id] y ofrece Master-Detail 5:7 con abono inline", () => {
     const { container } = render(
       <CuentasCobrarView
         cuentasIniciales={[CUENTA_MOCK]}
@@ -131,11 +131,14 @@ describe("Bloque 1 — Unificación Visual, Contraste y Enlaces Seguros", () => 
     const safePedidoLinks = links.filter(
       (a) => a.getAttribute("href") === "/pedidos?q=1013",
     );
-    expect(safePedidoLinks.length).toBeGreaterThanOrEqual(2);
+    expect(safePedidoLinks.length).toBeGreaterThanOrEqual(1);
 
-    // Contenedor móvil (md:hidden) y tabla escritorio (hidden md:block)
-    expect(container.querySelector(".md\\:hidden")).not.toBeNull();
-    expect(container.querySelector(".hidden.md\\:block")).not.toBeNull();
+    // Master-Detail 5:7 + botón directo para registrar abono inline
+    expect(container.querySelector(".lg\\:col-span-5")).not.toBeNull();
+    expect(container.querySelector(".lg\\:col-span-7")).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: /registrar abono/i }),
+    ).toBeInTheDocument();
   });
 
   it("HistorialClienteView enlaza órdenes a /pedidos?q=... en lugar de /pedidos/[id]", () => {

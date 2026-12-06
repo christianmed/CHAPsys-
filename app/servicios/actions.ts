@@ -91,6 +91,7 @@ export async function crearServicio(
   }
 
   revalidatePath("/servicios");
+  revalidatePath("/pedidos/nuevo");
   redirect("/servicios");
 }
 
@@ -154,7 +155,96 @@ export async function actualizarServicio(
   }
 
   revalidatePath("/servicios");
+  revalidatePath("/pedidos/nuevo");
   redirect("/servicios");
+}
+
+export type ResultadoServicioRapido = {
+  ok: boolean;
+  error?: string;
+  errores?: Record<string, string>;
+  servicio?: {
+    id: string;
+    nombre: string;
+    orden: number;
+    activo: boolean;
+  };
+};
+
+/**
+ * Edición rápida de servicio sin redirección para el inspector Master-Detail
+ * de `/servicios`. Aplica las mismas guardas de rol y validación que `actualizarServicio`.
+ */
+export async function actualizarServicioRapido(
+  id: string,
+  entrada: { nombre: string; orden: number | string; activo: boolean },
+): Promise<ResultadoServicioRapido> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (!(await esGerencial(supabase, user.id))) {
+    return {
+      ok: false,
+      error: "Solo el perfil gerencial puede administrar el catálogo.",
+    };
+  }
+
+  const valores = {
+    nombre: String(entrada.nombre ?? ""),
+    orden: String(entrada.orden ?? ""),
+  };
+
+  const { errores, datos } = validarDatosServicio(valores);
+  if (Object.keys(errores).length > 0) {
+    return {
+      ok: false,
+      errores,
+      error: errores.nombre ?? errores.orden ?? "Revisa los datos del servicio.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("servicios")
+    .update({
+      nombre: datos.nombre,
+      orden: datos.orden,
+      activo: Boolean(entrada.activo),
+    })
+    .eq("id", id);
+
+  if (error) {
+    if (error.code === "23505") {
+      return {
+        ok: false,
+        errores: { nombre: "Ya existe un servicio con ese nombre." },
+        error: "Ya existe un servicio con ese nombre.",
+      };
+    }
+
+    return {
+      ok: false,
+      error: "No se pudo guardar el servicio. Intenta de nuevo.",
+    };
+  }
+
+  revalidatePath("/servicios");
+  revalidatePath("/pedidos/nuevo");
+
+  return {
+    ok: true,
+    servicio: {
+      id,
+      nombre: datos.nombre,
+      orden: datos.orden,
+      activo: Boolean(entrada.activo),
+    },
+  };
 }
 
 /**

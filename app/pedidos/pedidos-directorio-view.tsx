@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef } from "react";
+import { useRouter } from "next/navigation";
 import {
   Clock,
   Package,
@@ -13,6 +14,7 @@ import {
   Filter,
 } from "lucide-react";
 import { Tabs, type TabItem } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionHeader } from "@/components/ui/section";
 import { CursorPagination } from "@/components/ui/cursor-pagination";
@@ -21,14 +23,16 @@ import {
   PedidoDetalleVivo,
   type PedidoDirectorioItem,
 } from "./pedido-detalle-vivo";
-import { ESTADO_CONFIG } from "./estado-control";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
 import { formatearMonedaUSD, redondearMonedaHalfUp } from "@/lib/moneda";
-import { type EstadoPedido } from "@/lib/pedidos/estados";
+import { ESTADOS_METADATA, type EstadoPedido } from "@/lib/pedidos/estados";
 
 type Props = {
   pedidos: PedidoDirectorioItem[];
   q: string;
+  estadoInicial?: string;
+  pedidoInicialId?: string | null;
+  conteosServidor?: Record<string, number>;
   rolUsuario: string;
   cursorActivo: string | number | null;
   siguienteCursor: string | number | null;
@@ -37,18 +41,37 @@ type Props = {
 export function PedidosDirectorioView({
   pedidos,
   q,
+  estadoInicial = "todos",
+  pedidoInicialId = null,
+  conteosServidor,
   rolUsuario,
   cursorActivo,
   siguienteCursor,
 }: Props) {
-  const [pedidoSeleccionadoId, setPedidoSeleccionadoId] = useState<string | null>(
-    pedidos.length > 0 ? pedidos[0].id : null,
-  );
-  const [mostrarDetalleMovil, setMostrarDetalleMovil] = useState<boolean>(false);
-  const [filtroEstado, setFiltroEstado] = useState<string>("todos");
+  const router = useRouter();
+  const scrollListaRef = useRef<number>(0);
 
-  // Conteo dinámico por estado para los badges de las pestañas
+  const [pedidoSeleccionadoId, setPedidoSeleccionadoId] = useState<string | null>(
+    pedidoInicialId && pedidos.some((p) => p.id === pedidoInicialId)
+      ? pedidoInicialId
+      : pedidos.length > 0
+        ? pedidos[0].id
+        : null,
+  );
+  const [mostrarDetalleMovil, setMostrarDetalleMovil] = useState<boolean>(
+    Boolean(pedidoInicialId),
+  );
+  const [filtroEstado, setFiltroEstado] = useState<string>(estadoInicial);
+  const [prevEstadoInicial, setPrevEstadoInicial] = useState<string>(estadoInicial);
+
+  if (estadoInicial !== prevEstadoInicial) {
+    setPrevEstadoInicial(estadoInicial);
+    setFiltroEstado(estadoInicial);
+  }
+
+  // Conteo dinámico por estado (usa conteos globales de servidor cuando existen)
   const conteos = useMemo(() => {
+    if (conteosServidor) return conteosServidor;
     const counts: Record<string, number> = {
       todos: pedidos.length,
       recibido: 0,
@@ -62,9 +85,9 @@ export function PedidosDirectorioView({
       }
     }
     return counts;
-  }, [pedidos]);
+  }, [pedidos, conteosServidor]);
 
-  // Filtrado reactivo en memoria
+  // Filtrado reactivo en memoria (instantáneo en cliente + sincronización con servidor)
   const pedidosFiltrados = useMemo(() => {
     if (filtroEstado === "todos") return pedidos;
     return pedidos.filter((p) => p.estado === filtroEstado);
@@ -73,17 +96,42 @@ export function PedidosDirectorioView({
   // Selección activa coherente
   const pedidoSeleccionado = useMemo(() => {
     if (!pedidoSeleccionadoId) return pedidosFiltrados[0] ?? null;
-    const encontrado = pedidos.find((p) => p.id === pedidoSeleccionadoId);
+    const encontrado = pedidosFiltrados.find((p) => p.id === pedidoSeleccionadoId);
     return encontrado ?? pedidosFiltrados[0] ?? null;
-  }, [pedidos, pedidosFiltrados, pedidoSeleccionadoId]);
+  }, [pedidosFiltrados, pedidoSeleccionadoId]);
+
+  const cambiarFiltroEstado = (nuevoEstado: string) => {
+    setFiltroEstado(nuevoEstado);
+    if (conteosServidor) {
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (nuevoEstado !== "todos") params.set("estado", nuevoEstado);
+      const qs = params.toString();
+      router.replace?.(qs ? `/pedidos?${qs}` : "/pedidos");
+    }
+  };
 
   const handleSeleccionarPedido = (id: string) => {
+    if (typeof window !== "undefined") {
+      scrollListaRef.current = window.scrollY;
+    }
     setPedidoSeleccionadoId(id);
     setMostrarDetalleMovil(true);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
   };
 
   const handleVolverListaMovil = () => {
     setMostrarDetalleMovil(false);
+    if (typeof window !== "undefined") {
+      requestAnimationFrame(() => {
+        window.scrollTo({
+          top: scrollListaRef.current,
+          behavior: "instant" as ScrollBehavior,
+        });
+      });
+    }
   };
 
   const tabItems: TabItem[] = [
@@ -174,23 +222,23 @@ export function PedidosDirectorioView({
         </section>
 
         {/* Pestañas Segmentadas de Filtro de Estados */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 overflow-x-auto py-1 scrollbar-none">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-1">
           <Tabs
             items={tabItems}
             activeKey={filtroEstado}
-            onChange={setFiltroEstado}
+            onChange={cambiarFiltroEstado}
             variant="segmented"
             size="md"
           />
 
-          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono hidden sm:inline-block">
-            Mostrando {pedidosFiltrados.length} de {pedidos.length} órdenes
+          <span className="text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums hidden sm:inline-block shrink-0">
+            Mostrando {pedidosFiltrados.length} de {conteos.todos ?? pedidos.length} órdenes
           </span>
         </div>
       </div>
 
       {/* CASO: LISTA VACÍA POR BÚSQUEDA O SIN PEDIDOS */}
-      {pedidos.length === 0 ? (
+      {pedidos.length === 0 && filtroEstado === "todos" ? (
         q ? (
           <EmptyState
             icon={SearchX}
@@ -212,10 +260,10 @@ export function PedidosDirectorioView({
       ) : pedidosFiltrados.length === 0 ? (
         <EmptyState
           icon={Filter}
-          title={`Sin órdenes en estado "${filtroEstado}"`}
-          description="Ningún pedido de la página actual coincide con este filtro operativo."
+          title={`Sin órdenes en estado "${ESTADOS_METADATA[filtroEstado as EstadoPedido]?.label ?? filtroEstado}"`}
+          description="Ningún pedido coincide con este filtro operativo."
           actionLabel="Ver todas las órdenes"
-          onAction={() => setFiltroEstado("todos")}
+          onAction={() => cambiarFiltroEstado("todos")}
         />
       ) : (
         /* VISTA DIVIDIDA ASIMÉTRICA MASTER-DETAIL 5:7 */
@@ -264,16 +312,27 @@ export function PedidosDirectorioView({
                 const esPagado = saldoUsd === 0 && totalUsd > 0;
                 const tieneAbonoParcial = totalPagadoUsd > 0 && saldoUsd > 0;
                 const fecha = formatearFechaHoraCaracas(pedido.creado_en);
-                const configEstado = ESTADO_CONFIG[pedido.estado as EstadoPedido];
+                const metaEstado = ESTADOS_METADATA[pedido.estado as EstadoPedido];
+                const badgeVariant =
+                  pedido.estado === "listo"
+                    ? "success"
+                    : pedido.estado === "en_produccion"
+                      ? "warning"
+                      : pedido.estado === "recibido"
+                        ? "info"
+                        : pedido.estado === "cancelado"
+                          ? "danger"
+                          : "neutral";
 
                 return (
                   <button
                     key={pedido.id}
                     type="button"
+                    aria-current={esSeleccionado ? "true" : undefined}
                     onClick={() => handleSeleccionarPedido(pedido.id)}
-                    className={`w-full text-left p-3.5 rounded-2xl border transition-all touch-manipulation min-h-[60px] active:scale-[0.98] ${
+                    className={`w-full text-left p-3.5 rounded-2xl border transition-[transform,background-color,border-color] duration-150 touch-manipulation min-h-[60px] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
                       esSeleccionado
-                        ? "border-blue-500 bg-blue-50/50 dark:border-[#7aa2f7] dark:bg-[#1f202c] shadow-xs"
+                        ? "border-[#5a82d6] bg-[#f0f4fc]/70 dark:border-[#7aa2f7] dark:bg-[#1f202c] shadow-xs"
                         : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-[#24283b] dark:bg-[#1a1b26] dark:hover:border-[#2f3654]"
                     }`}
                   >
@@ -281,20 +340,18 @@ export function PedidosDirectorioView({
                       {/* Fila 1: Número, Estado y Total */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-sm font-black text-zinc-900 dark:text-zinc-50">
+                          <span className="font-mono text-sm font-black tabular-nums text-zinc-900 dark:text-zinc-50">
                             #{pedido.numero_orden}
                           </span>
-                          {configEstado && (
-                            <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${configEstado.clasesBadge}`}
-                            >
-                              {configEstado.label}
-                            </span>
+                          {metaEstado && (
+                            <Badge variant={badgeVariant} size="sm">
+                              {metaEstado.label}
+                            </Badge>
                           )}
                           {pedido.anulado && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300">
+                            <Badge variant="danger" size="sm">
                               Anulada
-                            </span>
+                            </Badge>
                           )}
                         </div>
 
@@ -353,7 +410,10 @@ export function PedidosDirectorioView({
             <div className="pt-3">
               <CursorPagination
                 baseUrl="/pedidos"
-                searchParams={{ q }}
+                searchParams={{
+                  q,
+                  estado: filtroEstado !== "todos" ? filtroEstado : undefined,
+                }}
                 cursorActivo={cursorActivo}
                 siguienteCursor={siguienteCursor}
                 totalEnPagina={pedidos.length}

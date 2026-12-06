@@ -31,7 +31,7 @@ export function Card({
     return (
       <Link
         href={href}
-        className={`block w-full text-left transition-all duration-150 touch-manipulation ${interactionClasses} ${baseClasses} ${className}`}
+        className={`block w-full text-left transition-[transform,background-color,border-color,opacity] duration-150 ease-out touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${interactionClasses} ${baseClasses} ${className}`}
       >
         {children}
       </Link>
@@ -43,7 +43,7 @@ export function Card({
       <button
         type="button"
         onClick={onClick}
-        className={`w-full text-left transition-all duration-150 touch-manipulation ${interactionClasses} ${baseClasses} ${className}`}
+        className={`w-full text-left transition-[transform,background-color,border-color,opacity] duration-150 ease-out touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${interactionClasses} ${baseClasses} ${className}`}
       >
         {children}
       </button>

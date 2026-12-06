@@ -26,6 +26,7 @@ import type { TasasBcvCompletas } from "@/lib/tasas/bcv-service";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 type Props = {
   tasaActualUsd?: number;
@@ -38,6 +39,7 @@ type Props = {
  */
 export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
   const router = useRouter();
+  const { toast } = useToast();
   const { refrescarTasas } = useTasas();
   const [consultando, iniciarConsulta] = useTransition();
   const [sincronizando, iniciarSync] = useTransition();
@@ -61,6 +63,11 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
       const resultado = await sincronizarTasaBcv();
       setResultadoSync(resultado);
       if (resultado.exito) {
+        toast({
+          variant: "success",
+          title: "Tasa BCV sincronizada",
+          description: resultado.mensaje,
+        });
         // Refrescar las tasas en vivo después de sincronizar
         const nuevasTasas = await consultarTasasBcvEnVivo();
         setTasasEnVivo(nuevasTasas);
@@ -91,10 +98,10 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
     <div className="space-y-4">
       {/* Encabezado del panel */}
       <div className="flex items-center gap-2">
-        <Wifi className="size-4 text-blue-500" />
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+        <Wifi aria-hidden="true" className="size-4 text-[#3b5998] dark:text-[#7aa2f7]" />
+        <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
           Sincronización BCV en Vivo
-        </h3>
+        </h2>
       </div>
       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
         Consulta las tasas oficiales del BCV desde la API pública y aplícalas

@@ -50,8 +50,8 @@ export default async function AyudaPage() {
         {/* Banner de perfil actual */}
         <Card className="flex items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#3b5998] dark:bg-[#1f202c] dark:text-[#7aa2f7]">
-              <ShieldCheck className="size-5" />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:border dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
+              <ShieldCheck aria-hidden="true" className="size-5" />
             </div>
             <div>
               <span className="text-xs text-zinc-500 dark:text-zinc-400">Rol activo en el sistema</span>
@@ -117,21 +117,21 @@ export default async function AyudaPage() {
               }
             />
 
-            <ul className="mt-4 space-y-3 text-xs text-zinc-600 dark:text-zinc-300">
+            <ul className="mt-4 grid gap-4 sm:grid-cols-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
                   <strong>Recibido:</strong> Lee el código de barras o pulsa &quot;Iniciar Producción&quot; al cargar el rollo o material en máquina.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <CheckCircle2 className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
+                <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
                   <strong>En Producción:</strong> Al terminar impresión, corte, laminado y empaque, pulsa &quot;Listo para Retiro&quot;.
                 </span>
               </li>
               <li className="flex items-start gap-2">
-                <MessageCircle className="size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
+                <MessageCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#2e6237] dark:text-[#9ece6a]" />
                 <span>
                   <strong>Listo para Retiro y Entrega:</strong> Envía el aviso por WhatsApp y recuerda que el sistema exige saldo $0.00 (o cobrar saldo contra entrega) para marcar la orden como entregada.
                 </span>
@@ -155,7 +155,7 @@ export default async function AyudaPage() {
               }
             />
 
-            <dl className="mt-4 divide-y divide-zinc-100 text-xs text-zinc-600 dark:divide-[#24283b] dark:text-zinc-300">
+            <dl className="mt-4 max-w-4xl divide-y divide-zinc-100 text-xs text-zinc-600 dark:divide-[#24283b] dark:text-zinc-300">
               <div className="py-3 first:pt-0 sm:grid sm:grid-cols-4 sm:gap-4">
                 <dt className="font-bold text-zinc-900 dark:text-zinc-100">Tasas BCV y Sidebar</dt>
                 <dd className="mt-1 sm:col-span-3 sm:mt-0 leading-relaxed">
@@ -181,10 +181,10 @@ export default async function AyudaPage() {
         {/* Preguntas frecuentes */}
         <Card className="border-dashed p-6">
           <div className="flex items-center gap-2 text-zinc-800 dark:text-zinc-200">
-            <HelpCircle className="size-5 text-zinc-500 dark:text-zinc-400" />
-            <h3 className="text-sm font-bold">¿Tienes dudas o necesitas asistencia?</h3>
+            <HelpCircle aria-hidden="true" className="size-5 text-zinc-500 dark:text-zinc-400" />
+            <h2 className="text-sm font-bold">¿Tienes dudas o necesitas asistencia?</h2>
           </div>
-          <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 max-w-3xl text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
             El sistema incluye auditoría inmutable de todas las anulaciones y modificaciones de pedidos. Para reportes de incidencias o soporte técnico presencial, comunícate con la administración del taller.
           </p>
         </Card>

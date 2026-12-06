@@ -459,6 +459,126 @@ export async function cobrarYEntregarPedido(
 }
 
 /**
+ * Registra un abono parcial o liquidación total sobre un pedido activo sin forzar cambio de estado (RF-02).
+ * Reutilizado desde la Ficha Viva de `/pedidos` y el panel inspector de `/cuentas-por-cobrar`.
+ */
+export async function registrarAbonoPedido(
+  pedidoId: string,
+  datosPago: {
+    monto: number;
+    moneda: "USD" | "Bs";
+    referencia?: string | null;
+  },
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Sesión no autenticada." };
+  }
+
+  if (
+    !pedidoId ||
+    typeof datosPago.monto !== "number" ||
+    isNaN(datosPago.monto) ||
+    datosPago.monto <= 0
+  ) {
+    return {
+      ok: false,
+      error: "El monto del abono debe ser un número mayor a 0.",
+    };
+  }
+
+  if (datosPago.moneda !== "USD" && datosPago.moneda !== "Bs") {
+    return { ok: false, error: "La moneda debe ser USD o Bs." };
+  }
+
+  const { data: pedido, error: errPedido } = await supabase
+    .from("pedidos")
+    .select(
+      "id, cliente_id, total_usd, tasa_id, anulado, estado, tasas_cambio(valor_bs_por_usd), pagos(monto, moneda)",
+    )
+    .eq("id", pedidoId)
+    .maybeSingle();
+
+  if (errPedido || !pedido) {
+    return { ok: false, error: "No se encontró la orden solicitada." };
+  }
+
+  if (pedido.anulado || pedido.estado === "cancelado") {
+    return {
+      ok: false,
+      error: "No se pueden registrar pagos en una orden anulada o cancelada.",
+    };
+  }
+
+  const tasaRel = Array.isArray(pedido.tasas_cambio)
+    ? pedido.tasas_cambio[0]
+    : pedido.tasas_cambio;
+  let tasaId = pedido.tasa_id as string | null;
+  let tasaValor = Number(tasaRel?.valor_bs_por_usd) || 0;
+
+  if (!tasaId || tasaValor <= 0) {
+    const vigente = await obtenerTasaVigente(supabase);
+    tasaId = tasaId ?? vigente.id;
+    tasaValor = tasaValor > 0 ? tasaValor : vigente.valor_bs_por_usd;
+  }
+
+  if (!tasaId) {
+    return {
+      ok: false,
+      error: "No existe una tasa de cambio registrada para asociar el pago.",
+    };
+  }
+
+  const pagosPrevios = Array.isArray(pedido.pagos) ? pedido.pagos : [];
+  const pagadoUsd = pagosPrevios.reduce((acc, p) => {
+    const m = Number(p.monto) || 0;
+    return p.moneda === "USD" ? acc + m : acc + m / tasaValor;
+  }, 0);
+
+  const totalUsd = Number(pedido.total_usd) || 0;
+  const saldoUsd = Math.max(0, Math.round((totalUsd - pagadoUsd) * 100) / 100);
+  const abonoUsd =
+    datosPago.moneda === "USD"
+      ? datosPago.monto
+      : datosPago.monto / tasaValor;
+
+  if (abonoUsd > saldoUsd + 0.02) {
+    return {
+      ok: false,
+      error: `El abono excede el saldo pendiente actual ($${saldoUsd.toFixed(2)} USD).`,
+    };
+  }
+
+  const { error: errInsert } = await supabase.from("pagos").insert({
+    pedido_id: pedidoId,
+    monto: Math.round(datosPago.monto * 100) / 100,
+    moneda: datosPago.moneda,
+    referencia: datosPago.referencia?.trim() || "Abono registrado",
+    tasa_id: tasaId,
+  });
+
+  if (errInsert) {
+    return {
+      ok: false,
+      error: "No se pudo guardar el abono. Intenta nuevamente.",
+    };
+  }
+
+  revalidatePath("/pedidos");
+  revalidatePath("/taller");
+  revalidatePath("/cuentas-por-cobrar");
+  revalidatePath("/dashboard");
+  revalidatePath("/clientes");
+  revalidatePath(`/comanda/${pedidoId}`);
+
+  return { ok: true };
+}
+
+/**
  * Anulación directa de pedido con motivo obligatorio y registro en auditoría (RF-16 / T-024).
  * Solo para perfil gerencial.
  */
