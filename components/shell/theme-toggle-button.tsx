@@ -52,12 +52,12 @@ export function ThemeToggleButton({
       aria-label={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro"}
       title={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro Tokyo Night"}
       suppressHydrationWarning
-      className={`inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900 active:scale-95 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300 dark:hover:bg-[#252b42] dark:hover:text-zinc-100 ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-xs transition-[transform,background-color,border-color,color] duration-150 hover:bg-zinc-100 hover:text-zinc-900 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300 dark:hover:bg-[#252b42] dark:hover:text-zinc-100 ${sizeClasses} ${className}`}
     >
       {isDark ? (
-        <Sun className="size-4 text-amber-400 transition-transform duration-200 hover:rotate-45" />
+        <Sun className="size-4 text-amber-400" />
       ) : (
-        <Moon className="size-4 text-indigo-600 transition-transform duration-200 hover:-rotate-12" />
+        <Moon className="size-4 text-[#3b5998]" />
       )}
     </button>
   );

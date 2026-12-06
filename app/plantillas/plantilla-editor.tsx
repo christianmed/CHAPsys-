@@ -23,6 +23,7 @@ import { Alert } from "@/components/ui/alert";
 import { Tabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeader } from "@/components/ui/section";
+import { useToast } from "@/components/ui/toast";
 import { guardarPlantilla } from "./actions";
 
 type Props = {
@@ -61,6 +62,7 @@ function renderizarTextoWhatsApp(texto: string) {
 }
 
 export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
+  const { toast } = useToast();
   const [tipoActivo, setTipoActivo] = useState<TipoPlantilla>("aviso_retiro");
   const [plantillas, setPlantillas] =
     useState<Record<TipoPlantilla, string>>(plantillasIniciales);
@@ -117,6 +119,14 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
       const res = await guardarPlantilla(tipoActivo, contenidoActual);
       if (res.ok) {
         setMensajeExito("Plantilla guardada y aplicada con éxito.");
+        toast({
+          variant: "success",
+          title: "Plantilla actualizada",
+          description:
+            tipoActivo === "aviso_retiro"
+              ? "Aviso de Retiro"
+              : "Recordatorio de 48–72 h",
+        });
       } else {
         setMensajeError(res.error ?? "No se pudo guardar la plantilla.");
       }
@@ -219,8 +229,8 @@ export function PlantillaEditor({ plantillasIniciales, rolUsuario }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <Button
               type="button"
-              variant="ghost"
-              size="md"
+              variant="outline"
+              size="sm"
               icon={RotateCcw}
               onClick={handleRestablecerDefecto}
             >

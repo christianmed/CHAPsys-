@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Banknote,
   BarChart3,
   CreditCard,
   DollarSign,
@@ -88,21 +87,12 @@ export function DashboardView({
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:flex-wrap sm:items-center">
             <Button
-              href="/tasas"
-              variant="outline"
-              size="md"
-              icon={Banknote}
-            >
-              Tasa del Día
-            </Button>
-
-            <Button
               href="/dashboard/rotacion"
               variant="outline"
               size="md"
               icon={BarChart3}
             >
-              Rotación
+              Rotación de Servicios
             </Button>
 
             <Button
@@ -112,15 +102,6 @@ export function DashboardView({
               icon={Wallet}
             >
               Cuentas por Cobrar
-            </Button>
-
-            <Button
-              href="/pedidos"
-              variant="outline"
-              size="md"
-              icon={Receipt}
-            >
-              Ver Pedidos
             </Button>
           </div>
         }
@@ -178,7 +159,7 @@ export function DashboardView({
             </div>
             <Button
               type="submit"
-              variant="primary"
+              variant="secondary"
               size="md"
               className="w-full sm:w-auto shrink-0"
             >
@@ -277,6 +258,12 @@ export function DashboardView({
             icon={Receipt}
             title="Sin cobros registrados"
             description="No se registraron cobros durante este período."
+            actionLabel={preset !== "todo" ? "Ver todo el histórico" : undefined}
+            onAction={
+              preset !== "todo"
+                ? () => aplicarFiltroPreset("todo")
+                : undefined
+            }
             className="border-0 rounded-none shadow-none py-10"
           />
         ) : (

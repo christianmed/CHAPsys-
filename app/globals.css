@@ -42,6 +42,11 @@
 html {
   color-scheme: light dark;
   scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -257,4 +262,146 @@ html.dark body::-webkit-scrollbar-thumb:hover {
   display: none !important; /* Chrome, Safari, Opera, WebKit */
   width: 0 !important;
   height: 0 !important;
+}
+
+/* =========================================================================
+   Baseline Táctil Nativo, Anti-Auto-Zoom iOS y Micro-Animaciones GPU
+   ========================================================================= */
+button,
+a,
+[role="button"],
+input,
+select,
+textarea,
+summary {
+  touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@keyframes apsys-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes apsys-modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes apsys-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes apsys-accordion-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes apsys-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes apsys-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.apsys-backdrop-in {
+  animation: apsys-fade-in 160ms var(--ease-out) both;
+}
+
+.apsys-modal-in {
+  animation: apsys-modal-in 180ms var(--ease-out) both;
+}
+
+.apsys-popover-in {
+  animation: apsys-popover-in 150ms var(--ease-out) both;
+}
+
+.apsys-accordion-in {
+  animation: apsys-accordion-in 150ms var(--ease-out) both;
+}
+
+.apsys-drawer-in {
+  animation: apsys-drawer-in 220ms var(--ease-drawer) both;
+}
+
+.apsys-toast-in {
+  animation: apsys-toast-in 180ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apsys-backdrop-in,
+  .apsys-modal-in,
+  .apsys-popover-in,
+  .apsys-accordion-in,
+  .apsys-drawer-in,
+  .apsys-toast-in {
+    animation: apsys-fade-in 100ms linear both !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop-blur,
+  .backdrop-blur-xs,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
 }

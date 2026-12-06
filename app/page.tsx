@@ -24,6 +24,7 @@ import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { Card, KpiCard } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Section, SectionHeader } from "@/components/ui/section";
 import { formatearFechaHoraCaracas } from "@/lib/fechas";
 import { formatearMonedaBs, formatearMonedaUSD } from "@/lib/moneda";
@@ -165,7 +166,7 @@ export default async function Home() {
             <div className="space-y-2">
               <FechaEnVivoBadge />
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-                ¡Hola de nuevo!
+                Centro Operativo
               </h1>
               <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-xl">
                 Panel central de operaciones del taller de gráfica. Gestiona órdenes de
@@ -199,7 +200,7 @@ export default async function Home() {
             2. KPIS EN VIVO DE PRODUCCIÓN (TALLER)
             ========================================================================= */}
         <Section title="Estado de Producción en Vivo">
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             {/* Activos en taller */}
             <KpiCard
               title="Activas en Taller"
@@ -231,9 +232,9 @@ export default async function Home() {
 
             {/* Listos para entrega */}
             <KpiCard
-              title="Listos para Retiro"
+              title="Listos"
               value={listos}
-              subtitle="Aviso WhatsApp disponible"
+              subtitle="Para retiro / aviso WA"
               icon={CheckCircle2}
               variant="success"
               href="/taller?tab=listo"
@@ -265,17 +266,11 @@ export default async function Home() {
               />
 
               {pedidosDespacho.length === 0 ? (
-                <Card className="p-8 text-center border-dashed">
-                  <div className="flex size-10 mx-auto items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-[#1f202c] dark:text-[#9ece6a]">
-                    <CheckCircle2 className="size-5" />
-                  </div>
-                  <h4 className="mt-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    Cero despachos pendientes
-                  </h4>
-                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                    Todos los trabajos terminados han sido retirados o están en fases iniciales.
-                  </p>
-                </Card>
+                <EmptyState
+                  icon={CheckCircle2}
+                  title="Cero despachos pendientes"
+                  description="Todos los trabajos terminados han sido retirados o están en fases iniciales."
+                />
               ) : (
                 <div className="space-y-3">
                   {pedidosDespacho.map((pedido) => {
@@ -550,17 +545,17 @@ export default async function Home() {
                 className="group flex flex-col justify-between p-5 hover:border-zinc-300 dark:hover:border-[#2f3654]"
               >
                 <div>
-                  <TrendingUp className="size-5 text-emerald-600 dark:text-[#9ece6a]" />
-                  <h4 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-[#9ece6a] transition-colors">
+                  <TrendingUp aria-hidden="true" className="size-5 text-[#2e6237] dark:text-[#9ece6a]" />
+                  <h3 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Dashboard de Ingresos
-                  </h4>
+                  </h3>
                   <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Consolidado multimoneda USD/Bs y reportes exportables.
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-[#9ece6a]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 group-hover:text-zinc-950 dark:text-zinc-300 dark:group-hover:text-[#f8fafc] transition-colors">
                   <span>Abrir dashboard</span>
-                  <ArrowRight className="size-3" />
+                  <ArrowRight aria-hidden="true" className="size-3" />
                 </span>
               </Card>
 
@@ -570,17 +565,17 @@ export default async function Home() {
                 className="group flex flex-col justify-between p-5 hover:border-zinc-300 dark:hover:border-[#2f3654]"
               >
                 <div>
-                  <Wallet className="size-5 text-rose-600 dark:text-[#f7768e]" />
-                  <h4 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-rose-600 dark:group-hover:text-[#f7768e] transition-colors">
+                  <Wallet aria-hidden="true" className="size-5 text-[#a83246] dark:text-[#f7768e]" />
+                  <h3 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Cuentas por Cobrar
-                  </h4>
+                  </h3>
                   <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Saldos pendientes en 4 tramos de antigüedad y avisos formales.
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-rose-700 dark:text-[#f7768e]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 group-hover:text-zinc-950 dark:text-zinc-300 dark:group-hover:text-[#f8fafc] transition-colors">
                   <span>Revisar saldos</span>
-                  <ArrowRight className="size-3" />
+                  <ArrowRight aria-hidden="true" className="size-3" />
                 </span>
               </Card>
 
@@ -590,17 +585,17 @@ export default async function Home() {
                 className="group flex flex-col justify-between p-5 hover:border-zinc-300 dark:hover:border-[#2f3654]"
               >
                 <div>
-                  <Package className="size-5 text-blue-600 dark:text-[#7aa2f7]" />
-                  <h4 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-blue-600 dark:group-hover:text-[#7aa2f7] transition-colors">
+                  <Package aria-hidden="true" className="size-5 text-[#3b5998] dark:text-[#7aa2f7]" />
+                  <h3 className="mt-3 text-sm font-bold text-zinc-900 dark:text-zinc-100">
                     Rotación por Servicio
-                  </h4>
+                  </h3>
                   <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
                     Demanda de catálogo, facturación por ítem y servicios sin rotación.
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-[#7aa2f7]">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 group-hover:text-zinc-950 dark:text-zinc-300 dark:group-hover:text-[#f8fafc] transition-colors">
                   <span>Ver rotación</span>
-                  <ArrowRight className="size-3" />
+                  <ArrowRight aria-hidden="true" className="size-3" />
                 </span>
               </Card>
             </div>
@@ -613,13 +608,13 @@ export default async function Home() {
         <Card className="p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:border dark:border-[#24283b] dark:bg-[#1f202c] dark:text-[#7aa2f7]">
-                <BookOpen className="size-4" />
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:border dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
+                <BookOpen aria-hidden="true" className="size-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                   Guía Rápida de Uso del Sistema
-                </h4>
+                </h2>
                 <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   Instrucciones paso a paso para Mostrador, Operario de Taller y Gerencia.
                 </p>

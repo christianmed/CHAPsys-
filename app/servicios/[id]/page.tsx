@@ -1,74 +1,24 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
-import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
-import { PageHeader } from "@/components/shell/page-header";
-import { Card } from "@/components/ui/card";
-import { ServicioForm } from "../servicio-form";
 
-// Con Cache Components, leer la sesión (cookies) impide el shell estático:
-// se bloquea la ruta con la opción documentada (`instant = false`),
-// igual que en / y /login.
 export const instant = false;
 
 /**
- * Detalle/edición de servicio (RF-04/T-007b): guarda de sesión y rol (solo
- * gerencial administra) y formulario en modo "editar" con los datos actuales.
- * Si el id no existe, 404.
+ * Redirección unificada al catálogo Master-Detail de `/servicios`.
+ * Conserva marcadores o enlaces directos `/servicios/[id]` abriendo
+ * automáticamente el servicio en el panel inspector derecho.
  */
-export default async function EditarServicioPage({
+export default async function EditarServicioRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { user, perfil, supabase } = await obtenerUsuarioSesion();
+  const { user } = await obtenerUsuarioSesion();
 
   if (!user) {
     redirect("/login");
   }
 
-  if (perfil?.rol !== "gerencial") {
-    redirect("/servicios");
-  }
-
   const { id } = await params;
-
-  const { data: servicio } = await supabase
-    .from("servicios")
-    .select("id,nombre,activo,orden")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (!servicio) {
-    notFound();
-  }
-
-  // Verificar si existen pedidos vinculados a este servicio
-  const { count: pedidosAsociados } = await supabase
-    .from("pedido_items")
-    .select("id", { count: "exact", head: true })
-    .eq("servicio_id", id);
-
-  return (
-    <AuthenticatedShell>
-      <div className="space-y-6">
-        <PageHeader
-          title={servicio.nombre}
-          description="Modifica los parámetros y disponibilidad del servicio."
-        />
-
-        <Card className="mx-auto max-w-xl p-6 sm:p-8">
-          <ServicioForm
-            modo="editar"
-            servicio={{
-              id: servicio.id,
-              nombre: servicio.nombre,
-              orden: servicio.orden,
-              activo: servicio.activo,
-            }}
-            pedidosAsociados={pedidosAsociados ?? 0}
-          />
-        </Card>
-      </div>
-    </AuthenticatedShell>
-  );
+  redirect(`/servicios?id=${encodeURIComponent(id)}`);
 }

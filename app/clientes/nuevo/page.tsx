@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
+import { Card } from "@/components/ui/card";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { ClienteForm } from "../cliente-form";
 
@@ -25,9 +26,9 @@ export default async function NuevoClientePage() {
           description="Registra un cliente en el directorio para facturar y enviar avisos de comanda."
         />
 
-        <div className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-6 sm:p-8 shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26]">
+        <Card className="mx-auto max-w-xl p-6 sm:p-8">
           <ClienteForm modo="crear" />
-        </div>
+        </Card>
       </div>
     </AuthenticatedShell>
   );

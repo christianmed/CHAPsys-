@@ -52,6 +52,12 @@ export function ThemeProvider({ children, defaultTheme = "dark" }: ThemeProvider
       root.setAttribute("data-theme", "light");
       root.style.colorScheme = "light";
     }
+    const metaThemeColors = document.querySelectorAll('meta[name="theme-color"]');
+    metaThemeColors.forEach((meta) => {
+      if (!meta.getAttribute("media")) {
+        meta.setAttribute("content", nuevoTema === "dark" ? "#1a1b26" : "#ffffff");
+      }
+    });
   }, []);
 
   useEffect(() => {

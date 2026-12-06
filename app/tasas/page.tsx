@@ -1,7 +1,6 @@
 import {
   CheckCircle,
   Clock,
-  History,
   ShieldCheck,
 } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -21,6 +20,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
 import { BcvSyncPanel } from "./bcv-sync-panel";
+import {
+  TasasHistorialCard,
+  type TasaHistorialFila,
+} from "./tasas-historial-card";
 
 export const instant = false;
 
@@ -83,6 +86,30 @@ export default async function TasasPage() {
   const ahora = new Date();
   const tasaVigente = obtenerTasaVigenteParaFecha(historial, ahora);
   const tasaProgramada = obtenerTasaProgramadaParaFecha(historial, ahora);
+
+  const filasHistorial: TasaHistorialFila[] = historial.map((t) => {
+    const esLaVigente = tasaVigente?.id === t.id;
+    const estadoVigencia = describirEstadoVigencia({
+      fechaVigencia: t.vigente_desde,
+      esLaVigente,
+      fechaReferencia: ahora,
+    });
+    const esLaProgramada = estadoVigencia.esProgramada;
+    return {
+      id: t.id,
+      valorFormateado: formatearTasaBs(t.valor_bs_por_usd),
+      vigenteDesdeFormateado: formatoFechaCompleta(t.vigente_desde),
+      estadoVariante: esLaVigente
+        ? "success"
+        : esLaProgramada
+          ? "warning"
+          : "neutral",
+      etiquetaEstado:
+        esLaVigente || esLaProgramada
+          ? estadoVigencia.etiquetaBadge
+          : "Histórica",
+    };
+  });
 
   return (
     <AuthenticatedShell>
@@ -166,77 +193,8 @@ export default async function TasasPage() {
             />
           </Card>
 
-          {/* Columna 2: Histórico Inmutable de Tasas */}
-          <Card className="overflow-hidden">
-            <div className="border-b border-zinc-200 px-6 py-4 dark:border-[#24283b] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <History className="size-4 text-zinc-400" />
-                <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                  Histórico ({historial.length})
-                </h3>
-              </div>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Cronológico inverso
-                </span>
-              </div>
-
-              {historial.length === 0 ? (
-                <div className="px-6 py-12 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                  No hay registros de tasas en la base de datos.
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
-                      <tr>
-                        <th className="px-6 py-3.5">Valor (Bs. / USD)</th>
-                        <th className="px-6 py-3.5">Vigente Desde</th>
-                        <th className="px-6 py-3.5 text-center">Estado</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-[#24283b]">
-                      {historial.map((t) => {
-                        const esLaVigente = tasaVigente?.id === t.id;
-                        const estadoVigencia = describirEstadoVigencia({
-                          fechaVigencia: t.vigente_desde,
-                          esLaVigente,
-                          fechaReferencia: ahora,
-                        });
-                        const esLaProgramada = estadoVigencia.esProgramada;
-                        return (
-                          <tr
-                            key={t.id}
-                            className="transition-colors hover:bg-zinc-50/70 dark:hover:bg-[#1f202c]/50"
-                          >
-                            <td className="px-6 py-4 font-mono font-bold tabular-nums text-zinc-900 dark:text-white">
-                              Bs. {formatearTasaBs(t.valor_bs_por_usd)}
-                            </td>
-                            <td className="px-6 py-4 text-zinc-600 dark:text-zinc-400">
-                              {formatoFechaCompleta(t.vigente_desde)}
-                            </td>
-                            <td className="px-6 py-4 text-center">
-                              <Badge
-                                variant={
-                                  esLaVigente
-                                    ? "success"
-                                    : esLaProgramada
-                                    ? "warning"
-                                    : "neutral"
-                                }
-                              >
-                                {esLaVigente || esLaProgramada
-                                  ? estadoVigencia.etiquetaBadge
-                                  : "Histórica"}
-                              </Badge>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-          </Card>
+          {/* Columna 2: Histórico Inmutable de Tasas (colapsable a 10 registros) */}
+          <TasasHistorialCard filas={filasHistorial} limiteInicial={10} />
         </div>
       </div>
     </AuthenticatedShell>

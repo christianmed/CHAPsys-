@@ -1024,5 +1024,32 @@ Para cerrar la brecha estética y estructural entre módulos legados y el sistem
 6. **Verificación Integral:**
    - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `407` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
 
+### 15.24 Expansión Master-Detail 5:7, Primitivas de UX Nativa y Flujos P0 (Bloque 3 — Fase 48.2)
+
+Consolidación arquitectónica tras la auditoría multi-experto (`Impeccable`, `design-taste-frontend`, `emil-design-eng`, `mobile-native`, `frontend-ui-engineering` y `/browser`):
+
+1. **Nuevas Primitivas Canónicas y Fundaciones Móvil / A11y:**
+   - `components/ui/kpi-strip.tsx` (`<KpiStrip />`): franja métrica plana con divisores de `1px` (`divide-x`) para paneles inspectores 7/12, erradicando el antipatrón *card-in-a-card* dentro de `<Card>`.
+   - `components/ui/toast.tsx` (`<ToastProvider />`, `useToast`): sistema liviano de notificaciones sin dependencias externas integrado en `AppProviders`, con soporte para botones de reversión inmediata (`action: { label: "Deshacer", onClick }`).
+   - `app/globals.css` y `app/layout.tsx`: supresión de FOUC oscuro mediante clase `dark` en SSR + script `beforeInteractive` determinista, `viewportFit: "cover"`, `interactiveWidget: "resizes-content"`, `themeColor` sincronizado en `ThemeProvider`, enlace accesible *Saltar al contenido principal* (`#main-content`), `touch-action: manipulation`, anti-zoom iOS `16px` bajo `@media (pointer: coarse)`, animaciones CSS reales en GPU (`.apsys-modal-in`, `.apsys-popover-in`, `.apsys-toast-in`) y soporte para `prefers-reduced-motion` y `prefers-reduced-transparency`.
+   - Endurecimiento A11y de `<Modal>` (focus-trap con `Tab`, retorno de foco, `max-h-[75dvh]`, `overscroll-contain`), `<Tabs>` (flechas `ArrowLeft`/`ArrowRight`/`Home`/`End`), `<Button>` (`isLoading` + `aria-busy` + detección automática de enlaces externos `https://` con `target="_blank" rel="noopener noreferrer"`), `<Input>` (`useId`, `aria-invalid`, `aria-describedby`, `role="alert"`), `<Alert>` (sin salto de encabezados `h4` y contraste WCAG AA en modo claro/oscuro) y `CommandPalette` (filtrado por `rolRequerido: "gerencial"`).
+2. **Cierre de Flujos P0 en Pedidos y Clientes:**
+   - `app/pedidos/actions.ts` (`registrarAbonoPedido`) + `app/pedidos/registrar-abono-modal.tsx`: permite abonar en USD o Bs. directamente desde la Ficha Viva de `/pedidos` y desde el inspector de `/cuentas-por-cobrar` sin salir de la pantalla.
+   - `app/clientes/actions.ts` (`crearClienteRapido` + detección de teléfono duplicado `avisoDuplicado`) integrado en el `<Modal>` inline de `/pedidos/nuevo` (`PedidoForm`) con soporte para preselección vía `?cliente_id=`.
+   - `app/pedidos/page.tsx`: soporte server-side para `?estado=` y `?id=` con conteos globales (`conteosServidor`).
+   - `app/clientes/clientes-directorio-view.tsx` + `app/clientes/[id]/page.tsx`: absorbe badge de recurrencia (`VIP`, `Recurrente`, `Nuevo`, `Inactivo`), `Saldo por Cobrar` real en `<KpiStrip columns={4}>` y expansión del historial completo (`> 8` órdenes); `/clientes/[id]` redirige limpiamente a `/clientes?id=[id]`.
+3. **Migración Master-Detail 5:7 en Servicios, Recordatorios y Cuentas por Cobrar:**
+   - `/servicios` (`app/servicios/servicios-directorio-view.tsx`, `app/servicios/actions.ts` `actualizarServicioRapido`, `app/servicios/servicio-form.tsx`): grilla 5:7 con búsqueda, pestañas `Todos / Activos / Inactivos`, edición inline para gerencia, reemplazo de `window.confirm()` por `<Modal>` de borrado definitivo y redirección `/servicios/[id]` → `/servicios?id=[id]`.
+   - `/recordatorios` (`app/recordatorios/page.tsx`, `app/recordatorios/recordatorios-panel.tsx`): grilla 5:7 con consulta enriquecida de `pedido_items` (piezas almacenadas) y vista previa formateada del mensaje de WhatsApp en tiempo real.
+   - `/cuentas-por-cobrar` (`app/cuentas-por-cobrar/cuentas-view.tsx`): elimina la barra duplicada de `<Tabs>` conservando un único selector interactivo Aging, e incorpora inspector 7/12 con `<KpiStrip>`, vista previa formal de cobranza WhatsApp y `<RegistrarAbonoModal />` inline.
+4. **Pulido Transversal de Pantallas Complementarias:**
+   - `/taller`: Toast con acción `Deshacer` (5.5s) en avances y retrocesos de estado + `space-y-6` + `<Button>` canónico para cámara.
+   - `/`, `/dashboard`, `/dashboard/rotacion`: título operativo `Centro Operativo`, jerarquía clara de CTA único (`Filtrar` en `variant="secondary"`), eliminación de `mb-8` redundante y sustitución de puntos solo-color por `<Badge>` explícito en rotación.
+   - `/tasas`: `app/tasas/tasas-historial-card.tsx` colapsa el histórico a 10 filas iniciales con botón expandible; mejora de contraste en banners y encabezados `h2`.
+   - `/clientes/nuevo`, `/plantillas`, `/ayuda`, `/login`: alineación horizontal de botones en formularios, `<Button variant="outline">` para restablecer plantilla y unificación de español neutro (`"Ingresa tu correo y tu contraseña."`).
+5. **Verificación y Pruebas:**
+   - Nueva suite `test/bloque-3-master-detail-y-ux.test.tsx` (`72` suites / `417` tests en Vitest), `tsc --noEmit` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`), `next build` exitoso e inspección visual en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+
+
 
 

@@ -22,32 +22,32 @@ const ALERT_STYLES: Record<
   }
 > = {
   info: {
-    container: "border-blue-200 bg-blue-50/60 dark:border-blue-900/50 dark:bg-blue-950/20",
+    container: "border-blue-200 bg-blue-50/80 dark:border-blue-900/50 dark:bg-blue-950/30",
     icon: Info,
-    iconClass: "text-[#5a82d6] dark:text-[#7aa2f7]",
-    titleClass: "text-[#3b5998] dark:text-[#7aa2f7]",
-    textClass: "text-[#3b5998]/90 dark:text-zinc-300",
+    iconClass: "text-[#3b5998] dark:text-[#7aa2f7]",
+    titleClass: "text-blue-950 dark:text-[#7aa2f7]",
+    textClass: "text-blue-900 dark:text-zinc-200",
   },
   warning: {
-    container: "border-amber-200 bg-amber-50/60 dark:border-amber-900/50 dark:bg-amber-950/20",
+    container: "border-amber-200 bg-amber-50/80 dark:border-amber-900/50 dark:bg-amber-950/30",
     icon: AlertTriangle,
-    iconClass: "text-[#cf9b4e] dark:text-[#e0af68]",
-    titleClass: "text-[#966b24] dark:text-[#e0af68]",
-    textClass: "text-[#966b24]/90 dark:text-zinc-300",
+    iconClass: "text-amber-700 dark:text-[#e0af68]",
+    titleClass: "text-amber-950 dark:text-[#e0af68]",
+    textClass: "text-amber-900 dark:text-zinc-200",
   },
   danger: {
-    container: "border-rose-200 bg-rose-50/60 dark:border-rose-900/50 dark:bg-rose-950/20",
+    container: "border-rose-200 bg-rose-50/80 dark:border-rose-900/50 dark:bg-rose-950/30",
     icon: AlertCircle,
-    iconClass: "text-[#cf586c] dark:text-[#f7768e]",
-    titleClass: "text-[#a83246] dark:text-[#f7768e]",
-    textClass: "text-[#a83246]/90 dark:text-zinc-300",
+    iconClass: "text-rose-700 dark:text-[#f7768e]",
+    titleClass: "text-rose-950 dark:text-[#f7768e]",
+    textClass: "text-rose-900 dark:text-zinc-200",
   },
   success: {
-    container: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20",
+    container: "border-emerald-200 bg-emerald-50/80 dark:border-emerald-900/50 dark:bg-emerald-950/30",
     icon: CheckCircle,
-    iconClass: "text-[#4f8a5a] dark:text-[#9ece6a]",
-    titleClass: "text-[#2e6237] dark:text-[#9ece6a]",
-    textClass: "text-[#2e6237]/90 dark:text-zinc-300",
+    iconClass: "text-emerald-700 dark:text-[#9ece6a]",
+    titleClass: "text-emerald-950 dark:text-[#9ece6a]",
+    textClass: "text-emerald-900 dark:text-zinc-200",
   },
 };
 
@@ -73,9 +73,9 @@ export function Alert({
         <Icon className={`mt-0.5 size-5 shrink-0 ${config.iconClass}`} />
         <div className="space-y-0.5 min-w-0">
           {title && (
-            <h4 className={`text-xs font-bold leading-tight break-words ${config.titleClass}`}>
+            <p className={`text-xs font-bold leading-tight break-words ${config.titleClass}`}>
               {title}
-            </h4>
+            </p>
           )}
           <div className={`text-xs leading-relaxed break-words ${config.textClass}`}>
             {children}

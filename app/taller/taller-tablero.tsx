@@ -27,8 +27,10 @@ import { CobrarYEntregarModal } from "./cobrar-entregar-modal";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useToast } from "@/components/ui/toast";
 import { formatearMonedaUSD } from "@/lib/moneda";
 import {
   ESTADOS_METADATA,
@@ -75,6 +77,7 @@ export function TallerTablero({
   tabInicial = "activos",
 }: Props) {
   const searchParams = useSearchParams();
+  const { toast } = useToast();
   const tabParam = searchParams.get("tab") as TabEstado | null;
 
   const tabValidoDesdeUrl: TabEstado | null =
@@ -264,6 +267,7 @@ export function TallerTablero({
       return;
     }
 
+    const estadoAnterior = pedido.estado;
     const siguiente = obtenerSiguienteEstadoSugerido(pedido.estado);
     if (!siguiente) return;
 
@@ -278,6 +282,32 @@ export function TallerTablero({
         setPedidos((prev) =>
           prev.map((p) => (p.id === pedido.id ? { ...p, estado: siguiente } : p)),
         );
+        const ordLabel = `#ORD-${String(pedido.numero_orden).padStart(4, "0")}`;
+        toast({
+          variant: "success",
+          title: `${ordLabel} → ${ESTADOS_METADATA[siguiente].label}`,
+          description: pedido.clientes?.nombre ?? undefined,
+          action: {
+            label: "Deshacer",
+            onClick: () => {
+              startTransition(async () => {
+                const rev = await cambiarEstadoPedido(pedido.id, estadoAnterior);
+                if (rev.ok) {
+                  setPedidos((prev) =>
+                    prev.map((p) =>
+                      p.id === pedido.id ? { ...p, estado: estadoAnterior } : p,
+                    ),
+                  );
+                  toast({
+                    variant: "info",
+                    title: `Revertido a ${ESTADOS_METADATA[estadoAnterior].label}`,
+                    description: ordLabel,
+                  });
+                }
+              });
+            },
+          },
+        });
       } else {
         setErrorFeedback(res.error ?? "No se pudo actualizar el estado");
       }
@@ -285,6 +315,7 @@ export function TallerTablero({
   };
 
   const handleRetroceder = (pedido: PedidoTaller, estadoDestino: EstadoPedido) => {
+    const estadoAnterior = pedido.estado;
     setIdEnProceso(pedido.id);
     setErrorFeedback(null);
 
@@ -296,6 +327,26 @@ export function TallerTablero({
         setPedidos((prev) =>
           prev.map((p) => (p.id === pedido.id ? { ...p, estado: estadoDestino } : p)),
         );
+        const ordLabel = `#ORD-${String(pedido.numero_orden).padStart(4, "0")}`;
+        toast({
+          variant: "info",
+          title: `${ordLabel} → ${ESTADOS_METADATA[estadoDestino].label}`,
+          action: {
+            label: "Deshacer",
+            onClick: () => {
+              startTransition(async () => {
+                const rev = await cambiarEstadoPedido(pedido.id, estadoAnterior);
+                if (rev.ok) {
+                  setPedidos((prev) =>
+                    prev.map((p) =>
+                      p.id === pedido.id ? { ...p, estado: estadoAnterior } : p,
+                    ),
+                  );
+                }
+              });
+            },
+          },
+        });
       } else {
         setErrorFeedback(res.error ?? "No se pudo retroceder el estado");
       }
@@ -303,7 +354,7 @@ export function TallerTablero({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Cabecera unificada consistente con el resto de la aplicación */}
       <PageHeader
         title="Taller y Producción"
@@ -313,6 +364,7 @@ export function TallerTablero({
             <div className="relative flex-1 sm:w-64">
               <Input
                 type="search"
+                enterKeyHint="search"
                 icon={Search}
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
@@ -332,15 +384,17 @@ export function TallerTablero({
               )}
             </div>
 
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="md"
               onClick={() => setModalCamaraAbierto(true)}
               aria-label="Escanear con cámara móvil"
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-700 shadow-xs transition-all hover:bg-zinc-100 active:scale-[0.97] touch-manipulation shrink-0 dark:border-[#24283b] dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
               title="Escanear con cámara"
+              className="px-2.5 shrink-0"
             >
-              <Camera className="size-4" />
-            </button>
+              <Camera className="size-4" aria-hidden="true" />
+            </Button>
           </div>
         }
       />

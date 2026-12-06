@@ -57,7 +57,28 @@ const RUTAS_RETORNO: Record<string, { label: string; href: string }> = {
   "/pedidos": { label: "Volver a Pedidos", href: "/pedidos" },
   "/dashboard": { label: "Volver al Dashboard", href: "/dashboard" },
   "/recordatorios": { label: "Volver a Recordatorios", href: "/recordatorios" },
+  "/cuentas-por-cobrar": {
+    label: "Volver a Cuentas por Cobrar",
+    href: "/cuentas-por-cobrar",
+  },
 };
+
+function resolverDestinoRetorno(volver?: string): {
+  label: string;
+  href: string;
+} {
+  if (!volver || !volver.startsWith("/") || volver.startsWith("//")) {
+    return { label: "Volver a Pedidos", href: "/pedidos" };
+  }
+  if (RUTAS_RETORNO[volver]) {
+    return RUTAS_RETORNO[volver];
+  }
+  const rutaBase = volver.split("?")[0];
+  if (RUTAS_RETORNO[rutaBase]) {
+    return { label: RUTAS_RETORNO[rutaBase].label, href: volver };
+  }
+  return { label: "Volver a Pedidos", href: "/pedidos" };
+}
 
 /**
  * Vista interactiva e imprimible de la comanda de producción.
@@ -67,10 +88,7 @@ const RUTAS_RETORNO: Record<string, { label: string; href: string }> = {
 export function ComandaVista({ pedido, barcodeSvg, qrSvg, volver }: Props) {
   const [formato, setFormato] = useState<FormatoImpresion>("a4");
 
-  const destinoRetorno = (volver && RUTAS_RETORNO[volver]) || {
-    label: "Volver a Pedidos",
-    href: "/pedidos",
-  };
+  const destinoRetorno = resolverDestinoRetorno(volver);
 
   const fechaFormateada = formatearFechaHoraCaracas(pedido.creado_en);
 

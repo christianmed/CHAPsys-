@@ -152,6 +152,7 @@ export async function actualizarCliente(
 export type ResultadoActualizarRapido = {
   ok: boolean;
   error?: string;
+  avisoDuplicado?: string;
   cliente?: {
     id: string;
     nombre: string;
@@ -161,8 +162,73 @@ export type ResultadoActualizarRapido = {
 };
 
 /**
+ * Alta rápida de cliente sin redirección (para Modal en `/pedidos/nuevo`).
+ * Valida formato y teléfono duplicado preservando el borrador de la orden activa.
+ */
+export async function crearClienteRapido(valores: {
+  nombre: string;
+  telefono: string;
+  notas: string;
+  confirmar?: boolean;
+}): Promise<ResultadoActualizarRapido> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Sesión no autenticada." };
+  }
+
+  const { errores, datos } = validarDatosCliente(valores);
+  if (Object.keys(errores).length > 0) {
+    return {
+      ok: false,
+      error: Object.values(errores)[0] || "Datos inválidos.",
+    };
+  }
+
+  if (datos.telefono && !valores.confirmar) {
+    const { data: existentes } = await supabase
+      .from("clientes")
+      .select("id,nombre")
+      .eq("telefono", datos.telefono)
+      .limit(1);
+
+    const duplicado = existentes?.[0];
+    if (duplicado) {
+      return {
+        ok: false,
+        avisoDuplicado: `Ya existe un cliente con ese teléfono: ${duplicado.nombre}. ¿Guardar de todas formas?`,
+      };
+    }
+  }
+
+  const { data: creado, error } = await supabase
+    .from("clientes")
+    .insert({
+      nombre: datos.nombre,
+      telefono: datos.telefono,
+      notas: datos.notas,
+    })
+    .select("id,nombre,telefono,notas")
+    .single();
+
+  if (error || !creado) {
+    return { ok: false, error: "No se pudo registrar el cliente." };
+  }
+
+  revalidatePath("/clientes");
+  revalidatePath("/pedidos/nuevo");
+  return {
+    ok: true,
+    cliente: creado,
+  };
+}
+
+/**
  * Actualización rápida de cliente para el panel de vista dividida.
- * Guarda cambios y revalida la caché sin redirigir al usuario.
+ * Guarda cambios, verifica duplicidad de teléfono y revalida la caché sin redirigir al usuario.
  */
 export async function actualizarClienteRapido(
   id: string,
@@ -170,6 +236,7 @@ export async function actualizarClienteRapido(
     nombre: string;
     telefono: string;
     notas: string;
+    confirmar?: boolean;
   },
 ): Promise<ResultadoActualizarRapido> {
   const supabase = await createClient();
@@ -187,6 +254,23 @@ export async function actualizarClienteRapido(
       ok: false,
       error: Object.values(errores)[0] || "Datos inválidos.",
     };
+  }
+
+  if (datos.telefono && !valores.confirmar) {
+    const { data: existentes } = await supabase
+      .from("clientes")
+      .select("id,nombre")
+      .eq("telefono", datos.telefono)
+      .neq("id", id)
+      .limit(1);
+
+    const duplicado = existentes?.[0];
+    if (duplicado) {
+      return {
+        ok: false,
+        avisoDuplicado: `Ya existe otro cliente con ese teléfono: ${duplicado.nombre}. ¿Guardar de todas formas?`,
+      };
+    }
   }
 
   const { error } = await supabase

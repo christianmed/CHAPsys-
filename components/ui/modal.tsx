@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useEffect, useCallback, type ReactNode } from "react";
+import React, {
+  useEffect,
+  useCallback,
+  useId,
+  useRef,
+  type ReactNode,
+} from "react";
 import { X } from "lucide-react";
 
 export type ModalProps = {
@@ -39,26 +45,70 @@ export function Modal({
   maxWidth = "md",
   className = "",
 }: ModalProps) {
-  // Manejo de escape accesible
+  const modalId = useId();
+  const titleId = `${modalId}-title`;
+  const descId = `${modalId}-desc`;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  // Manejo de Escape y trampa de foco accesible (WCAG 2.4.3)
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     },
-    [onClose]
+    [onClose],
   );
 
   useEffect(() => {
     if (!isOpen) return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
     window.addEventListener("keydown", handleKeyDown);
-    // Bloquear scroll de fondo al abrir
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // Mover foco inicial al primer control enfocable del modal o al contenedor
+    const focusTimer = requestAnimationFrame(() => {
+      if (!dialogRef.current) return;
+      const autoTarget =
+        dialogRef.current.querySelector<HTMLElement>(
+          'input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([aria-label="Cerrar modal"]):not([disabled])',
+        ) ??
+        dialogRef.current.querySelector<HTMLElement>(
+          'button:not([disabled])',
+        );
+      (autoTarget ?? dialogRef.current).focus?.();
+    });
+
     return () => {
+      cancelAnimationFrame(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
+      previousFocusRef.current?.focus?.();
     };
   }, [isOpen, handleKeyDown]);
 
@@ -66,32 +116,42 @@ export function Modal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descId : undefined}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 focus:outline-none"
     >
       {/* Backdrop con desenfoque suave */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-200 animate-in fade-in"
+        className="apsys-backdrop-in fixed inset-0 bg-black/60 backdrop-blur-xs"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Contenedor del Diálogo */}
       <div
-        className={`relative w-full ${MAX_WIDTHS[maxWidth]} rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 shadow-2xl transition-all duration-200 animate-in fade-in zoom-in-[0.98] dark:border-[#24283b] dark:bg-[#1a1b26] dark:text-[#f8fafc] ${className}`}
+        className={`apsys-modal-in relative w-full ${MAX_WIDTHS[maxWidth]} rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 shadow-2xl dark:border-[#24283b] dark:bg-[#1a1b26] dark:text-[#f8fafc] ${className}`}
       >
         {/* Cabecera */}
         {(title || description) && (
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-[#24283b]">
             <div className="space-y-1 pr-6 min-w-0">
               {title && (
-                <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-[#f8fafc] break-words">
+                <h2
+                  id={titleId}
+                  className="text-base font-semibold tracking-tight text-zinc-900 dark:text-[#f8fafc] break-words"
+                >
                   {title}
-                </h3>
+                </h2>
               )}
               {description && (
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 break-words">
+                <p
+                  id={descId}
+                  className="text-xs text-zinc-500 dark:text-zinc-400 break-words"
+                >
                   {description}
                 </p>
               )}
@@ -100,7 +160,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Cerrar modal"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 focus:outline-none focus:ring-2 focus:ring-[#7aa2f7] active:scale-[0.97] touch-manipulation dark:text-zinc-500 dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] active:scale-[0.97] touch-manipulation dark:text-zinc-500 dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
             >
               <X className="size-4 shrink-0" />
             </button>
@@ -108,7 +168,9 @@ export function Modal({
         )}
 
         {/* Cuerpo */}
-        <div className="pt-4 pb-2 max-h-[75vh] overflow-y-auto">{children}</div>
+        <div className="pt-4 pb-2 max-h-[75dvh] overflow-y-auto overscroll-contain">
+          {children}
+        </div>
 
         {/* Pie de acción */}
         {footer && (

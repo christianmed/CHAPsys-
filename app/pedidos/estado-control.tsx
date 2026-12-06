@@ -8,9 +8,10 @@ import {
   PackageCheck,
   Play,
 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import {
   obtenerSiguienteEstadoSugerido,
   type EstadoPedido,
@@ -82,6 +83,8 @@ export function EstadoControl({
   anulado = false,
   modo = "completo",
 }: Props) {
+  const { toast } = useToast();
+  const motivoId = useId();
   const [pendiente, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [mostrarModalCancelar, setMostrarModalCancelar] = useState(false);
@@ -94,10 +97,28 @@ export function EstadoControl({
 
   const handleAvanzar = (nuevo: EstadoPedido) => {
     setError(null);
+    const estadoPrevio = estadoActual;
     startTransition(async () => {
       const res = await cambiarEstadoPedido(pedidoId, nuevo);
       if (!res.ok && res.error) {
         setError(res.error);
+      } else {
+        const metaNuevo = ESTADO_CONFIG[nuevo];
+        toast({
+          variant: "success",
+          title: `Estado actualizado a ${metaNuevo?.label ?? nuevo}`,
+          action:
+            nuevo !== "entregado"
+              ? {
+                  label: "Deshacer",
+                  onClick: () => {
+                    startTransition(async () => {
+                      await cambiarEstadoPedido(pedidoId, estadoPrevio);
+                    });
+                  },
+                }
+              : undefined,
+        });
       }
     });
   };
@@ -206,7 +227,7 @@ export function EstadoControl({
       </div>
 
       {error ? (
-        <p className="text-right text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-right text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : null}
@@ -229,10 +250,14 @@ export function EstadoControl({
       >
         <form onSubmit={handleConfirmarCancelar} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            <label
+              htmlFor={motivoId}
+              className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+            >
               Motivo obligatorio de anulación
             </label>
             <textarea
+              id={motivoId}
               rows={3}
               required
               placeholder="Ej: Archivo defectuoso, cliente no aprobó prueba de color..."

@@ -8,6 +8,7 @@ import {
   Flame,
   HelpCircle,
   Layers,
+  MessageSquare,
   Package,
   PlusCircle,
   Search,
@@ -60,6 +61,7 @@ const COMMANDS: CommandItem[] = [
     href: "/cuentas-por-cobrar",
     icon: Wallet,
     keywords: ["cobranzas", "deuda", "morosos", "saldos", "aging", "vencimiento"],
+    rolRequerido: "gerencial",
   },
   {
     id: "clientes",
@@ -86,12 +88,30 @@ const COMMANDS: CommandItem[] = [
     keywords: ["tasas", "dolar", "euro", "bcv", "cambio", "divisa", "sincronizar"],
   },
   {
+    id: "plantillas",
+    title: "Plantillas WhatsApp",
+    description: "Mensajes dinámicos de aviso de retiro y recordatorio",
+    href: "/plantillas",
+    icon: MessageSquare,
+    keywords: ["plantillas", "whatsapp", "mensajes", "variables", "aviso"],
+  },
+  {
     id: "dashboard",
     title: "Dashboard Financiero",
     description: "Métricas consolidadas, ingresos diarios y reportes",
     href: "/dashboard",
     icon: BarChart3,
     keywords: ["dashboard", "ingresos", "metricas", "caja", "reportes", "estadisticas"],
+    rolRequerido: "gerencial",
+  },
+  {
+    id: "rotacion",
+    title: "Rotación de Servicios",
+    description: "Ranking de demanda, piezas producidas y facturación por servicio",
+    href: "/dashboard/rotacion",
+    icon: Package,
+    keywords: ["rotacion", "ranking", "demanda", "servicios", "ventas"],
+    rolRequerido: "gerencial",
   },
   {
     id: "recordatorios",
@@ -233,19 +253,20 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
     >
       {/* Backdrop con desenfoque suave */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
         onClick={() => setAbierto(false)}
         aria-hidden="true"
       />
 
-      {/* Contenedor Modal */}
-      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl transition-all dark:border-[#2f3654] dark:bg-[#1a1b26]">
+      {/* Contenedor Modal (0ms sin animación para acción invocada por teclado) */}
+      <div className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-[#2f3654] dark:bg-[#1a1b26]">
         {/* Cabecera del buscador */}
         <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3.5 dark:border-[#24283b]">
           <Search className="size-4 shrink-0 text-zinc-400 dark:text-zinc-500" />
           <input
             ref={inputRef}
             type="text"
+            aria-label="Buscar comando o pantalla"
             value={busqueda}
             onChange={(e) => {
               setBusqueda(e.target.value);
@@ -257,8 +278,9 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
           />
           <button
             type="button"
+            aria-label="Cerrar paleta de comandos"
             onClick={() => setAbierto(false)}
-            className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
+            className="inline-flex size-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
           >
             <X className="size-4" />
           </button>
@@ -277,7 +299,7 @@ export function CommandPalette({ usuarioRol = "operativo" }: Props) {
               </span>
               {comandosFiltrados.map((cmd, idx) => {
                 const Icon = cmd.icon;
-                const estaSeleccionado = idx === indiceSeleccionado;
+                const estaSeleccionado = idx === indiceValido;
 
                 return (
                   <button

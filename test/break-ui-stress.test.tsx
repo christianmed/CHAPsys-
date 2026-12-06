@@ -133,7 +133,7 @@ describe("Break-UI Adversarial Stress Testing (Phase 41)", () => {
 
       const bodyContainer = screen.getByText("Contenido gigante de prueba").parentElement;
       expect(bodyContainer?.className).toContain("overflow-y-auto");
-      expect(bodyContainer?.className).toContain("max-h-[75vh]");
+      expect(bodyContainer?.className).toContain("max-h-[75dvh]");
 
       const closeBtn = screen.getByRole("button", { name: "Cerrar modal" });
       expect(closeBtn.className).toContain("shrink-0");
