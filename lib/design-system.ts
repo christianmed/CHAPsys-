@@ -49,7 +49,7 @@ export const DESIGN_SYSTEM = {
 
   // Botón secundario tipo outline
   buttonSecondary:
-    "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-98 disabled:opacity-50 dark:border-[#2f3654] dark:bg-[#1a1b26] dark:text-zinc-200 dark:hover:bg-[#1f202c]",
+    "inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 text-sm font-semibold text-zinc-700 shadow-xs transition hover:bg-zinc-50 hover:text-zinc-900 active:scale-98 disabled:opacity-50 dark:border-[#2f3654] dark:bg-[#1a1b26] dark:text-zinc-200 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]",
 
   // Botón neutral elevado para acciones rápidas o barras
   buttonNeutral:

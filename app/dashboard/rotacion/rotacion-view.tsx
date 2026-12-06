@@ -2,14 +2,13 @@
 
 import {
   AlertCircle,
-  BarChart3,
   DollarSign,
   Flame,
   Layers,
   Package,
   Sparkles,
+  TrendingUp,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -25,7 +24,10 @@ import {
 } from "@/components/ui/custom-select";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Card, KpiCard } from "@/components/ui/card";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs } from "@/components/ui/tabs";
 
 type Props = {
   metricasIniciales: MetricaServicioRotacion[];
@@ -95,83 +97,48 @@ export function RotacionServiciosView({
     <div className="space-y-6">
       <PageHeader
         title="Rotación y Demanda por Servicio"
-        description="Análisis de los productos y servicios con mayor y menor demanda, volumen producido y facturación (RF-13)."
-        badge={
-          <span className="flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-400">
-            <BarChart3 className="size-3.5" />
-            <span>Demanda & Producción</span>
-          </span>
-        }
+        description="Análisis de los productos y servicios con mayor y menor demanda, volumen producido y facturación."
         actions={
           <div className="grid grid-cols-2 gap-2 w-full sm:w-auto sm:flex sm:items-center">
-            <Link
+            <Button
+              href="/dashboard"
+              variant="outline"
+              size="md"
+              icon={TrendingUp}
+            >
+              Ingresos
+            </Button>
+            <Button
               href="/servicios"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
+              variant="outline"
+              size="md"
+              icon={Layers}
             >
-              <Layers className="size-3.5" />
               Catálogo
-            </Link>
-            <Link
-              href="/cuentas-por-cobrar"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-800 shadow-sm transition hover:bg-zinc-50 touch-manipulation active:scale-[0.97] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42] dark:hover:text-[#f8fafc]"
-            >
-              Cuentas por Cobrar
-            </Link>
+            </Button>
           </div>
         }
       />
 
       {/* Selector de Períodos */}
-      <div className="mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-[#24283b] dark:bg-[#1a1b26] min-w-0 max-w-full">
-        {/* Presets rápidos con scroll horizontal nativo */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
-          <span className="mr-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
+      <Card className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 min-w-0 max-w-full">
+        {/* Presets de período con conmutador segmentado canónico */}
+        <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none min-w-0 max-w-full">
+          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
             Período:
           </span>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("hoy")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "hoy"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Hoy
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("esta_semana")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "esta_semana"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Esta semana
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("este_mes")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "este_mes"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Este mes
-          </button>
-          <button
-            type="button"
-            onClick={() => aplicarFiltroPreset("todo")}
-            className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition touch-manipulation active:scale-[0.97] ${
-              preset === "todo"
-                ? "bg-zinc-900 text-white dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc]"
-                : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
-            }`}
-          >
-            Todo el histórico
-          </button>
+          <Tabs
+            variant="segmented"
+            size="md"
+            activeKey={preset}
+            onChange={(key) => aplicarFiltroPreset(key as PresetFecha)}
+            items={[
+              { key: "hoy", label: "Hoy" },
+              { key: "esta_semana", label: "Esta semana" },
+              { key: "este_mes", label: "Este mes" },
+              { key: "todo", label: "Todo el histórico" },
+            ]}
+          />
         </div>
 
         {/* Fechas personalizadas */}
@@ -202,17 +169,19 @@ export function RotacionServiciosView({
               />
             </div>
           </div>
-          <button
+          <Button
             type="submit"
-            className="inline-flex h-9 w-full sm:w-auto items-center justify-center rounded-xl bg-zinc-900 px-4 font-semibold text-white transition hover:bg-zinc-800 touch-manipulation active:scale-[0.97] dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] dark:hover:bg-[#252b42] shrink-0"
+            variant="secondary"
+            size="md"
+            className="w-full sm:w-auto shrink-0"
           >
             Filtrar
-          </button>
+          </Button>
         </form>
-      </div>
+      </Card>
 
       {/* Tarjetas KPI de rotación */}
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {/* Líder en Facturación */}
         <KpiCard
           title="Mayor Facturación"
@@ -258,27 +227,21 @@ export function RotacionServiciosView({
 
       {/* Alerta de servicios sin demanda */}
       {resumenInicial.servicios_sin_demanda.length > 0 && (
-        <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm dark:border-amber-900/60 dark:bg-amber-950/20">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div>
-              <h3 className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                {resumenInicial.servicios_sin_demanda.length} servicio{resumenInicial.servicios_sin_demanda.length === 1 ? "" : "s"} sin rotación en este período
-              </h3>
-              <p className="mt-0.5 text-xs text-amber-800/80 dark:text-amber-300/80">
-                Los siguientes servicios del catálogo no registraron ninguna orden:{" "}
-                <span className="font-semibold">
-                  {resumenInicial.servicios_sin_demanda.map((s) => s.nombre).join(", ")}
-                </span>
-                .
-              </p>
-            </div>
-          </div>
-        </div>
+        <Alert
+          variant="warning"
+          icon={AlertCircle}
+          title={`${resumenInicial.servicios_sin_demanda.length} servicio${resumenInicial.servicios_sin_demanda.length === 1 ? "" : "s"} sin rotación en este período`}
+        >
+          Los siguientes servicios del catálogo no registraron ninguna orden:{" "}
+          <span className="font-semibold">
+            {resumenInicial.servicios_sin_demanda.map((s) => s.nombre).join(", ")}
+          </span>
+          .
+        </Alert>
       )}
 
       {/* Visualización de Barras de Participación */}
-      <Card className="mb-8 p-6">
+      <Card className="p-6">
         <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-50">
           Participación de Facturación por Servicio
         </h2>
@@ -311,9 +274,9 @@ export function RotacionServiciosView({
       <Card className="overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200 px-4 sm:px-6 py-4 dark:border-[#24283b]">
           <div>
-            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
+            <h2 className="text-sm font-bold text-zinc-900 dark:text-zinc-50">
               Ranking de Servicios ({metricasIniciales.length})
-            </h3>
+            </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Desglose detallado por órdenes, piezas producidas y facturación
             </p>
@@ -332,7 +295,65 @@ export function RotacionServiciosView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Vista Móvil en Tarjetas (< md) */}
+        <div className="divide-y divide-zinc-200 md:hidden dark:divide-[#24283b]">
+          {metricasIniciales.map((m, index) => {
+            let rotacionBadge = <Badge variant="neutral" size="sm">Sin ventas</Badge>;
+            if (m.cantidad_total > 0) {
+              if (index < 2 && m.porcentaje_ingresos >= 25) {
+                rotacionBadge = (
+                  <Badge variant="success" icon={Flame} size="sm">
+                    Alta rotación
+                  </Badge>
+                );
+              } else if (m.cantidad_total >= 3) {
+                rotacionBadge = <Badge variant="info" size="sm">Media rotación</Badge>;
+              } else {
+                rotacionBadge = <Badge variant="warning" size="sm">Baja rotación</Badge>;
+              }
+            }
+
+            return (
+              <div key={m.servicio_id} className="space-y-2.5 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="truncate text-sm font-bold text-zinc-900 dark:text-white">
+                      {m.nombre}
+                    </span>
+                    <Badge variant={m.activo ? "success" : "neutral"} size="sm">
+                      {m.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </div>
+                  {rotacionBadge}
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 text-[11px]">
+                  <div>
+                    <span className="block text-zinc-500 dark:text-zinc-400">Órdenes</span>
+                    <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                      {m.ordenes_count}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-zinc-500 dark:text-zinc-400">Cantidad</span>
+                    <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
+                      {m.cantidad_total} ({m.porcentaje_cantidad}%)
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="block text-zinc-500 dark:text-zinc-400">Facturación</span>
+                    <span className="font-mono font-bold tabular-nums text-[#3b5998] dark:text-[#7aa2f7]">
+                      {formatearUSD(m.ingresos_usd)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Tabla Escritorio (>= md) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-200 bg-zinc-50/70 text-[11px] font-bold uppercase tracking-wider text-zinc-600 dark:border-[#24283b] dark:bg-[#1f202c] dark:text-zinc-300">
               <tr>
@@ -355,8 +376,7 @@ export function RotacionServiciosView({
                 if (m.cantidad_total > 0) {
                   if (index < 2 && m.porcentaje_ingresos >= 25) {
                     rotacionBadge = (
-                      <Badge variant="success" className="gap-1">
-                        <Flame className="size-3 text-emerald-600 dark:text-[#9ece6a]" />
+                      <Badge variant="success" icon={Flame}>
                         Alta rotación
                       </Badge>
                     );
@@ -385,26 +405,23 @@ export function RotacionServiciosView({
                     </td>
 
                     <td className="px-6 py-4 text-center">
-                      <span
-                        className={`inline-block size-2 rounded-full ${
-                          m.activo ? "bg-emerald-500" : "bg-zinc-300 dark:bg-zinc-600"
-                        }`}
-                        title={m.activo ? "Activo en catálogo" : "Inactivo"}
-                      />
+                      <Badge variant={m.activo ? "success" : "neutral"} size="sm">
+                        {m.activo ? "Activo" : "Inactivo"}
+                      </Badge>
                     </td>
 
-                    <td className="px-6 py-4 text-right font-medium text-zinc-700 dark:text-zinc-300">
+                    <td className="px-6 py-4 text-right font-mono font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
                       {m.ordenes_count} {m.ordenes_count === 1 ? "orden" : "órdenes"}
                     </td>
 
-                    <td className="px-6 py-4 text-right font-bold text-zinc-900 dark:text-white">
+                    <td className="px-6 py-4 text-right font-mono font-bold tabular-nums text-zinc-900 dark:text-white">
                       <div>{m.cantidad_total}</div>
                       <div className="text-[10px] font-normal text-zinc-500 dark:text-zinc-400">
                         {m.porcentaje_cantidad}% volumen
                       </div>
                     </td>
 
-                    <td className="px-6 py-4 text-right font-bold text-[#7aa2f7] dark:text-[#7aa2f7]">
+                    <td className="px-6 py-4 text-right font-mono font-bold tabular-nums text-[#3b5998] dark:text-[#7aa2f7]">
                       <div className="text-sm font-extrabold">{formatearUSD(m.ingresos_usd)}</div>
                       <div className="text-[10px] font-normal text-zinc-500 dark:text-zinc-400">
                         {m.porcentaje_ingresos}% ingresos

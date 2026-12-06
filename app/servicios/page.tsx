@@ -1,20 +1,26 @@
-import { Layers, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
+import {
+  ServiciosDirectorioView,
+  type ServicioDirectorioItem,
+} from "./servicios-directorio-view";
 
 /**
- * Catálogo de servicios (RF-04/T-007b): listado completo ordenado por `orden`
- * y nombre, con badge de estado. Solo el perfil gerencial administra: ve el
- * alta y abre cada fila para editar (incluida la baja lógica vía `activo`).
+ * Catálogo de servicios (RF-04/T-007b) en patrón Master-Detail 5:7.
+ * Solo el perfil gerencial administra (alta, edición inline, baja lógica o eliminación segura).
  */
 export const instant = false;
 
-export default async function ServiciosPage() {
+export default async function ServiciosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string }>;
+}) {
   const { user, perfil, supabase } = await obtenerUsuarioSesion();
 
   if (!user) {
@@ -22,41 +28,51 @@ export default async function ServiciosPage() {
   }
 
   const esGerencial = perfil?.rol === "gerencial";
+  const params = await searchParams;
 
-  const { data: servicios } = await supabase
-    .from("servicios")
-    .select("id,nombre,activo,orden")
-    .order("orden", { ascending: true })
-    .order("nombre");
+  const [{ data: servicios }, { data: itemsVinculados }] = await Promise.all([
+    supabase
+      .from("servicios")
+      .select("id,nombre,activo,orden")
+      .order("orden", { ascending: true })
+      .order("nombre"),
+    supabase.from("pedido_items").select("servicio_id"),
+  ]);
 
-  const lista = servicios ?? [];
+  const conteoPorServicio = new Map<string, number>();
+  for (const row of itemsVinculados ?? []) {
+    const sid = row.servicio_id;
+    if (sid) {
+      conteoPorServicio.set(sid, (conteoPorServicio.get(sid) ?? 0) + 1);
+    }
+  }
+
+  const lista: ServicioDirectorioItem[] = (servicios ?? []).map((s) => ({
+    id: s.id,
+    nombre: s.nombre,
+    activo: Boolean(s.activo),
+    orden: Number(s.orden) || 0,
+    pedidosAsociados: conteoPorServicio.get(s.id) ?? 0,
+  }));
 
   return (
     <AuthenticatedShell>
       <div className="space-y-6">
         <PageHeader
           title="Catálogo de Servicios"
-          description="Servicios de impresión, acabados y orden en comandas de taller."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-purple-700 dark:text-purple-400">
-              <Layers className="size-3.5" />
-              <span>Catálogo de Servicios</span>
-            </span>
-          }
+          description="Servicios de impresión, acabados y prioridad en comandas de taller."
           actions={
             esGerencial ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  href="/dashboard/rotacion"
-                  variant="outline"
-                >
+                <Button href="/dashboard/rotacion" variant="outline" size="md">
                   Rotación
                 </Button>
                 <Button
                   href="/servicios/nuevo"
                   variant="primary"
+                  size="md"
+                  icon={Plus}
                 >
-                  <Plus className="size-4" />
                   Nuevo Servicio
                 </Button>
               </div>
@@ -65,51 +81,16 @@ export default async function ServiciosPage() {
         />
 
         {esGerencial ? null : (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Solo la gerencia administra el catálogo.
-          </p>
+          <Alert variant="info">
+            Solo la gerencia administra el catálogo de servicios.
+          </Alert>
         )}
 
-        {lista.length > 0 ? (
-          <ul className="space-y-3">
-            {lista.map((servicio) => {
-              const contenido = (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium text-zinc-900 dark:text-zinc-50">
-                      {servicio.nombre}
-                    </p>
-                    <Badge variant={servicio.activo ? "success" : "neutral"}>
-                      {servicio.activo ? "Activo" : "Inactivo"}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                    Prioridad en Catálogo: {servicio.orden}
-                  </p>
-                </>
-              );
-
-              return (
-                <li key={servicio.id}>
-                  {esGerencial ? (
-                    <Card
-                      href={`/servicios/${servicio.id}`}
-                      className="p-4"
-                    >
-                      {contenido}
-                    </Card>
-                  ) : (
-                    <Card className="p-4">{contenido}</Card>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500 dark:border-[#24283b] dark:bg-[#1a1b26] dark:text-zinc-400">
-            Aún no hay servicios
-          </p>
-        )}
+        <ServiciosDirectorioView
+          serviciosIniciales={lista}
+          esGerencial={esGerencial}
+          servicioInicialId={params.id}
+        />
       </div>
     </AuthenticatedShell>
   );

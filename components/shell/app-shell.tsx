@@ -8,6 +8,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Search,
   Shield,
   User,
   Users,
@@ -64,6 +65,23 @@ export function AppShell({
     }
   }, [pathname]);
 
+  // Cierre con Escape y bloqueo de scroll cuando el drawer móvil está abierto
+  useEffect(() => {
+    if (!menuMovilAbierto) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuMovilAbierto(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [menuMovilAbierto]);
+
   const guardarScrollDesktop = () => {
     if (navDesktopRef.current) {
       try {
@@ -85,7 +103,7 @@ export function AppShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-[#16161e] font-sans text-zinc-900 dark:text-zinc-50">
+    <div className="flex min-h-[100dvh] bg-zinc-50 dark:bg-[#16161e] font-sans text-zinc-900 dark:text-zinc-50">
       {/* =========================================================================
           1. SIDEBAR DESKTOP (visible en md y superior)
           ========================================================================= */}
@@ -121,11 +139,29 @@ export function AppShell({
           />
         )}
 
+        {/* Acceso rápido a Paleta de Comandos (Ctrl + K) */}
+        <div className="px-3 pt-2.5 pb-1">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            className="flex w-full items-center justify-between rounded-xl border border-zinc-200/90 bg-zinc-50/80 px-3 py-2 text-xs text-zinc-500 transition-[transform,background-color,border-color,color] duration-150 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 touch-manipulation active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:border-[#24283b] dark:bg-[#16161e] dark:text-zinc-400 dark:hover:border-[#2f3654] dark:hover:bg-[#1f202c] dark:hover:text-zinc-200"
+          >
+            <span className="flex items-center gap-2">
+              <Search className="size-3.5 text-zinc-400 dark:text-zinc-500" />
+              <span>Buscar comando...</span>
+            </span>
+            <kbd className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-mono text-zinc-400 dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-400">
+              Ctrl K
+            </kbd>
+          </button>
+        </div>
+
         {/* Menú de navegación agrupado */}
         <nav
           ref={navDesktopRef}
+          aria-label="Navegación principal"
           onScroll={guardarScrollDesktop}
-          className="flex-1 space-y-6 overflow-y-auto px-3 py-4 text-xs"
+          className="flex-1 space-y-4 overflow-y-auto scrollbar-none px-3 py-3 text-xs"
         >
           {NAVIGATION_GROUPS.map((grupo) => {
             // Filtrar grupos/items que requieren rol gerencial
@@ -136,11 +172,11 @@ export function AppShell({
             if (itemsFiltrados.length === 0) return null;
 
             return (
-              <div key={grupo.title} className="space-y-1.5">
-                <h3 className="px-3 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <div key={grupo.title} className="space-y-1">
+                <p className="px-3 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
                   {grupo.title}
-                </h3>
-                <div className="space-y-1.5">
+                </p>
+                <div className="space-y-1">
                   {itemsFiltrados.map((item) => {
                     const activa = estaRutaActiva(item.href, item.exactMatch);
                     const Icono = item.icon;
@@ -150,8 +186,9 @@ export function AppShell({
                         key={item.href}
                         href={item.href}
                         scroll={false}
+                        aria-current={activa ? "page" : undefined}
                         onClick={guardarScrollDesktop}
-                        className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150 ${
+                        className={`group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
                           activa
                             ? "bg-zinc-900 text-white font-semibold shadow-sm dark:bg-zinc-100 dark:text-zinc-900"
                             : "text-zinc-600 hover:bg-zinc-100/90 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
@@ -214,7 +251,7 @@ export function AppShell({
           <div className="mt-2 flex items-center justify-between px-2 text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
             <span>APSys Taller</span>
             <span className="rounded bg-zinc-100 px-1.5 py-0.5 dark:bg-[#1f202c] dark:text-zinc-400">
-              v1.0.0
+              v1.1.0
             </span>
           </div>
         </div>
@@ -223,50 +260,60 @@ export function AppShell({
       {/* =========================================================================
           2. HEADER MÓVIL (visible en móviles < md)
           ========================================================================= */}
-      <header className="md:hidden fixed top-0 inset-x-0 z-40 flex h-14 items-center justify-between border-b border-zinc-200 bg-white/95 px-4 backdrop-blur dark:border-[#24283b] dark:bg-[#1a1b26]/95">
-        <Link href="/" className="flex items-center gap-2">
+      <header className="md:hidden fixed top-0 inset-x-0 z-40 flex min-h-14 pt-[env(safe-area-inset-top,0px)] items-center justify-between gap-2 border-b border-zinc-200 bg-white/85 px-3 backdrop-blur-md dark:border-[#24283b] dark:bg-[#1a1b26]/85">
+        <Link href="/" className="flex items-center gap-1.5 min-w-0 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] rounded-lg">
           <div className="flex size-8 items-center justify-center rounded-lg bg-zinc-900 text-white font-mono font-black text-xs dark:bg-zinc-100 dark:text-zinc-900">
             AP
           </div>
-          <span className="text-base font-bold text-zinc-900 dark:text-zinc-50">
+          <span className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-50">
             APSys
           </span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           {tasaHoy && (
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-mono font-bold text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-300">
-                <Banknote className="size-3 text-emerald-600 dark:text-emerald-400" />
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono font-bold tabular-nums text-zinc-800 dark:border-[#24283b] dark:bg-[#16161e] dark:text-[#f8fafc] whitespace-nowrap">
+                <Banknote className="size-3 text-[#4f8a5a] dark:text-[#9ece6a] shrink-0" />
                 Bs. {tasaHoy.toFixed(2)}
               </span>
               {tasaEurHoy && (
                 <span
-                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-mono font-bold text-indigo-800 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:text-indigo-300"
+                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono font-bold tabular-nums text-zinc-800 dark:border-[#24283b] dark:bg-[#16161e] dark:text-[#f8fafc] whitespace-nowrap"
                   title={`Euro BCV Oficial: Bs. ${tasaEurHoy.toFixed(4)}`}
                 >
-                  <Euro className="size-3 text-indigo-600 dark:text-indigo-400" />
+                  <Euro className="size-3 text-[#5a82d6] dark:text-[#7aa2f7] shrink-0" />
                   Bs. {tasaEurHoy.toFixed(2)}
                 </span>
               )}
               {tasaSiguiente && (
                 <span
-                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-mono font-bold text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300"
+                  className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-1 text-[11px] font-mono font-bold tabular-nums text-zinc-800 dark:border-[#24283b] dark:bg-[#16161e] dark:text-[#f8fafc]"
                   title={`Tasa BCV programada para mañana: Bs. ${tasaSiguiente.toFixed(4)}`}
                 >
+                  <span className="size-1.5 rounded-full bg-amber-500" />
                   Mañana: Bs. {tasaSiguiente.toFixed(2)}
                 </span>
               )}
             </div>
           )}
 
-          <ThemeToggleButton size="sm" />
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            aria-label="Abrir paleta de comandos"
+            className="flex size-10 items-center justify-center rounded-xl border border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:border-[#24283b] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
+          >
+            <Search className="size-4" />
+          </button>
+
+          <ThemeToggleButton size="sm" className="size-10" />
 
           <button
             type="button"
             onClick={() => setMenuMovilAbierto(!menuMovilAbierto)}
             aria-label="Abrir menú de navegación"
-            className="flex size-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 dark:border-[#24283b] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
+            className="flex size-10 items-center justify-center rounded-xl border border-zinc-200 text-zinc-700 transition-colors hover:bg-zinc-100 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:border-[#24283b] dark:text-zinc-300 dark:hover:bg-[#1f202c]"
           >
             {menuMovilAbierto ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -275,20 +322,27 @@ export function AppShell({
 
       {/* Drawer deslizante para móvil */}
       {menuMovilAbierto && (
-        <div className="md:hidden fixed inset-0 z-50 flex">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú de navegación"
+          className="md:hidden fixed inset-0 z-50 flex"
+        >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+            className="apsys-backdrop-in fixed inset-0 bg-black/50 backdrop-blur-xs"
             onClick={() => setMenuMovilAbierto(false)}
+            aria-hidden="true"
           />
-          <div className="relative ml-auto flex h-full w-4/5 max-w-sm flex-col bg-white shadow-xl dark:bg-[#1a1b26] dark:border-l dark:border-[#24283b]">
+          <div className="apsys-drawer-in relative ml-auto flex h-full w-4/5 max-w-sm flex-col bg-white pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow-xl dark:bg-[#1a1b26] dark:border-l dark:border-[#24283b]">
             <div className="flex h-14 items-center justify-between border-b border-zinc-200 px-4 dark:border-[#24283b]">
               <span className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
                 Menú de Navegación
               </span>
               <button
                 type="button"
+                aria-label="Cerrar menú"
                 onClick={() => setMenuMovilAbierto(false)}
-                className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 dark:hover:bg-[#1f202c] dark:text-zinc-400"
+                className="inline-flex size-10 items-center justify-center rounded-xl text-zinc-500 transition-colors hover:bg-zinc-100 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:hover:bg-[#1f202c] dark:text-zinc-400 dark:hover:text-zinc-100"
               >
                 <X className="size-5" />
               </button>
@@ -308,7 +362,10 @@ export function AppShell({
               </div>
             )}
 
-            <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-4 text-xs">
+            <nav
+              aria-label="Navegación móvil"
+              className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 text-xs"
+            >
               {NAVIGATION_GROUPS.map((grupo) => {
                 const itemsFiltrados = grupo.items.filter(
                   (item) => !item.rolRequerido || item.rolRequerido === usuarioRol,
@@ -317,9 +374,9 @@ export function AppShell({
 
                 return (
                   <div key={grupo.title} className="space-y-1.5">
-                    <h3 className="px-2 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    <p className="px-2 pb-0.5 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
                       {grupo.title}
-                    </h3>
+                    </p>
                     <div className="space-y-1.5">
                       {itemsFiltrados.map((item) => {
                         const activa = estaRutaActiva(item.href, item.exactMatch);
@@ -328,8 +385,9 @@ export function AppShell({
                           <Link
                             key={item.href}
                             href={item.href}
+                            aria-current={activa ? "page" : undefined}
                             onClick={() => setMenuMovilAbierto(false)}
-                            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-all duration-150 ${
+                            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-medium transition-[transform,background-color,color] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
                               activa
                                 ? "bg-zinc-900 text-white font-semibold dark:bg-zinc-100 dark:text-zinc-900"
                                 : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
@@ -353,7 +411,7 @@ export function AppShell({
               <form action={accionCerrarSesion}>
                 <button
                   type="submit"
-                  className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200/80 bg-zinc-100 text-xs font-semibold text-zinc-800 transition hover:bg-zinc-200 dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42]"
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-200/80 bg-zinc-100 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-zinc-200 dark:hover:bg-[#252b42]"
                 >
                   <LogOut className="size-4" />
                   Cerrar sesión
@@ -368,7 +426,10 @@ export function AppShell({
           3. CONTENIDO PRINCIPAL
           ========================================================================= */}
       <div className="flex flex-1 flex-col md:pl-64 min-w-0 max-w-full overflow-x-hidden">
-        <main className="flex-1 min-w-0 max-w-full px-4 py-6 sm:px-8 sm:py-8 pt-20 md:pt-8 pb-24 md:pb-8">
+        <main
+          id="main-content"
+          className="flex-1 min-w-0 max-w-full px-4 py-6 sm:px-8 sm:py-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-8 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-8"
+        >
           <div className="mx-auto max-w-6xl w-full min-w-0">{children}</div>
         </main>
       </div>
@@ -378,12 +439,13 @@ export function AppShell({
           ========================================================================= */}
       <nav
         aria-label="Navegación rápida móvil"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 flex h-16 items-center justify-around border-t border-zinc-200 bg-white/95 px-2 backdrop-blur shadow-lg dark:border-[#24283b] dark:bg-[#1a1b26]/95"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 flex min-h-16 pb-[env(safe-area-inset-bottom,0px)] items-center justify-around border-t border-zinc-200 bg-white/85 px-2 backdrop-blur-md shadow-lg dark:border-[#24283b] dark:bg-[#1a1b26]/85"
       >
         <Link
           href="/"
-          className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname === "/" ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+          aria-current={pathname === "/" ? "page" : undefined}
+          className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-[transform,color] duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
+            pathname === "/" ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Home className="size-5" />
@@ -392,8 +454,9 @@ export function AppShell({
 
         <Link
           href="/pedidos"
-          className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/pedidos") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+          aria-current={pathname.startsWith("/pedidos") ? "page" : undefined}
+          className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-[transform,color] duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
+            pathname.startsWith("/pedidos") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <ClipboardList className="size-5" />
@@ -402,8 +465,9 @@ export function AppShell({
 
         <Link
           href="/taller"
-          className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/taller") ? "text-amber-600 font-bold" : "text-zinc-400 hover:text-zinc-600"
+          aria-current={pathname.startsWith("/taller") ? "page" : undefined}
+          className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-[transform,color] duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
+            pathname.startsWith("/taller") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Flame className="size-5" />
@@ -412,8 +476,9 @@ export function AppShell({
 
         <Link
           href="/clientes"
-          className={`flex flex-col items-center gap-1 p-1 text-[10px] font-medium transition ${
-            pathname.startsWith("/clientes") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600"
+          aria-current={pathname.startsWith("/clientes") ? "page" : undefined}
+          className={`flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium transition-[transform,color] duration-150 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] ${
+            pathname.startsWith("/clientes") ? "text-zinc-900 dark:text-zinc-50 font-bold" : "text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200"
           }`}
         >
           <Users className="size-5" />
@@ -423,7 +488,7 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setMenuMovilAbierto(true)}
-          className="flex flex-col items-center gap-1 p-1 text-[10px] font-medium text-zinc-400 hover:text-zinc-600"
+          className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-[10px] font-medium text-zinc-400 transition-[transform,color] duration-150 hover:text-zinc-600 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:text-zinc-500 dark:hover:text-zinc-200"
         >
           <Menu className="size-5" />
           <span>Menú</span>

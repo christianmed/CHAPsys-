@@ -47,7 +47,7 @@ describe("LoginForm (Robustez y Reseteo de Estado)", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("alert")).toHaveTextContent(
-        "Ingresá tu correo y tu contraseña.",
+        "Ingresa tu correo y tu contraseña.",
       );
     });
 

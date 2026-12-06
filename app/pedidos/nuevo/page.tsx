@@ -1,4 +1,3 @@
-import { Plus } from "lucide-react";
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { PageHeader } from "@/components/shell/page-header";
@@ -10,11 +9,16 @@ import { PedidoForm } from "../pedido-form";
 // se bloquea la ruta con la opción documentada (`instant = false`).
 export const instant = false;
 
+type Props = {
+  searchParams: Promise<{ cliente_id?: string }>;
+};
+
 /**
  * Pantalla de registro de nuevo pedido (RF-01 / RF-02 / T-008 / T-009).
  * Accesible tanto para el perfil operativo (recepción) como para el gerencial.
  */
-export default async function NuevoPedidoPage() {
+export default async function NuevoPedidoPage({ searchParams }: Props) {
+  const { cliente_id } = await searchParams;
   const { user, supabase } = await obtenerUsuarioSesion();
 
   if (!user) {
@@ -47,17 +51,12 @@ export default async function NuevoPedidoPage() {
         <PageHeader
           title="Nueva Orden de Trabajo"
           description="Registra los detalles del cliente, servicios, medidas y cobranza inicial."
-          badge={
-            <span className="flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-              <Plus className="size-3.5" />
-              <span>Registro de Orden</span>
-            </span>
-          }
         />
 
         <PedidoForm
           clientes={clientes ?? []}
           servicios={servicios ?? []}
+          clienteInicialId={cliente_id}
           tasaCambio={tasaVigente.valor_bs_por_usd}
           tasaVigente={tasaVigente}
           tasaProgramada={tasaProgramada}

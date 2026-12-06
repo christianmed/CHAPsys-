@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 
 /**
  * Env público de Supabase. El mensaje nombra la variable pero nunca incluye
@@ -13,7 +14,7 @@ function requireEnv(name: string, value: string | undefined): string {
   return value;
 }
 
-let browserClientInstance: ReturnType<typeof createBrowserClient> | null = null;
+let browserClientInstance: ReturnType<typeof createBrowserClient<Database>> | null = null;
 
 /**
  * Cliente de Supabase para el navegador (Client Components).
@@ -39,11 +40,11 @@ export function createClient() {
     if (browserClientInstance) {
       return browserClientInstance;
     }
-    browserClientInstance = createBrowserClient(url, anonKey);
+    browserClientInstance = createBrowserClient<Database>(url, anonKey);
     return browserClientInstance;
   }
 
-  return createBrowserClient(url, anonKey);
+  return createBrowserClient<Database>(url, anonKey);
 }
 
 /**

@@ -4,6 +4,7 @@ import React, { type ReactNode } from "react";
 import { AuthProvider } from "@/context/auth-context";
 import { TasasProvider } from "@/context/tasas-context";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { ToastProvider } from "@/components/ui/toast";
 
 interface AppProvidersProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <ThemeProvider>
       <AuthProvider>
         <TasasProvider>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </TasasProvider>
       </AuthProvider>
     </ThemeProvider>

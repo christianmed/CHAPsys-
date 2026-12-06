@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
@@ -6,18 +7,33 @@ import { TallerTablero } from "./taller-tablero";
 
 export const instant = false;
 
+type Props = {
+  searchParams: Promise<{ tab?: string }>;
+};
+
 /**
  * Vista de taller optimizada para tablet y móvil (RF-07 / T-014).
  * Permite cambiar el estado de las órdenes en <= 2 toques (1 toque directo para avanzar).
  */
-export default async function TallerPage() {
-  const { user, perfil, supabase } = await obtenerUsuarioSesion();
+export default async function TallerPage({ searchParams }: Props) {
+  const [session, params] = await Promise.all([
+    obtenerUsuarioSesion(),
+    searchParams,
+  ]);
+  const { user, perfil, supabase } = session;
 
   if (!user) {
     redirect("/login");
   }
 
   const rolUsuario = perfil?.rol ?? "operativo";
+  const tabValido =
+    params.tab === "recibido" ||
+    params.tab === "en_produccion" ||
+    params.tab === "listo" ||
+    params.tab === "activos"
+      ? params.tab
+      : "activos";
 
   // Traer pedidos activos de taller (no anulados)
   const { data: pedidosRaw, error: errPedidos } = await supabase
@@ -67,10 +83,13 @@ export default async function TallerPage() {
 
   return (
     <AuthenticatedShell>
-      <TallerTablero
-        pedidosIniciales={pedidosIniciales}
-        rolUsuario={rolUsuario}
-      />
+      <Suspense fallback={null}>
+        <TallerTablero
+          pedidosIniciales={pedidosIniciales}
+          rolUsuario={rolUsuario}
+          tabInicial={tabValido}
+        />
+      </Suspense>
     </AuthenticatedShell>
   );
 }

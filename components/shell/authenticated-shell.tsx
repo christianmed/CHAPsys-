@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { useTasas } from "@/context/tasas-context";
 import { AppShell } from "./app-shell";
+import { CommandPalette } from "./command-palette";
 
 type Props = {
   children: ReactNode;
@@ -44,18 +45,21 @@ export function AuthenticatedShell({ children }: Props) {
     perfil?.rol ?? (user as { role?: string } | null)?.role ?? "operativo";
 
   return (
-    <AppShell
-      usuarioEmail={usuarioEmail}
-      usuarioRol={usuarioRol}
-      tasaHoy={tasaUsd}
-      tasaEurHoy={tasaEur}
-      tasaSiguiente={tasaSiguiente}
-      tasaEurSiguiente={tasaEurSiguiente}
-      fechaHoy={fechaHoy}
-      fechaSiguiente={fechaSiguiente}
-      accionCerrarSesion={handleCerrarSesion}
-    >
-      {children}
-    </AppShell>
+    <>
+      <AppShell
+        usuarioEmail={usuarioEmail}
+        usuarioRol={usuarioRol}
+        tasaHoy={tasaUsd}
+        tasaEurHoy={tasaEur}
+        tasaSiguiente={tasaSiguiente}
+        tasaEurSiguiente={tasaEurSiguiente}
+        fechaHoy={fechaHoy}
+        fechaSiguiente={fechaSiguiente}
+        accionCerrarSesion={handleCerrarSesion}
+      >
+        {children}
+      </AppShell>
+      <CommandPalette usuarioRol={usuarioRol} />
+    </>
   );
 }

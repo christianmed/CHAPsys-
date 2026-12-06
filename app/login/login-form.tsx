@@ -17,7 +17,7 @@ import { mensajeDeErrorAuth } from "./errores";
  * Los mensajes de error se traducen con `mensajeDeErrorAuth`: nunca se
  * reenvía el texto de Supabase ni se revela si la cuenta existe.
  */
-const MENSAJE_CAMPOS_VACIOS = "Ingresá tu correo y tu contraseña.";
+const MENSAJE_CAMPOS_VACIOS = "Ingresa tu correo y tu contraseña.";
 
 export function LoginForm() {
   const router = useRouter();

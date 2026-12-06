@@ -239,7 +239,7 @@ export function CustomSelect<T extends string | number = string>({
   const sizeClasses = {
     sm: "h-8 px-2.5 text-xs",
     md: "h-10 px-3.5 text-sm",
-    lg: "h-11 px-4 text-sm",
+    lg: "h-11 px-3.5 text-sm",
   }[size];
 
   // 1. VARIANTE HEADER: Selector compacto tipo píldora para cabeceras y barras de filtro
@@ -265,8 +265,8 @@ export function CustomSelect<T extends string | number = string>({
           onClick={toggleDropdown}
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          aria-label={ariaLabel || placeholder}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1f202c] dark:hover:bg-[#252b42] border border-zinc-200 dark:border-[#24283b] transition-all cursor-pointer max-w-[160px] sm:max-w-[260px] active:scale-[0.98] select-none ${
+          aria-label={ariaLabel}
+          className={`flex h-9 w-full justify-between sm:w-auto sm:justify-start items-center gap-1.5 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-[#1f202c] dark:hover:bg-[#252b42] border border-zinc-200 dark:border-[#24283b] transition-[transform,background-color,border-color,color] duration-150 cursor-pointer max-w-full sm:max-w-[260px] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] select-none ${
             disabled ? "opacity-50 cursor-not-allowed" : ""
           }`}
         >
@@ -286,7 +286,7 @@ export function CustomSelect<T extends string | number = string>({
             ref={listboxRef}
             role="listbox"
             tabIndex={-1}
-            className="absolute top-full left-0 mt-2 z-50 w-72 max-w-[calc(100vw-32px)] rounded-2xl bg-white/98 dark:bg-[#1a1b26] backdrop-blur-xl border border-zinc-200 dark:border-[#2f3654] shadow-2xl p-1.5 animate-in fade-in-0 zoom-in-95 duration-150"
+            className="apsys-popover-in origin-top-left absolute top-full left-0 mt-2 z-50 w-72 max-w-[calc(100vw-32px)] rounded-2xl bg-white/98 dark:bg-[#1a1b26] backdrop-blur-xl border border-zinc-200 dark:border-[#2f3654] shadow-2xl p-1.5"
           >
             {headerTitle && (
               <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-400 border-b border-zinc-100 dark:border-[#24283b] flex items-center justify-between select-none">
@@ -307,6 +307,7 @@ export function CustomSelect<T extends string | number = string>({
                   <input
                     ref={searchInputRef}
                     type="text"
+                    aria-label={searchPlaceholder}
                     placeholder={searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => {
@@ -429,12 +430,12 @@ export function CustomSelect<T extends string | number = string>({
         onClick={toggleDropdown}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-label={ariaLabel || placeholder}
+        aria-label={ariaLabel}
         className={`w-full flex items-center justify-between gap-2 bg-white dark:bg-[#16161e] border ${
           error
-            ? "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-[#f7768e] dark:focus:border-[#f7768e] dark:focus:ring-[#f7768e]/20"
+            ? "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-[#f7768e] dark:focus:border-[#f7768e] dark:focus:ring-[#7aa2f7]/20"
             : "border-zinc-300 dark:border-[#24283b] hover:border-zinc-400 dark:hover:border-[#2f3654] focus:border-[#7aa2f7] focus:ring-[#7aa2f7]/20 dark:focus:border-[#7aa2f7] dark:focus:ring-[#7aa2f7]/25"
-        } rounded-xl ${sizeClasses} text-zinc-900 dark:text-[#f8fafc] transition-all focus:outline-none focus:ring-2 active:scale-[0.99] select-none shadow-xs ${
+        } rounded-xl ${sizeClasses} text-zinc-900 dark:text-[#f8fafc] transition-[transform,background-color,border-color,color] duration-150 focus:outline-none focus:ring-2 active:scale-[0.985] select-none shadow-xs ${
           disabled ? "opacity-50 cursor-not-allowed bg-zinc-50 dark:bg-[#16161e]/50 dark:border-[#24283b]/60" : "cursor-pointer"
         }`}
       >
@@ -468,7 +469,7 @@ export function CustomSelect<T extends string | number = string>({
           ref={listboxRef}
           role="listbox"
           tabIndex={-1}
-          className="absolute top-full left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white/98 dark:bg-[#1a1b26] backdrop-blur-xl border border-zinc-200 dark:border-[#2f3654] shadow-2xl p-1.5 space-y-1 animate-in fade-in-0 zoom-in-95 duration-150 overscroll-contain"
+          className="apsys-popover-in origin-top absolute top-full left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white/98 dark:bg-[#1a1b26] backdrop-blur-xl border border-zinc-200 dark:border-[#2f3654] shadow-2xl p-1.5 space-y-1 overscroll-contain"
         >
           {headerTitle && (
             <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-400 dark:text-zinc-400 border-b border-zinc-100 dark:border-[#24283b] flex items-center justify-between select-none">
@@ -489,6 +490,7 @@ export function CustomSelect<T extends string | number = string>({
                 <input
                   ref={searchInputRef}
                   type="text"
+                  aria-label={searchPlaceholder}
                   placeholder={searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => {

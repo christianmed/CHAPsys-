@@ -53,9 +53,9 @@ tokens:
       success-subtle: "rgba(158, 206, 106, 0.12)"
       success-text: "#9ece6a"
 typography:
-  display: "Inter, system-ui, -apple-system, sans-serif"
-  body: "Inter, system-ui, -apple-system, sans-serif"
-  mono: "ui-monospace, SFMono-Regular, Menlo, monospace"
+  display: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif"
+  body: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif"
+  mono: "var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace"
   numeric: "tabular-nums"
 radii:
   sm: "8px"
@@ -119,25 +119,32 @@ Cualquier cambio en la identidad visual se realiza **modificando la variable en 
   - `title`: Título en mayúsculas (`text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400`).
   - `value`: Métrica cuantitativa (`text-3xl font-extrabold tracking-tight`).
   - `subtitle`?: Texto descriptivo contextual o desglose secundario.
-  - `icon`?: Componente de icono Lucide (`size-5 text-zinc-700 dark:text-zinc-200`).
+  - `icon`?: Componente de icono Lucide (`size-5 text-zinc-700 dark:text-zinc-200`). Cero fondos de colores tipo "cajas o azulejos" detrás del icono.
   - `variant`?: `"default"` | `"info"` | `"warning"` | `"danger"` | `"success"`.
   - `onClick`?: Si es clickeable mediante botón, activa `:active:scale-[0.97]` automáticamente.
   - `href`?: Si es un enlace de navegación, renderiza un `next/link` accesible con la misma interacción `:active:scale-[0.97]`.
+- **Regla de Simetría Vertical:** Todos los `<KpiCard />` implementan `min-h-[115px] flex flex-col justify-between` y espaciador automático cuando se omite `subtitle`, garantizando alineación de línea base impecable en cuadrículas `gap-4`.
 
 ### 3.2 `<Badge />` (`@/components/ui/badge.tsx`)
 
-- **Uso:** Píldoras de estado en tablas, encabezados y listas.
+- **Uso:** Píldoras de estado en tablas y listas operativas.
 - **Variantes:** `"info"` | `"warning"` | `"orange"` | `"danger"` | `"success"` | `"neutral"`.
 - **Formato:** Píldora redondeada (`rounded-full border px-2.5 py-0.5 text-[11px] font-bold`).
+- **Iconos en Badges:** Los iconos complementarios deben pasarse mediante la propiedad `icon={IconComponent}` (no dentro de `children`) para forzar alineación en línea con `shrink-0` y prevenir desbordes o saltos de línea indeseados.
+- **Prohibición:** Se prohíbe el uso de badges cromáticos decorativos como prefijo de títulos en encabezados de pantalla (`PageHeader`). La jerarquía la comanda el título H1 directamente.
 
 ### 3.3 `<Button />` (`@/components/ui/button.tsx`)
 
-- **Uso:** Disparadores de acciones y navegación.
+- **Regla de Jerarquía Estricta:**
+  - **Acción Primaria Única:** Cada vista/pantalla debe tener **a lo sumo UNA acción principal** con `variant="primary"` (ej. "Crear Pedido", "Guardar Pedido").
+  - **Acciones Auxiliares y Navegación:** Todas las acciones secundarias, botones de exportación y accesos directos deben estandarizarse a `variant="outline" size="md"`.
+  - **Tamaño Estándar en Cabeceras y Barras:** Se utiliza de forma uniforme `size="md"` para mantener un ritmo visual balanceado.
+  - **Radio de Esquinas Canónico:** Todos los botones (`sm`, `md`, `lg`) usan `rounded-xl` (`12px`) por coherencia geométrica estricta, erradicando disparidades de redondeo entre componentes.
 - **Variantes:**
-  - `"primary"`: Sólido oscuro en claro (`bg-zinc-900 text-white`), superficie elevada en oscuro (`dark:bg-[#1f202c] dark:border dark:border-[#2f3654]`).
-  - `"secondary"` / `"outline"`: Borde sutil, fondo blanco / `#1a1b26`, hover neutral.
+  - `"primary"`: Sólido oscuro en claro (`bg-zinc-900 text-white hover:bg-zinc-800`), contraste invertido nítido en oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200`).
+  - `"outline"` / `"secondary"`: Borde sutil, fondo blanco / `#1a1b26`, hover neutral.
   - `"danger"`: Destructivo con advertencia clara.
-- **Comportamiento:** `:active:scale-[0.97] touch-manipulation transition-all duration-150`.
+- **Comportamiento:** `:active:scale-[0.97] touch-manipulation transition-[transform,background-color,border-color,color] duration-150`. Soportado tanto como `<button>` interactivo o como navegación accesible (`href` renderiza `<Link>`).
 
 ### 3.4 `<ProgressBar />` y `<SegmentedProgressBar />` (`@/components/ui/progress-bar.tsx`)
 
@@ -161,7 +168,10 @@ Cualquier cambio en la identidad visual se realiza **modificando la variable en 
 
 ### 3.8 `<Tabs />` (`@/components/ui/tabs.tsx`)
 
-- **Uso:** Navegación por pestañas y filtros Kanban horizontales.
+- **Uso:** Navegación por pestañas, filtros Kanban y controles segmentados de exclusión mutua (ej. Períodos en Dashboard, Estados en Recordatorios, Filtros de Cartera en Cuentas por Cobrar).
+- **Variantes:**
+  - `"pills"` (por defecto): Pestañas individuales flotantes con espaciado horizontal para navegación o columnas Kanban en Taller.
+  - `"segmented"`: Control segmentado unificado con contenedor neutro exterior (`bg-zinc-100` / `dark:bg-[#16161e]`) y pestaña activa con fondo sólido de máximo contraste (`bg-zinc-900 text-white shadow-xs` en modo claro; `dark:bg-[#1f202c] dark:text-[#f8fafc] dark:border dark:border-[#2f3654]` en modo oscuro). Comunica nítidamente exclusión mutua de estado (1 de N) frente a botones de acción transitorios.
 - **Comportamiento:** Scroll horizontal táctil sin barras intrusivas (`scrollbar-none`), `active:scale-[0.97]` y `touch-action: manipulation` para eliminación del tap-delay en tablets.
 
 ### 3.9 `<Modal />` (`@/components/ui/modal.tsx`)

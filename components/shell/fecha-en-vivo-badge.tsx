@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Calendar } from "lucide-react";
 import {
   formatearFechaLargaCaracas,
   obtenerTiempoHastaMedianocheCaracas,
@@ -54,7 +54,7 @@ export function FechaEnVivoBadge({ fechaInicial, className = "" }: Props) {
       aria-live="polite"
       className={`inline-flex items-center gap-2 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 ${className}`}
     >
-      <Sparkles className="size-3.5 text-amber-500" />
+      <Calendar className="size-3.5 text-zinc-500 dark:text-zinc-400" />
       <span className="capitalize" suppressHydrationWarning>
         {fechaTexto}
       </span>

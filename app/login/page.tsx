@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { Card } from "@/components/ui/card";
+import { ThemeToggleButton } from "@/components/shell/theme-toggle-button";
 import { LoginForm } from "./login-form";
 
 /**
@@ -29,23 +31,27 @@ export default async function LoginPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-4 py-10 font-sans dark:bg-[#16161e] sm:px-6">
+    <div className="relative flex min-h-[100dvh] flex-1 flex-col items-center justify-center bg-zinc-50 px-4 py-10 font-sans dark:bg-[#16161e] sm:px-6">
+      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <ThemeToggleButton size="sm" />
+      </div>
+
       <main className="flex w-full max-w-sm flex-col gap-6">
         <header className="text-center">
-          <p className="text-sm font-semibold tracking-widest text-zinc-500 uppercase dark:text-zinc-400">
-            APSys
-          </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+          <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-zinc-900 font-mono text-base font-black tracking-tighter text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-900">
+            AP
+          </div>
+          <h1 className="mt-4 text-2xl font-black tracking-tight text-zinc-900 dark:text-zinc-50">
             Iniciar sesión
           </h1>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">
             Gestión y notificación de pedidos.
           </p>
         </header>
 
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-[#24283b] dark:bg-[#1a1b26] sm:p-8">
+        <Card className="p-6 sm:p-8">
           <LoginForm />
-        </div>
+        </Card>
       </main>
     </div>
   );

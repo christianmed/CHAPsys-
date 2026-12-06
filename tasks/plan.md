@@ -248,3 +248,73 @@ Este plan aborda de forma exhaustiva los 8 puntos solicitados por el usuario, as
   - Crear orden en mostrador → Transición en Taller (Recibido → Producción → Listo) → Cobro de saldo multimoneda con Modal → Consolidado en Dashboard.
   - Suite de Playwright (`e2e/flujo-critico-taller.spec.ts`) sincronizada y lista para ejecución de integración continua.
 
+### Fase 43: Horizonte 1 — Ergonomía de Pantallas Operativas, Taller Status-Stripe y Paleta de Comandos Global (Ctrl + K)
+
+- **Objetivo:** Maximizar la velocidad operativa de cajeros y operarios de taller mediante la erradicación del mosaico cromático en Taller, optimización vertical en Cobranzas, simetría en Directorio de Clientes y navegación por teclado en 0.2s vía Command Palette.
+- **Balas Trazadoras y Alcance:**
+  1. **TB-H1-01: Status Stripe en Tarjetas de Taller (`lib/taller/estilos-tarjeta.ts`, `app/taller/taller-tablero.tsx`):**
+     - Sustituir los fondos coloreados de las tarjetas en modo claro y oscuro por superficies neutras (`bg-white` / `dark:bg-[#1a1b26] border-zinc-200 dark:border-[#24283b]`).
+     - Indicar el estado mediante franja vertical izquierda de acento de 4px (`border-l-4 border-l-[#7aa2f7]` para Recibido, `border-l-4 border-l-[#e0af68]` para En Producción, `border-l-4 border-l-[#9ece6a]` para Listo).
+     - Conservar micro-animación `:active:scale-[0.97]` y botones de acción neutrales.
+  2. **TB-H1-02: Compactación Vertical en Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`):**
+     - Reducir márgenes y paddings (`p-6` a `p-4.5`, `mb-8` a `mb-5`) en el gráfico de Aging de deuda.
+     - Ajustar disposición de tarjetas de tramo a ritmo visual compacto para que la tabla de deudores sea visible en el primer viewport de monitores de 768px-826px de alto.
+  3. **TB-H1-03: Simetría y Homologación en Directorio de Clientes (`app/clientes/page.tsx`):**
+     - Homologar el estado de clientes sin órdenes a `<Badge variant="neutral">0 órdenes</Badge>` y monto numérico alineado `$0.00`, eliminando el texto huérfano en cursiva y fijando altura idéntica en todas las tarjetas de clientes.
+  4. **TB-H1-04: Paleta de Comandos Global Accesible (`components/shell/command-palette.tsx`, `components/shell/authenticated-shell.tsx`):**
+     - Conmutador global con atajo `Ctrl + K` (Windows/Linux) y `Cmd + K` (Mac), además de botón de acceso en el header móvil / sidebar.
+     - Búsqueda en tiempo real con navegación por teclado (`ArrowDown`, `ArrowUp`, `Enter`, `Escape`).
+     - Acceso instantáneo a rutas (Nueva Orden, Taller, Clientes, Cuentas por Cobrar, Tasas, Reportes, Ayuda) y cambio rápido de tema.
+     - Pruebas unitarias dedicadas en `test/command-palette.test.tsx`.
+  5. **TB-H1-05: Verificación de Calidad y Sincronización:**
+     - 100% pruebas unitarias en Vitest aprobadas.
+     - `npm run typecheck` en 0 errores.
+     - Sincronización mandatoria de manuales técnicos y de usuario.
+
+### Fase 45: Consistencia Tipográfica Universal y Vista Definitiva de Clientes con Ergonomía Móvil
+
+- **Objetivo:** Estandarizar la jerarquía tipográfica en todo el sistema, suprimir residuos técnicos de especificación `(RF-XX)` en subtítulos visibles y consolidar la Vista Dividida (Master-Detail) como el espacio de trabajo definitivo de clientes con diseño adaptativo móvil nativo.
+- **Balas Trazadoras y Alcance:**
+  1. **TB-H3-01: Calibración y Estandarización de Escala Tipográfica de KPIs (`components/ui/card.tsx`, `app/page.tsx`, `app/dashboard/dashboard-view.tsx`):**
+     - Añadir soporte de tamaño `size?: "sm" | "md"` en `KpiCard` para evitar discrepancias arbitrarias de fuentes.
+     - `size="md"` estándar: `text-2xl sm:text-3xl font-extrabold`.
+     - `size="sm"` para paneles divididos y laterales: `text-xl font-bold font-mono`.
+  2. **TB-H3-02: Erradicación Quirúrgica de Residuos Técnicos (RF-XX) en Subtítulos y Modales:**
+     - Reemplazar códigos internos de desarrollo (`RF-03`, `RF-09`, `RF-10`, `RF-11/12`, `RF-13`, `RF-14`, `RF-15`, `RF-16`) por descripciones claras y humanas en todas las páginas de la aplicación.
+  3. **TB-H3-03: Consolidación de la Vista Dividida Definitiva en Clientes con Ficha Viva Integrada (`app/clientes/clientes-directorio-view.tsx`):**
+     - Panel derecho con KPIs calibrados, pestañas de Órdenes e Historial y formulario de edición inmediata sin redirigir a `/clientes/[id]`.
+     - Acciones directas para crear orden y enlace a WhatsApp.
+  4. **TB-H3-04: Ergonomía Móvil y Responsividad Touch-Native (< 1024px):**
+     - Transición táctil fluida entre lista y ficha de detalle en pantallas de teléfono y tablet.
+     - Touch targets >= 44px, `touch-action: manipulation`, feedback `:active:scale-[0.98]` y fuentes de input de 16px.
+  5. **TB-H3-05: Verificación de Calidad DoD y Sincronización Mandatoria:**
+     - Pruebas unitarias actualizadas, 100% de tests en Vitest, compilación TypeScript sin errores y manuales actualizados.
+  6. **TB-H3-06: Retorno Contextual Inteligente en Comanda Técnica (`/comanda/[id]?volver=...`):**
+     - Propagación de origen en enlaces de comanda desde Clientes, Taller, Inicio, Dashboard y Recordatorios.
+     - Adaptación dinámica del botón de retorno (`← Volver a Clientes`, `← Volver al Taller`, etc.) con lista blanca segura.
+     - Suite unitaria en `test/comanda-vista-retorno.test.tsx` (5/5 tests).
+
+### Fase 46: Rediseño Integral de la Comanda Técnica (A4 vs Ticket 80mm, Previsualización y Ergonomía)
+
+- **Objetivo:** Transformar la comanda técnica en una herramienta operativa de alta precisión visual y física, alineada con el sistema Tokyo Night en pantalla y calibrada para impresión monocromática perfecta en hoja A4 y ticket térmico de 80mm.
+- **Balas Trazadoras y Alcance:**
+  1. **TB-CMD-01: Barra de Herramientas Canónica APSys (Tokyo Night + Button + Tabs):**
+     - Integrar botón de retorno contextual con `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
+     - Selector de formato A4 vs Ticket con `<Tabs variant="segmented" size="md">` (42px).
+     - Botón de impresión canónico `<Button variant="primary" size="md" icon={Printer}>`.
+  2. **TB-CMD-02: Previsualización de Mesa de Trabajo (Paper Elevation & Ticket 80mm Styling):**
+     - Hoja A4 con elevación visual de papel sobre tablero oscuro Tokyo Night.
+     - Formato Ticket con proporción fiel de 80mm (~320px) y tipografía monoespaciada auténtica.
+     - Transición animada suave entre formatos en pantalla.
+  3. **TB-CMD-03: Ergonomía Técnica de Producción (Matriz de Ítems, Medidas y Acabados en Alto Contraste):**
+     - Bloque superior de trazabilidad con número de orden, código de barras Code 128 y código QR vectorial.
+     - Matriz clara de trabajos a producir: servicio, cantidad, dimensiones (ancho x alto), acabados y detalles destacados.
+  4. **TB-CMD-04: Resumen Financiero con Sello de Pago y Calibración @media print Dinámica:**
+     - Resumen claro de total, abonos y saldo restante ($ / Bs con tasa BCV congelada).
+     - Sello inequívoco de "TOTALMENTE CANCELADO" cuando el saldo es $0.
+     - Inyección dinámica de `@page { size: ... }` para A4 y 80mm en `@media print`.
+  5. **TB-CMD-05: Verificación de Calidad DoD, Navegador y Sincronización Mandatoria:**
+     - Cobertura completa de tests unitarios, `typecheck`, `lint` y verificación visual con browser subagent.
+     - Sincronización de manuales técnico y de usuario.
+
+

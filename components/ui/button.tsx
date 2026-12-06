@@ -1,6 +1,6 @@
 import React, { forwardRef, type ButtonHTMLAttributes } from "react";
 import Link from "next/link";
-import { type LucideIcon } from "lucide-react";
+import { Loader2, type LucideIcon } from "lucide-react";
 
 export type ButtonVariant =
   | "primary"
@@ -13,7 +13,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const BUTTON_VARIANT_STYLES: Record<ButtonVariant, string> = {
   primary:
-    "bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm dark:border dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#f8fafc] dark:hover:bg-[#252b42]",
+    "bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm dark:border dark:border-transparent dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200",
   secondary:
     "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-[#16161e] dark:text-zinc-200 dark:hover:bg-[#1f202c]",
   outline:
@@ -25,7 +25,7 @@ const BUTTON_VARIANT_STYLES: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_SIZE_STYLES: Record<ButtonSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg gap-1.5",
+  sm: "h-8 px-3 text-xs font-semibold rounded-xl gap-1.5",
   md: "h-9 px-4 text-xs font-semibold rounded-xl gap-2",
   lg: "h-11 px-5 text-sm font-semibold rounded-xl gap-2.5",
 };
@@ -58,12 +58,38 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref,
   ) => {
-    const classes = `inline-flex items-center justify-center font-medium transition-all duration-150 touch-manipulation active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANT_STYLES[variant]} ${BUTTON_SIZE_STYLES[size]} ${className}`;
+    const classes = `inline-flex items-center justify-center font-medium transition-[transform,background-color,border-color,color,opacity] duration-150 ease-out touch-manipulation active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#16161e] disabled:pointer-events-none disabled:opacity-50 ${BUTTON_VARIANT_STYLES[variant]} ${BUTTON_SIZE_STYLES[size]} ${className}`;
 
     if (href) {
+      const esExterno = /^https?:\/\//i.test(href);
+      const dataTestId = (props as Record<string, unknown>)["data-testid"] as
+        | string
+        | undefined;
+      if (esExterno) {
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid={dataTestId}
+            aria-label={props["aria-label"]}
+            title={props.title}
+            className={classes}
+          >
+            {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
+            {children}
+          </a>
+        );
+      }
       return (
-        <Link href={href} className={classes}>
-          {Icon && <Icon className="size-4 shrink-0" />}
+        <Link
+          href={href}
+          data-testid={dataTestId}
+          aria-label={props["aria-label"]}
+          title={props.title}
+          className={classes}
+        >
+          {Icon && <Icon className="size-4 shrink-0" aria-hidden="true" />}
           {children}
         </Link>
       );
@@ -73,10 +99,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         className={classes}
         {...props}
       >
-        {Icon && <Icon className="size-4 shrink-0" />}
+        {isLoading ? (
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
+        ) : (
+          Icon && <Icon className="size-4 shrink-0" />
+        )}
         {children}
       </button>
     );

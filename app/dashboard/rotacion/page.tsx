@@ -1,5 +1,3 @@
-import { ShieldAlert } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   obtenerRangoFechasPreset,
@@ -13,6 +11,7 @@ import {
 } from "@/lib/dashboard/rotacion-servicios";
 import { obtenerUsuarioSesion } from "@/lib/supabase/auth-cache";
 import { AuthenticatedShell } from "@/components/shell/authenticated-shell";
+import { AccesoGerencialCard } from "@/components/shell/acceso-gerencial-card";
 import { RotacionServiciosView } from "./rotacion-view";
 
 export const instant = false;
@@ -63,26 +62,7 @@ export default async function RotacionServiciosPage({ searchParams }: Props) {
   if (rolUsuario !== "gerencial") {
     return (
       <AuthenticatedShell>
-        <div className="flex min-h-[60vh] items-center justify-center p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl border border-amber-200 bg-white p-8 text-center shadow-sm dark:border-amber-900/40 dark:bg-zinc-900">
-            <ShieldAlert className="mx-auto size-12 text-amber-500" />
-            <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-              Acceso Reservado a Gerencia
-            </h1>
-            <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
-              Las estadísticas de demanda, rotación de servicios y rentabilidad agregada
-              requieren rol <strong>gerencial</strong> (RF-18 / RF-19).
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/pedidos"
-                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-sm font-medium text-white transition hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-              >
-                ← Volver a Pedidos
-              </Link>
-            </div>
-          </div>
-        </div>
+        <AccesoGerencialCard descripcion="Las estadísticas de demanda, rotación de servicios y rentabilidad agregada requieren rol gerencial autorizado." />
       </AuthenticatedShell>
     );
   }
@@ -151,11 +131,9 @@ export default async function RotacionServiciosPage({ searchParams }: Props) {
     query = query.lte("creado_en", fechaHasta);
   }
 
-  const { data: pedidosRaw } = await query;
+  const { data: pedidosRaw } = await query.returns<PedidoRaw[]>();
 
-  const pedidosMapeados: PedidoRotacionInput[] = (
-    (pedidosRaw as unknown as PedidoRaw[]) ?? []
-  ).map((p) => ({
+  const pedidosMapeados: PedidoRotacionInput[] = (pedidosRaw ?? []).map((p) => ({
     id: p.id,
     anulado: Boolean(p.anulado),
     creado_en: p.creado_en,

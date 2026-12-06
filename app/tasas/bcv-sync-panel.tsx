@@ -15,6 +15,7 @@ import {
   esTasaBcvFutura,
   calcularDiferenciaDiasCaracas,
   obtenerNombreDiaSemanaCaracas,
+  formatearTasaBs,
 } from "@/lib/tasas/tasas";
 import {
   consultarTasasBcvEnVivo,
@@ -23,7 +24,9 @@ import {
 } from "./actions";
 import type { TasasBcvCompletas } from "@/lib/tasas/bcv-service";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 
 type Props = {
   tasaActualUsd?: number;
@@ -36,6 +39,7 @@ type Props = {
  */
 export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
   const router = useRouter();
+  const { toast } = useToast();
   const { refrescarTasas } = useTasas();
   const [consultando, iniciarConsulta] = useTransition();
   const [sincronizando, iniciarSync] = useTransition();
@@ -59,6 +63,11 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
       const resultado = await sincronizarTasaBcv();
       setResultadoSync(resultado);
       if (resultado.exito) {
+        toast({
+          variant: "success",
+          title: "Tasa BCV sincronizada",
+          description: resultado.mensaje,
+        });
         // Refrescar las tasas en vivo después de sincronizar
         const nuevasTasas = await consultarTasasBcvEnVivo();
         setTasasEnVivo(nuevasTasas);
@@ -89,10 +98,10 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
     <div className="space-y-4">
       {/* Encabezado del panel */}
       <div className="flex items-center gap-2">
-        <Wifi className="size-4 text-blue-500" />
-        <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
+        <Wifi aria-hidden="true" className="size-4 text-[#3b5998] dark:text-[#7aa2f7]" />
+        <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
           Sincronización BCV en Vivo
-        </h3>
+        </h2>
       </div>
       <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
         Consulta las tasas oficiales del BCV desde la API pública y aplícalas
@@ -100,11 +109,13 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
       </p>
 
       {/* Botón de consulta en vivo */}
-      <button
+      <Button
         type="button"
         onClick={handleConsultar}
         disabled={consultando || sincronizando}
-        className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-xs font-bold text-blue-800 shadow-sm transition hover:bg-blue-100 disabled:opacity-60 dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#7aa2f7] dark:hover:bg-[#252b42]"
+        variant="outline"
+        size="md"
+        className="w-full"
       >
         {consultando ? (
           <>
@@ -117,22 +128,22 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
             Consultar Tasas BCV en Vivo
           </>
         )}
-      </button>
+      </Button>
 
-      {/* Resultado de la consulta en vivo */}
+      {/* Resultado de la consulta en vivo (divisores limpios sin card-in-a-card) */}
       {tasasEnVivo && (
-        <div className="space-y-3">
+        <div className="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-[#24283b] dark:border-[#24283b]">
           {/* Tasa USD */}
           {tasaUsdEnVivo ? (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/40 dark:bg-[#16161e]">
+            <div className="flex items-center justify-between gap-3 py-3.5">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2e6237] dark:text-[#9ece6a]">
                   USD / BCV Oficial
                 </span>
-                <p className="text-lg font-black text-emerald-900 dark:text-emerald-100">
-                  Bs. {tasaUsdEnVivo.valorBs.toFixed(4)}
+                <p className="font-mono text-lg font-black tabular-nums text-zinc-900 dark:text-zinc-50">
+                  Bs. {formatearTasaBs(tasaUsdEnVivo.valorBs)}
                 </p>
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400">
+                <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
                   Actualizado:{" "}
                   {new Date(
                     tasaUsdEnVivo.fechaActualizacion,
@@ -148,11 +159,11 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
                   <span className="block text-zinc-500 dark:text-zinc-400">
                     Tu tasa actual
                   </span>
-                  <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">
-                    Bs. {tasaActualUsd.toFixed(4)}
+                  <span className="font-mono font-bold tabular-nums text-zinc-700 dark:text-zinc-300">
+                    Bs. {formatearTasaBs(tasaActualUsd)}
                   </span>
                   {Math.abs(tasaUsdEnVivo.valorBs - tasaActualUsd) > 0.01 && (
-                    <span className="mt-0.5 block font-bold text-amber-600 dark:text-amber-400">
+                    <span className="mt-0.5 block font-mono font-bold tabular-nums text-[#966b24] dark:text-[#e0af68]">
                       Δ{" "}
                       {(tasaUsdEnVivo.valorBs - tasaActualUsd) > 0 ? "+" : ""}
                       {(tasaUsdEnVivo.valorBs - tasaActualUsd).toFixed(4)}
@@ -165,16 +176,16 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
 
           {/* Tasa EUR (informativa) */}
           {tasaEurEnVivo ? (
-            <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/50 p-3 dark:border-[#24283b] dark:bg-[#16161e]">
+            <div className="flex items-center justify-between gap-3 py-3.5">
               <div>
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-[#7aa2f7]">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#3b5998] dark:text-[#7aa2f7]">
                   <Euro className="size-3" />
-                  EUR / BCV Oficial (informativa)
+                  EUR / BCV Oficial
                 </span>
-                <p className="text-lg font-black text-blue-900 dark:text-[#f8fafc]">
-                  Bs. {tasaEurEnVivo.valorBs.toFixed(4)}
+                <p className="font-mono text-lg font-black tabular-nums text-zinc-900 dark:text-zinc-50">
+                  Bs. {formatearTasaBs(tasaEurEnVivo.valorBs)}
                 </p>
-                <p className="text-[10px] text-blue-600 dark:text-[#7aa2f7]">
+                <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
                   Actualizado:{" "}
                   {new Date(
                     tasaEurEnVivo.fechaActualizacion,
@@ -185,21 +196,23 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
                   })}
                 </p>
               </div>
-              <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[9px] font-bold text-blue-700 dark:bg-blue-950/50 dark:text-[#7aa2f7]">
+              <Badge variant="info" size="sm">
                 Solo informativa
-              </span>
+              </Badge>
             </div>
           ) : null}
 
           {tasasEnVivo.error && (
-            <Alert variant="warning">
-              {tasasEnVivo.error}
-            </Alert>
+            <div className="py-3">
+              <Alert variant="warning">
+                {tasasEnVivo.error}
+              </Alert>
+            </div>
           )}
 
           {/* Botón para aplicar la tasa USD como vigencia */}
           {tasaUsdEnVivo && (
-            <div className="space-y-2 pt-1">
+            <div className="space-y-2 pt-3.5">
               <Button
                 type="button"
                 onClick={handleSincronizar}
@@ -220,12 +233,12 @@ export function BcvSyncPanel({ tasaActualUsd, tasasIniciales }: Props) {
                 ) : esFutura ? (
                   <>
                     <Clock className="size-4" />
-                    <span>Programar Bs. {tasaUsdEnVivo.valorBs.toFixed(4)} para {nombreDiaFuturo} (Día Hábil)</span>
+                    <span>Programar Bs. {formatearTasaBs(tasaUsdEnVivo.valorBs)} para {nombreDiaFuturo} (Día Hábil)</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="size-4" />
-                    <span>Aplicar Bs. {tasaUsdEnVivo.valorBs.toFixed(4)} como Tasa Vigente de Hoy</span>
+                    <span>Aplicar Bs. {formatearTasaBs(tasaUsdEnVivo.valorBs)} como Tasa Vigente de Hoy</span>
                   </>
                 )}
               </Button>

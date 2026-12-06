@@ -190,39 +190,42 @@ export async function crearPedido(
     };
   }
 
-  // Obtener número de orden secuencial sin huecos (RF-05 / T-010)
-  const { data: numeroRpc } = await supabase.rpc("siguiente_numero_orden");
+  // 1. Invocación transaccional atómica en PostgreSQL (H-1 / Migración 0007)
+  // Reemplaza inserciones secuenciales fragmentadas por una sola transacción ACID nativa con rollback automático.
+  const payloadItems = datosPedido.items.map((item) => ({
+    servicio_id: item.servicio_id,
+    descripcion: item.descripcion || null,
+    dimensiones: item.dimensiones || null,
+    acabados: item.acabados || null,
+    cantidad: item.cantidad,
+    precio_usd: item.precio_usd,
+  }));
 
-  let siguienteNumero = numeroRpc ? Number(numeroRpc) : null;
-  if (!siguienteNumero) {
-    const { data: ultimoPedido } = await supabase
-      .from("pedidos")
-      .select("numero_orden")
-      .order("numero_orden", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+  const payloadAbono = datosCobranza.tieneAbono
+    ? {
+        monto: datosCobranza.monto,
+        moneda: datosCobranza.moneda,
+        referencia: datosCobranza.referencia || null,
+      }
+    : null;
 
-    siguienteNumero = (ultimoPedido?.numero_orden ?? 1000) + 1;
-  }
+  const { data: resultadoRpc, error: errorRpc } = await supabase.rpc(
+    "crear_pedido_transaccional",
+    {
+      p_cliente_id: datosPedido.cliente_id,
+      p_total_usd: datosPedido.total_usd,
+      p_tasa_id: tasaParaPedido.id,
+      p_notas: datosPedido.notas || null,
+      p_items: payloadItems,
+      p_abono: payloadAbono,
+    },
+  );
 
-  // 1. Insertar cabecera de pedido (estado inicial 'recibido' y marcas limpias)
-  const { data: pedidoCreado, error: errorPedido } = await supabase
-    .from("pedidos")
-    .insert({
-      cliente_id: datosPedido.cliente_id,
-      numero_orden: siguienteNumero,
-      total_usd: datosPedido.total_usd,
-      tasa_id: tasaParaPedido.id,
-      notas: datosPedido.notas,
-      estado: "recibido",
-    })
-    .select("id, numero_orden, estado, creado_en")
-    .single();
-
-  if (errorPedido || !pedidoCreado) {
+  if (errorRpc || !resultadoRpc) {
     return {
       errores: {
         general:
+          errorRpc?.message ||
           "No se pudo registrar la orden del pedido. Intenta nuevamente.",
       },
       valores: {
@@ -234,74 +237,6 @@ export async function crearPedido(
         abono_referencia: abonoReferenciaRaw,
       },
     };
-  }
-
-  // 2. Insertar renglones de pedido_items
-  const renglones = datosPedido.items.map((item) => ({
-    pedido_id: pedidoCreado.id,
-    servicio_id: item.servicio_id,
-    descripcion: item.descripcion,
-    dimensiones: item.dimensiones,
-    acabados: item.acabados,
-    cantidad: item.cantidad,
-    precio_usd: item.precio_usd,
-  }));
-
-  const { error: errorItems } = await supabase
-    .from("pedido_items")
-    .insert(renglones);
-
-  if (errorItems) {
-    // Reversión: limpiar cabecera creada
-    await supabase.from("pedidos").delete().eq("id", pedidoCreado.id);
-    return {
-      errores: {
-        general:
-          "Ocurrió un error al guardar los ítems del pedido. Se canceló la creación.",
-      },
-      valores: {
-        cliente_id,
-        notas,
-        items: itemsParsed,
-        abono_monto: abonoMonto,
-        abono_moneda: abonoMoneda,
-        abono_referencia: abonoReferenciaRaw,
-      },
-    };
-  }
-
-  // 3. Insertar abono inicial en `pagos` si aplica (RF-02)
-  if (datosCobranza.tieneAbono) {
-    const { error: errorPago } = await supabase.from("pagos").insert({
-      pedido_id: pedidoCreado.id,
-      monto: datosCobranza.monto,
-      moneda: datosCobranza.moneda,
-      referencia: datosCobranza.referencia,
-      tasa_id: tasaParaPedido.id,
-    });
-
-    if (errorPago) {
-      // Reversión: limpiar ítems y pedido
-      await supabase
-        .from("pedido_items")
-        .delete()
-        .eq("pedido_id", pedidoCreado.id);
-      await supabase.from("pedidos").delete().eq("id", pedidoCreado.id);
-      return {
-        errores: {
-          general:
-            "Ocurrió un error al registrar el abono inicial. Se canceló la creación del pedido.",
-        },
-        valores: {
-          cliente_id,
-          notas,
-          items: itemsParsed,
-          abono_monto: abonoMonto,
-          abono_moneda: abonoMoneda,
-          abono_referencia: abonoReferenciaRaw,
-        },
-      };
-    }
   }
 
   revalidatePath("/pedidos");
@@ -338,6 +273,18 @@ export async function cambiarEstadoPedido(
 
   const rol = perfil?.rol ?? "operativo";
 
+  type PedidoEstadoCambioQuery = {
+    id: string;
+    cliente_id: string;
+    estado: EstadoPedido;
+    listo_en: string | null;
+    entregado_en: string | null;
+    anulado: boolean;
+    total_usd: number;
+    tasas_cambio: { valor_bs_por_usd: number } | null;
+    pagos: Array<{ monto: number; moneda: string }>;
+  };
+
   // Consultar estado actual del pedido con datos de cobranza si pasa a entregado
   const { data: pedido, error: errorPedido } = await supabase
     .from("pedidos")
@@ -353,7 +300,8 @@ export async function cambiarEstadoPedido(
       pagos ( monto, moneda )
     `)
     .eq("id", pedidoId)
-    .maybeSingle();
+    .maybeSingle()
+    .returns<PedidoEstadoCambioQuery>();
 
   if (errorPedido || !pedido) {
     return { ok: false, error: "El pedido solicitado no existe." };
@@ -362,13 +310,8 @@ export async function cambiarEstadoPedido(
   // Calcular saldo pendiente si se intenta entregar
   let saldoPendienteUsd: number | undefined = undefined;
   if (nuevoEstado === "entregado") {
-    const tasaObj = pedido.tasas_cambio as { valor_bs_por_usd?: number | string } | null;
-    const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-    const listaPagos =
-      (pedido.pagos as unknown as Array<{
-        monto: number | string;
-        moneda: string;
-      }>) ?? [];
+    const tasaValor = Number(pedido.tasas_cambio?.valor_bs_por_usd) || 40.0;
+    const listaPagos = pedido.pagos ?? [];
 
     const totalPagadoUsd = listaPagos.reduce((acc, pago) => {
       const monto = Number(pago.monto) || 0;
@@ -382,7 +325,7 @@ export async function cambiarEstadoPedido(
 
   // Validar transición con la máquina de estados
   const validacion = validarCambioEstado({
-    estadoActual: pedido.estado as EstadoPedido,
+    estadoActual: pedido.estado,
     nuevoEstado,
     rolUsuario: rol,
     motivoCancelacion,
@@ -476,99 +419,31 @@ export async function cobrarYEntregarPedido(
     return { ok: false, error: "El monto a cobrar debe ser un número mayor a 0." };
   }
 
-  // 1. Obtener pedido y pagos existentes
-  const { data: pedido, error: errorPedido } = await supabase
-    .from("pedidos")
-    .select(`
-      id,
-      cliente_id,
-      estado,
-      listo_en,
-      entregado_en,
-      anulado,
-      total_usd,
-      tasa_id,
-      tasas_cambio ( valor_bs_por_usd ),
-      pagos ( monto, moneda )
-    `)
-    .eq("id", pedidoId)
-    .maybeSingle();
+  // Invocación transaccional atómica en PostgreSQL con bloqueo pesimista FOR UPDATE (H-2 / Migración 0007)
+  // Previene duplicación de cobro por clics dobles o peticiones simultáneas en mostrador/taller.
+  const { data: resultadoRpc, error: errorRpc } = await supabase.rpc(
+    "cobrar_y_entregar_transaccional",
+    {
+      p_pedido_id: pedidoId,
+      p_monto: datosPago.monto,
+      p_moneda: datosPago.moneda,
+      p_referencia: datosPago.referencia?.trim() || "Cobro al entregar en taller",
+    },
+  );
 
-  if (errorPedido || !pedido) {
-    return { ok: false, error: "El pedido solicitado no existe." };
-  }
-
-  if (pedido.anulado || pedido.estado === "cancelado") {
-    return { ok: false, error: "No se puede cobrar un pedido cancelado o anulado." };
-  }
-
-  const tasaObj = pedido.tasas_cambio as { valor_bs_por_usd?: number | string } | null;
-  const tasaValor = Number(tasaObj?.valor_bs_por_usd) || 40.0;
-  const listaPagos =
-    (pedido.pagos as unknown as Array<{
-      monto: number | string;
-      moneda: string;
-    }>) ?? [];
-
-  const totalPagadoUsd = listaPagos.reduce((acc, pago) => {
-    const monto = Number(pago.monto) || 0;
-    if (pago.moneda === "USD") return acc + monto;
-    return acc + (tasaValor > 0 ? monto / tasaValor : 0);
-  }, 0);
-
-  const totalUsd = Number(pedido.total_usd) || 0;
-  const saldoActualUsd = Math.max(0, Math.round((totalUsd - totalPagadoUsd) * 100) / 100);
-
-  // Calcular valor abonado en USD
-  const abonoUsd =
-    datosPago.moneda === "USD"
-      ? datosPago.monto
-      : tasaValor > 0
-        ? datosPago.monto / tasaValor
-        : 0;
-
-  // Tolerancia de 1 centavo para redondeos monetarios
-  const nuevoSaldoUsd = saldoActualUsd - abonoUsd;
-  if (nuevoSaldoUsd > 0.01) {
+  if (errorRpc) {
     return {
       ok: false,
-      error: `El monto ingresado ($${abonoUsd.toFixed(2)}) no cubre la totalidad del saldo pendiente ($${saldoActualUsd.toFixed(2)}).`,
+      error: errorRpc.message || "Ocurrió un error al procesar el cobro y entrega.",
     };
   }
 
-  // 2. Insertar el pago
-  const { error: errorPago } = await supabase.from("pagos").insert({
-    pedido_id: pedidoId,
-    monto: datosPago.monto,
-    moneda: datosPago.moneda,
-    referencia: datosPago.referencia?.trim() || "Cobro al entregar en taller",
-    tasa_id: pedido.tasa_id || null,
-  });
-
-  if (errorPago) {
-    return {
-      ok: false,
-      error: "Ocurrió un error al registrar el pago del pedido.",
-    };
-  }
-
-  // 3. Marcar pedido como entregado
-  const ahora = new Date().toISOString();
-  const { error: errorUpdate } = await supabase
-    .from("pedidos")
-    .update({
-      estado: "entregado",
-      entregado_en: ahora,
-      listo_en: pedido.listo_en || ahora,
-    })
-    .eq("id", pedidoId);
-
-  if (errorUpdate) {
-    return {
-      ok: false,
-      error: "El pago fue registrado pero ocurrió un error al actualizar el estado a entregado.",
-    };
-  }
+  const payload = resultadoRpc as {
+    ok?: boolean;
+    cliente_id?: string;
+    ya_entregado?: boolean;
+    mensaje?: string;
+  } | null;
 
   revalidatePath("/pedidos");
   revalidatePath("/taller");
@@ -576,9 +451,129 @@ export async function cobrarYEntregarPedido(
   revalidatePath("/dashboard");
   revalidatePath("/cuentas-por-cobrar");
   revalidatePath("/clientes");
-  if (pedido.cliente_id) {
-    revalidatePath(`/clientes/${pedido.cliente_id}`);
+  if (payload?.cliente_id) {
+    revalidatePath(`/clientes/${payload.cliente_id}`);
   }
+
+  return { ok: true };
+}
+
+/**
+ * Registra un abono parcial o liquidación total sobre un pedido activo sin forzar cambio de estado (RF-02).
+ * Reutilizado desde la Ficha Viva de `/pedidos` y el panel inspector de `/cuentas-por-cobrar`.
+ */
+export async function registrarAbonoPedido(
+  pedidoId: string,
+  datosPago: {
+    monto: number;
+    moneda: "USD" | "Bs";
+    referencia?: string | null;
+  },
+): Promise<{ ok: boolean; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false, error: "Sesión no autenticada." };
+  }
+
+  if (
+    !pedidoId ||
+    typeof datosPago.monto !== "number" ||
+    isNaN(datosPago.monto) ||
+    datosPago.monto <= 0
+  ) {
+    return {
+      ok: false,
+      error: "El monto del abono debe ser un número mayor a 0.",
+    };
+  }
+
+  if (datosPago.moneda !== "USD" && datosPago.moneda !== "Bs") {
+    return { ok: false, error: "La moneda debe ser USD o Bs." };
+  }
+
+  const { data: pedido, error: errPedido } = await supabase
+    .from("pedidos")
+    .select(
+      "id, cliente_id, total_usd, tasa_id, anulado, estado, tasas_cambio(valor_bs_por_usd), pagos(monto, moneda)",
+    )
+    .eq("id", pedidoId)
+    .maybeSingle();
+
+  if (errPedido || !pedido) {
+    return { ok: false, error: "No se encontró la orden solicitada." };
+  }
+
+  if (pedido.anulado || pedido.estado === "cancelado") {
+    return {
+      ok: false,
+      error: "No se pueden registrar pagos en una orden anulada o cancelada.",
+    };
+  }
+
+  const tasaRel = Array.isArray(pedido.tasas_cambio)
+    ? pedido.tasas_cambio[0]
+    : pedido.tasas_cambio;
+  let tasaId = pedido.tasa_id as string | null;
+  let tasaValor = Number(tasaRel?.valor_bs_por_usd) || 0;
+
+  if (!tasaId || tasaValor <= 0) {
+    const vigente = await obtenerTasaVigente(supabase);
+    tasaId = tasaId ?? vigente.id;
+    tasaValor = tasaValor > 0 ? tasaValor : vigente.valor_bs_por_usd;
+  }
+
+  if (!tasaId) {
+    return {
+      ok: false,
+      error: "No existe una tasa de cambio registrada para asociar el pago.",
+    };
+  }
+
+  const pagosPrevios = Array.isArray(pedido.pagos) ? pedido.pagos : [];
+  const pagadoUsd = pagosPrevios.reduce((acc, p) => {
+    const m = Number(p.monto) || 0;
+    return p.moneda === "USD" ? acc + m : acc + m / tasaValor;
+  }, 0);
+
+  const totalUsd = Number(pedido.total_usd) || 0;
+  const saldoUsd = Math.max(0, Math.round((totalUsd - pagadoUsd) * 100) / 100);
+  const abonoUsd =
+    datosPago.moneda === "USD"
+      ? datosPago.monto
+      : datosPago.monto / tasaValor;
+
+  if (abonoUsd > saldoUsd + 0.02) {
+    return {
+      ok: false,
+      error: `El abono excede el saldo pendiente actual ($${saldoUsd.toFixed(2)} USD).`,
+    };
+  }
+
+  const { error: errInsert } = await supabase.from("pagos").insert({
+    pedido_id: pedidoId,
+    monto: Math.round(datosPago.monto * 100) / 100,
+    moneda: datosPago.moneda,
+    referencia: datosPago.referencia?.trim() || "Abono registrado",
+    tasa_id: tasaId,
+  });
+
+  if (errInsert) {
+    return {
+      ok: false,
+      error: "No se pudo guardar el abono. Intenta nuevamente.",
+    };
+  }
+
+  revalidatePath("/pedidos");
+  revalidatePath("/taller");
+  revalidatePath("/cuentas-por-cobrar");
+  revalidatePath("/dashboard");
+  revalidatePath("/clientes");
+  revalidatePath(`/comanda/${pedidoId}`);
 
   return { ok: true };
 }
@@ -678,7 +673,9 @@ export async function anularPedidoConAuditoria(
  * Consulta la traza histórica de auditoría para un pedido (RF-16 / T-024).
  * Solo usuarios gerenciales tienen acceso de lectura (RLS: auditoria_lectura_gerencial).
  */
-export async function consultarAuditoriaPedido(pedidoId: string) {
+export async function consultarAuditoriaPedido(
+  pedidoId: string,
+): Promise<import("@/types/database").AuditoriaRow[]> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -696,7 +693,8 @@ export async function consultarAuditoriaPedido(pedidoId: string) {
     )
     .eq("entidad", "pedido")
     .eq("entidad_id", pedidoId)
-    .order("fecha", { ascending: false });
+    .order("fecha", { ascending: false })
+    .returns<import("@/types/database").AuditoriaRow[]>();
 
   return data ?? [];
 }

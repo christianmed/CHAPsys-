@@ -8,9 +8,12 @@ import {
   Info,
   LoaderCircle,
   Search,
-  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Alert } from "@/components/ui/alert";
 import {
   extraerNumeroOrdenDeLecturaCamara,
   FORMATOS_BARCODE_DETECTOR,
@@ -33,6 +36,9 @@ interface BarcodeDetectorInstance {
 }
 
 declare global {
+  interface MediaTrackConstraintSet {
+    torch?: boolean;
+  }
   interface Window {
     BarcodeDetector?: {
       new (options?: { formats: readonly string[] }): BarcodeDetectorInstance;
@@ -182,7 +188,7 @@ export function CamaraEscanerModal({
 
     try {
       const nuevoEstado = !antorchaActiva;
-      await (track as unknown as { applyConstraints: (c: unknown) => Promise<void> }).applyConstraints({
+      await track.applyConstraints({
         advanced: [{ torch: nuevoEstado }],
       });
       setAntorchaActiva(nuevoEstado);
@@ -201,46 +207,32 @@ export function CamaraEscanerModal({
     }
   };
 
-  if (!abierto) return null;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-escaner"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    <Modal
+      isOpen={abierto}
+      onClose={handleCerrar}
+      maxWidth="lg"
+      title={
+        <span className="flex items-center gap-2">
+          <Camera className="size-4 text-[#3b5998] dark:text-[#7aa2f7]" />
+          <span>Escanear Comanda con Cámara</span>
+        </span>
+      }
+      description="Apunta la cámara al código de barras Code 39 o código QR de la comanda impresa."
     >
-      <div className="relative flex w-full max-w-lg flex-col overflow-hidden rounded-3xl bg-zinc-900 shadow-2xl border border-zinc-800 text-white">
-        {/* Cabecera del modal */}
-        <div className="flex items-center justify-between border-b border-zinc-800 p-4">
-          <div className="flex items-center gap-2">
-            <Camera className="size-5 text-amber-500" />
-            <h2 id="titulo-escaner" className="text-base font-bold">
-              Escanear Comanda con Cámara
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={handleCerrar}
-            aria-label="Cerrar escáner"
-            className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
-
+      <div className="space-y-4">
         {/* Visor de cámara */}
-        <div className="relative aspect-[4/3] w-full bg-black flex items-center justify-center overflow-hidden">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950 flex items-center justify-center dark:border-[#24283b]">
           {iniciando && (
             <div className="flex flex-col items-center gap-2 text-zinc-400">
-              <LoaderCircle className="size-8 animate-spin text-amber-500" />
+              <LoaderCircle className="size-8 animate-spin text-[#7aa2f7]" />
               <p className="text-xs">Iniciando cámara trasera...</p>
             </div>
           )}
 
           {errorCamara && (
-            <div className="p-6 text-center text-xs text-red-300">
-              <AlertCircle className="mx-auto mb-2 size-8 text-red-400" />
+            <div className="p-6 text-center text-xs text-rose-300">
+              <AlertCircle className="mx-auto mb-2 size-8 text-rose-400" />
               <p className="font-semibold">{errorCamara}</p>
             </div>
           )}
@@ -261,7 +253,7 @@ export function CamaraEscanerModal({
                 className={`size-56 sm:size-64 rounded-2xl border-2 transition-colors ${
                   codigoDetectado
                     ? "border-emerald-500 bg-emerald-500/20"
-                    : "border-amber-400 border-dashed"
+                    : "border-[#e0af68] border-dashed"
                 }`}
               >
                 <div className="relative size-full">
@@ -289,8 +281,8 @@ export function CamaraEscanerModal({
               aria-label={antorchaActiva ? "Apagar linterna" : "Encender linterna"}
               className={`absolute bottom-4 right-4 rounded-xl p-2.5 backdrop-blur-md transition ${
                 antorchaActiva
-                  ? "bg-amber-500 text-black shadow-lg"
-                  : "bg-black/60 text-white hover:bg-black/80"
+                  ? "bg-[#e0af68] text-[#16161e] shadow-lg"
+                  : "bg-zinc-950/70 text-white hover:bg-zinc-900"
               }`}
             >
               <Flashlight className="size-5" />
@@ -298,41 +290,29 @@ export function CamaraEscanerModal({
           )}
         </div>
 
-        {/* Información y Fallback para navegadores sin BarcodeDetector */}
-        <div className="p-4 space-y-3 bg-zinc-900 border-t border-zinc-800">
-          {!soportaBarcodeDetector && (
-            <p className="flex items-center gap-1.5 text-[11px] text-amber-300">
-              <Info className="size-3.5 shrink-0 text-amber-300" />
-              <span>
-                Su navegador actual no cuenta con BarcodeDetector activo. Puede escribir el número o usar el lector USB a continuación:
-              </span>
-            </p>
-          )}
+        {/* Fallback para navegadores sin BarcodeDetector */}
+        {!soportaBarcodeDetector && (
+          <Alert variant="warning" icon={Info}>
+            Su navegador actual no cuenta con BarcodeDetector activo. Puede escribir el número o usar el lector USB a continuación.
+          </Alert>
+        )}
 
-          {/* Input manual rápido como fallback */}
-          <form onSubmit={handleManualSubmit} className="flex gap-2">
-            <input
+        <form onSubmit={handleManualSubmit} className="flex gap-2">
+          <div className="flex-1 min-w-0">
+            <Input
               type="search"
               value={inputManual}
               onChange={(e) => setInputManual(e.target.value)}
               placeholder="Escribir # orden (ej. 42 o ORD-0042)"
               aria-label="Número de orden manual"
-              className="h-10 flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-xs text-white placeholder-zinc-500 focus:border-amber-500 focus:outline-none"
+              sizeVariant="md"
             />
-            <button
-              type="submit"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-amber-600 px-4 text-xs font-bold text-white hover:bg-amber-500 active:scale-95"
-            >
-              <Search className="size-3.5" />
-              Filtrar
-            </button>
-          </form>
-
-          <p className="text-center text-[11px] text-zinc-500">
-            Apunta la cámara al código de barras Code 39 o código QR de la comanda impresa.
-          </p>
-        </div>
+          </div>
+          <Button type="submit" variant="primary" size="md" icon={Search}>
+            Filtrar
+          </Button>
+        </form>
       </div>
-    </div>
+    </Modal>
   );
 }

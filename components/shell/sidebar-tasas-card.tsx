@@ -116,40 +116,31 @@ export function SidebarTasasCard({
   );
 
   return (
-    <div className="mx-3 mt-3">
-      <div className="rounded-2xl border border-zinc-200/90 bg-gradient-to-b from-white to-zinc-50/80 p-2.5 text-xs shadow-sm transition hover:border-zinc-300 dark:border-[#24283b] dark:from-[#1a1b26] dark:to-[#1a1b26] dark:hover:border-[#2f3654]">
-        {/* =====================================================================
-            1. ENCABEZADO DE LA TARJETA
-            ===================================================================== */}
-        <div className="mb-2.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+    <div className="mx-3 mt-2.5">
+      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white text-xs shadow-2xs dark:border-[#24283b] dark:bg-[#1a1b26]">
+        {/* 1. ENCABEZADO DE LA TARJETA */}
+        <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:border-[#24283b] dark:text-zinc-500">
           <span>Tasas Referenciales BCV</span>
 
           <Link
             href="/tasas"
-            className="text-[9px] font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+            className="text-[10px] font-semibold text-[#4f8a5a] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] rounded dark:text-[#9ece6a]"
           >
             Ajustar
           </Link>
         </div>
 
-        <div className="space-y-2">
-          {/* =====================================================================
-              2. ACORDEÓN 1: HOY
-                 - Borde verde (border-emerald-500/40)
-                 - Fondo Tokyo Night surface (#1f202c)
-                 - Circulito verde encendido
-                 - Texto: "Hoy, DD/MM/AAAA"
-                 - Estado persistente al navegar entre vistas
-              ===================================================================== */}
-          <div className="overflow-hidden rounded-xl border border-emerald-500/40 bg-white/90 shadow-xs transition-colors dark:border-emerald-600/40 dark:bg-[#1f202c]">
+        <div className="divide-y divide-zinc-100 dark:divide-[#24283b]">
+          {/* 2. ACORDEÓN 1: HOY (superficie neutra sin cajas anidadas) */}
+          <div>
             <button
               type="button"
               onClick={toggleAcordeonHoy}
               aria-expanded={acordeonHoyAbierto}
-              className="flex w-full items-center justify-between p-2.5 text-left transition hover:bg-zinc-50 dark:hover:bg-[#252b42]"
+              className="flex w-full items-center justify-between px-3 py-2 text-left transition-colors hover:bg-zinc-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7aa2f7] dark:hover:bg-[#1f202c]"
             >
               <div className="flex items-center gap-2">
-                <span className="size-2 rounded-full bg-emerald-500 shadow-xs" />
+                <span className="size-2 rounded-full bg-emerald-500" />
                 <span className="text-[11px] font-bold text-zinc-800 dark:text-zinc-200">
                   {fechaTextoHoy}
                 </span>
@@ -163,7 +154,7 @@ export function SidebarTasasCard({
             </button>
 
             {acordeonHoyAbierto && (
-              <div className="space-y-1.5 border-t border-zinc-100 px-2.5 pt-2.5 pb-2.5 animate-in slide-in-from-top-1 duration-150 dark:border-[#24283b]">
+              <div className="apsys-accordion-in divide-y divide-zinc-100/80 border-t border-zinc-100 bg-zinc-50/50 px-3 py-1 dark:divide-[#24283b]/70 dark:border-[#24283b] dark:bg-[#16161e]/60">
                 <RenglonTasa
                   divisa="USD"
                   valor={tasaHoy}
@@ -174,37 +165,24 @@ export function SidebarTasasCard({
                 <RenglonTasa
                   divisa="EUR"
                   valor={tasaEurHoy}
-                  variante="indigo"
+                  variante="blue"
                   icono={<Euro className="size-3.5" />}
                 />
               </div>
             )}
           </div>
 
-          {/* =====================================================================
-              3. ACORDEÓN 2: MAÑANA
-                 - Borde naranja/ámbar (border-amber-500/50)
-                 - Fondo Tokyo Night surface (#1f202c)
-                 - Circulito encendido (si hay tasa) u opaco (si está pendiente)
-                 - Estado persistente al navegar entre vistas
-              ===================================================================== */}
-          <div
-            className={`overflow-hidden rounded-xl border transition-colors shadow-xs ${
-              hayTasaManana
-                ? "border-amber-500/50 dark:border-amber-600/50"
-                : "border-zinc-300/80 dark:border-[#24283b]"
-            } bg-white/90 dark:bg-[#1f202c]`}
-          >
+          {/* 3. ACORDEÓN 2: MAÑANA */}
+          <div>
             <button
               type="button"
               onClick={toggleAcordeonManana}
               aria-expanded={acordeonMananaAbierto}
-              className="flex w-full items-center justify-between p-2.5 text-left transition hover:bg-zinc-50 dark:hover:bg-[#252b42]"
+              className="flex w-full items-center justify-between px-3 py-2 text-left transition-colors hover:bg-zinc-50 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7aa2f7] dark:hover:bg-[#1f202c]"
             >
               <div className="flex items-center gap-2">
-                {/* Circulito: ámbar encendido si hay tasa, o gris opaco si está pendiente */}
                 {hayTasaManana ? (
-                  <span className="size-2 rounded-full bg-amber-500 shadow-xs animate-pulse" />
+                  <span className="size-2 rounded-full bg-amber-500" />
                 ) : (
                   <span className="size-2 rounded-full bg-zinc-400/80 dark:bg-zinc-600" />
                 )}
@@ -227,9 +205,8 @@ export function SidebarTasasCard({
               />
             </button>
 
-            {/* Contenido desplegable con espaciado pt-2.5 */}
             {acordeonMananaAbierto && (
-              <div className="space-y-1.5 border-t border-zinc-100 px-2.5 pt-2.5 pb-2.5 animate-in slide-in-from-top-1 duration-150 dark:border-[#24283b]">
+              <div className="apsys-accordion-in divide-y divide-zinc-100/80 border-t border-zinc-100 bg-zinc-50/50 px-3 py-1 dark:divide-[#24283b]/70 dark:border-[#24283b] dark:bg-[#16161e]/60">
                 <RenglonTasa
                   divisa="USD"
                   valor={tasaSiguiente}
@@ -240,12 +217,12 @@ export function SidebarTasasCard({
                 <RenglonTasa
                   divisa="EUR"
                   valor={tasaEurSiguiente}
-                  variante={hayTasaManana ? "indigo" : "muted"}
+                  variante={hayTasaManana ? "blue" : "muted"}
                   icono={<Euro className="size-3.5" />}
                 />
 
                 {!hayTasaManana && (
-                  <p className="pt-1 text-center text-[9px] italic text-zinc-400 dark:text-zinc-500">
+                  <p className="py-1 text-center text-[9px] italic text-zinc-400 dark:text-zinc-500">
                     Tasa oficial aún no emitida por el BCV
                   </p>
                 )}
@@ -258,7 +235,7 @@ export function SidebarTasasCard({
   );
 }
 
-/** Componente de renglón individual de divisa */
+/** Componente de renglón individual de divisa con cromo neutro y acento semántico en dato/icono */
 function RenglonTasa({
   divisa,
   valor,
@@ -267,50 +244,40 @@ function RenglonTasa({
 }: {
   divisa: "USD" | "EUR";
   valor?: number;
-  variante: "emerald" | "indigo" | "amber" | "muted";
+  variante: "emerald" | "blue" | "amber" | "muted";
   icono: React.ReactNode;
 }) {
   const estilos = {
     emerald: {
-      contenedor:
-        "border-emerald-200/90 bg-emerald-50/80 dark:border-emerald-900/60 dark:bg-emerald-950/30",
-      etiqueta: "text-emerald-800 dark:text-emerald-300",
-      icono: "text-emerald-600 dark:text-emerald-400",
-      valor: "text-emerald-950 dark:text-emerald-100",
+      icono: "text-[#4f8a5a] dark:text-[#9ece6a]",
+      etiqueta: "text-zinc-700 dark:text-zinc-300",
+      valor: "text-zinc-900 dark:text-[#f8fafc]",
     },
-    indigo: {
-      contenedor:
-        "border-indigo-200/90 bg-indigo-50/80 dark:border-indigo-900/60 dark:bg-indigo-950/30",
-      etiqueta: "text-indigo-800 dark:text-indigo-300",
-      icono: "text-indigo-600 dark:text-indigo-400",
-      valor: "text-indigo-950 dark:text-indigo-100",
+    blue: {
+      icono: "text-[#5a82d6] dark:text-[#7aa2f7]",
+      etiqueta: "text-zinc-700 dark:text-zinc-300",
+      valor: "text-zinc-900 dark:text-[#f8fafc]",
     },
     amber: {
-      contenedor:
-        "border-amber-200/90 bg-amber-50/80 dark:border-amber-900/60 dark:bg-amber-950/30",
-      etiqueta: "text-amber-800 dark:text-amber-300",
-      icono: "text-amber-600 dark:text-amber-400",
-      valor: "text-amber-950 dark:text-amber-100",
+      icono: "text-[#cf9b4e] dark:text-[#e0af68]",
+      etiqueta: "text-zinc-700 dark:text-zinc-300",
+      valor: "text-zinc-900 dark:text-[#f8fafc]",
     },
     muted: {
-      contenedor:
-        "border-zinc-200/80 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-800/30",
-      etiqueta: "text-zinc-500 dark:text-zinc-400",
       icono: "text-zinc-400 dark:text-zinc-500",
+      etiqueta: "text-zinc-400 dark:text-zinc-500",
       valor: "text-zinc-400 dark:text-zinc-500",
     },
   }[variante];
 
   return (
-    <div
-      className={`flex items-center justify-between rounded-xl border px-2.5 py-1.5 transition-colors ${estilos.contenedor}`}
-    >
-      <div className={`flex items-center gap-1.5 text-xs font-bold ${estilos.etiqueta}`}>
+    <div className="flex items-center justify-between py-1.5">
+      <div className={`flex items-center gap-1.5 text-xs font-semibold ${estilos.etiqueta}`}>
         <span className={estilos.icono}>{icono}</span>
         <span>{divisa}</span>
       </div>
 
-      <span className={`font-mono text-xs font-black ${estilos.valor}`}>
+      <span className={`font-mono text-xs font-bold tabular-nums ${estilos.valor}`}>
         {typeof valor === "number" && !isNaN(valor) && valor > 0
           ? `Bs. ${valor.toFixed(2)}`
           : "Bs. —"}

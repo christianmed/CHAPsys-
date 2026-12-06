@@ -447,5 +447,194 @@
   - [x] Alinear suite E2E automatizada (`e2e/flujo-critico-taller.spec.ts`) con la nomenclatura y estructura canónica del taller y los componentes canónicos.
   - [x] Cobertura validada: Nueva Orden -> Comanda Técnica -> Tablero Taller Kanban -> Cobro/Entrega con Modal -> Cuentas por Cobrar -> Dashboard Gerencial.
 
+- [x] **Fase 43: Horizonte 1 — Ergonomía de Pantallas Operativas, Taller Status-Stripe y Command Palette**
+  - [x] **TB-H1-01: Status Stripe en Tablero de Taller (`lib/taller/estilos-tarjeta.ts`, `app/taller/taller-tablero.tsx`)**
+    - [x] Actualizar `lib/taller/estilos-tarjeta.ts`: sustituir fondos coloreados por superficie neutra compartida (`bg-white dark:bg-[#1a1b26] border border-zinc-200 dark:border-[#24283b]`) con franja izquierda de 4px (`border-l-4 border-l-[#7aa2f7]`, `border-l-[#e0af68]`, `border-l-[#9ece6a]`).
+    - [x] Actualizar badges y botones para conservar alto contraste y micro-escalado `:active:scale-[0.97]`.
+    - [x] Escribir/actualizar test en `test/taller-tarjetas-estado.test.tsx`.
+  - [x] **TB-H1-02: Compactación Vertical en Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`)**
+    - [x] Compactar padding y márgenes en tarjeta de Aging (`p-4 sm:p-5`, `mb-5`).
+    - [x] Reducir altura del selector de tramos para acercar la tabla al primer viewport (768px-826px de alto).
+    - [x] Verificar legibilidad de cifras y barras de progreso.
+  - [x] **TB-H1-03: Simetría en Directorio de Clientes (`app/clientes/page.tsx`)**
+    - [x] Reemplazar el texto huérfano "Sin órdenes" por `<Badge variant="neutral">0 órdenes</Badge>` y monto monetario alineado `$0.00`.
+    - [x] Garantizar altura de tarjeta uniforme en cuadrículas de clientes.
+  - [x] **TB-H1-04: Paleta de Comandos Global Accesible (`components/shell/command-palette.tsx`, `components/shell/authenticated-shell.tsx`)**
+    - [x] Escribir prueba unitaria TDD en `test/command-palette.test.tsx` (atajo `Ctrl+K`/`Cmd+K`, filtrado en memoria, selección con Enter, cierre con Esc).
+    - [x] Crear componente `CommandPalette` en `components/shell/command-palette.tsx` con soporte de teclado, búsqueda y lista de accesos rápidos.
+    - [x] Integrar `CommandPalette` en `components/shell/authenticated-shell.tsx` y botón de acceso rápido visual en Sidebar / Header móvil.
+  - [x] **TB-H1-05: Verificación de Calidad y Sincronización Mandatoria**
+    - [x] `npm test` (100% verde — 61 suites, 336 tests).
+    - [x] `npm run typecheck` (0 errores).
+    - [x] Actualizar manual de usuario (`docs/capacitacion/guia-rapida-usuarios.md`) con el atajo `Ctrl + K`.
+- [x] **Fase 44: Horizonte 2 — Cockpit Operativo en Inicio y Multi-Vista en Directorio de Clientes**
+  - [x] **TB-H2-01: Estandarización Universal de Píldoras Segmentadas (`<Tabs />`)**
+    - [x] Corregir discrepancia de `size="sm"` en `app/dashboard/dashboard-view.tsx` migrándolo a `size="md"`.
+    - [x] Fijar geometría matemática en `components/ui/tabs.tsx` con `h-8 px-3.5 text-xs` (32px interior + 4px padding + 1px borde = 42px pista exacta en todas las vistas).
+    - [x] Verificación visual de 42px idénticos en `/dashboard`, `/dashboard/rotacion`, `/recordatorios`, `/plantillas` y `/cuentas-por-cobrar`.
+  - [x] **TB-H2-02: Erradicación de Scroll Bleed en Paleta de Comandos (`components/shell/command-palette.tsx`)**
+    - [x] Implementar bloqueo de desplazamiento corporal `document.body.style.overflow = "hidden"` y `document.body.style.overscrollBehavior = "contain"`.
+    - [x] Aislar contenedor de resultados con `overscroll-contain`.
+  - [x] **TB-H2-03: Conmutador de 3 Vistas en Directorio de Clientes (`app/clientes/clientes-directorio-view.tsx`)**
+    - [x] Implementar conmutador de pastillas canónico (`<Tabs variant="segmented" size="md">`) con persistencia en `localStorage`.
+    - [x] Alternativa 1 (Tabla Maestro Linear/Stripe): Columnas alineadas, avatar con iniciales, badges de órdenes, gasto total y botón de WhatsApp.
+    - [x] Alternativa 2 (Cuadrícula de Fichas Apple): Grid de tarjetas con chip de perfil (Recurrente, Activo, Nuevo), notas y botón de WhatsApp.
+    - [x] Alternativa 3 (Vista Dividida CRM): Panel lateral interactivo con KPIs de cliente (Facturado, Órdenes, Ticket Promedio) e historial de órdenes recientes.
+    - [x] Crear suite de pruebas unitarias en `test/clientes-directorio-view.test.tsx` (3/3 passing).
+  - [x] **TB-H2-04: Cockpit Operativo en Tiempo Real en Página de Inicio (`app/page.tsx`)**
+    - [x] Sustituir el menú estático de 6 tarjetas redundantes por centro de mando activo.
+    - [x] Sección de Despachos Prioritarios y Trabajos Listos (`mapearPedidosTaller`) con balance pendiente, aviso WhatsApp y comanda a 1 clic.
+    - [x] Feed de Cobranza Reciente en Vivo (`pagos`) con divisas USD/Bs, clientes y marcas de tiempo oficiales de Caracas.
+    - [x] Barra compacta de accesos directos a módulos de gestión.
+  - [x] **TB-H2-05: Compuerta de Calidad DoD y Sincronización Mandatoria**
+    - [x] `npm test` (100% verde — 62 suites, 339 tests).
+    - [x] `npm run typecheck` (0 errores).
+    - [x] `npm run lint` (0 errores, 0 advertencias).
+    - [x] Sincronización de `docs/capacitacion/guia-rapida-usuarios.md` y `docs/arquitectura/manual-tecnico-sistema.md`.
+- [x] **Fase 45: Consistencia Tipográfica Universal y Vista Definitiva de Clientes con Ergonomía Móvil**
+  - [x] **TB-H3-01: Calibración y Estandarización de Escala Tipográfica de KPIs**
+    - [x] Actualizar `components/ui/card.tsx` (`KpiCard`) para soportar prop `size?: "sm" | "md"` (`size="md"` estándar con `text-2xl sm:text-3xl`, `size="sm"` para paneles divididos y laterales con `text-xl font-bold font-mono`).
+    - [x] Armonizar los KPIs de `app/page.tsx` (Cockpit), `app/dashboard/dashboard-view.tsx` y `HistorialClienteView` para compartir la misma escala matemática sin valores arbitrarios.
+  - [x] **TB-H3-02: Erradicación Quirúrgica de Residuos Técnicos (RF-XX) en Subtítulos y Modales**
+    - [x] Eliminar `(RF-15)` de `app/tasas/page.tsx` y `app/tasas/bcv-sync-panel.tsx`.
+    - [x] Eliminar `(RF-09)` de `app/recordatorios/recordatorios-panel.tsx`.
+    - [x] Eliminar `(RF-10)` de `app/plantillas/plantilla-editor.tsx`.
+    - [x] Eliminar `(RF-13)` de `app/dashboard/rotacion/rotacion-view.tsx` y `app/dashboard/rotacion/page.tsx`.
+    - [x] Eliminar `(RF-11 / RF-12)` de `app/dashboard/dashboard-view.tsx`.
+    - [x] Eliminar `(RF-14)` de `app/cuentas-por-cobrar/cuentas-view.tsx`.
+    - [x] Eliminar `(RF-03)` de `app/clientes/page.tsx`.
+    - [x] Eliminar `(RF-16)` de `app/pedidos/anular-pedido-modal.tsx` y `app/pedidos/auditoria-modal.tsx`.
+  - [x] **TB-H3-03: Consolidación de la Vista Dividida Definitiva en Clientes con Ficha Viva Integrada**
+    - [x] Reestructurar el panel de inspección derecho en `app/clientes/clientes-directorio-view.tsx` para incorporar:
+      - KPIs compactos estandarizados (`size="sm"`: Total Facturado, Saldo Pendiente, Ticket Promedio, Recurrencia).
+      - Pestañas internas de inspección:
+        1. "Órdenes de Trabajo": Historial de órdenes con saldos, badges de estado y enlace directo a comanda.
+        2. "Datos y Notas": Formulario de edición rápida (nombre, teléfono, notas) con Server Action inmediato.
+      - Acciones directas: Botón `+ Nueva Orden` pre-asignando el cliente y enlace interactivo a WhatsApp.
+    - [x] Simplificar la barra de controles de `clientes-directorio-view.tsx` dejando la Vista Dividida como experiencia predeterminada sin fricción.
+  - [x] **TB-H3-04: Ergonomía Móvil y Responsividad Touch-Native (< 1024px)**
+    - [x] En pantallas móviles y tablets verticales:
+      - Implementar modo colapsable / vista de detalle interactiva: al tocar un cliente en la lista móvil, se despliega la ficha con botón intuitivo de retorno "← Volver a lista".
+      - Garantizar áreas de pulsación >= 44px (`min-h-[44px]`), `touch-action: manipulation` y feedback `:active:scale-[0.98]`.
+      - Inputs con tamaño de fuente `text-base` (16px) en móvil para prevenir zoom automático indeseado en iOS Safari.
+  - [x] **TB-H3-05: Verificación de Calidad DoD y Sincronización Mandatoria**
+    - [x] Actualizar suite de pruebas en `test/clientes-directorio-view.test.tsx` verificando el comportamiento responsivo, edición y selección.
+    - [x] Ejecutar `npm test` (100% verde — 63 suites, 345 tests), `npm run typecheck` (0 errores) y `npm run lint` (0 errores).
+    - [x] Sincronizar manual de usuario (`docs/capacitacion/guia-rapida-usuarios.md`) y manual de arquitectura (`docs/arquitectura/manual-tecnico-sistema.md`).
+  - [x] **TB-H3-06: Retorno Contextual Inteligente en Comanda Técnica (`/comanda/[id]?volver=...`)**
+    - [x] Agregar parámetro semántico de origen `?volver=...` en los botones de comanda de `/clientes`, `/taller`, `/` (Inicio), `/dashboard` y `/recordatorios`.
+    - [x] Actualizar `app/comanda/[id]/comanda-vista.tsx` y `page.tsx` para adaptar dinámicamente el botón de retorno (`← Volver a Clientes`, `← Volver al Taller`, `← Volver a Inicio`, `← Volver a Pedidos`) con validación de lista blanca segura.
+    - [x] Crear suite de pruebas unitarias en `test/comanda-vista-retorno.test.tsx` (5/5 tests passing).
+- [x] **Fase 46: Rediseño Integral de la Comanda Técnica (A4 vs Ticket 80mm, Previsualización y Ergonomía)**
+  - [x] **TB-CMD-01: Barra de Herramientas Canónica APSys (Tokyo Night + Button + Tabs)**
+    - [x] Reemplazar el enlace de retorno por `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
+    - [x] Migrar el selector manual A4/Ticket al componente canónico `<Tabs variant="segmented" size="md">` (42px).
+    - [x] Estandarizar el botón de impresión con `<Button variant="primary" size="md" icon={Printer}>`.
+  - [x] **TB-CMD-02: Previsualización de Mesa de Trabajo (Paper Elevation & Ticket 80mm Styling)**
+    - [x] Simular hoja A4 sobre mesa de trabajo con sombra suave de papel y proporción formal.
+    - [x] Simular ticket térmico de 80mm con ancho real (~320px), tipografía monoespaciada y corte de recibo.
+    - [x] Transición animada fluida entre ambos formatos en pantalla.
+  - [x] **TB-CMD-03: Ergonomía Técnica de Producción (Matriz de Ítems, Medidas y Acabados en Alto Contraste)**
+    - [x] Bloque superior de trazabilidad con número de orden, código de barras Code128 y código QR.
+    - [x] Ficha técnica clara de cada trabajo: servicio, cantidad, medidas (ancho x alto), acabados y detalles destacados.
+  - [x] **TB-CMD-04: Resumen Financiero con Sello de Pago y Calibración @media print Dinámica**
+    - [x] Caja financiera con estado claro de deuda (USD y Bs con tasa BCV) y sello de "PAGADO EN TOTALIDAD".
+    - [x] Configuración dinámica de `@page { size: ... }` para A4 y 80mm en `@media print`.
+  - [x] **TB-CMD-05: Verificación de Calidad DoD, Navegador y Sincronización Mandatoria**
+    - [x] Suites de pruebas automatizadas (63 passed, 345/345), `typecheck` (0 errores), `lint` (0 advertencias) y pruebas visuales con browser subagent.
+    - [x] Sincronización de manuales técnico y de usuario.
+  - [x] **TB-CMD-06: Blindaje y Contención Vectorial Responsiva de Códigos QR y de Barras**
+    - [x] Normalizar SVG generado por `generarQrSvg` a `width="100%" height="100%"` con `viewBox` y contención elástica.
+    - [x] Aplicar clases de contención y separación estricta en `comanda-vista.tsx` eliminando colisión y superposición entre QR y textos explicativos en A4 y Ticket 80mm.
+    - [x] Validación visual en pantalla y papel con capturas de alta fidelidad.
+- [x] **Fase 47: Transaccionalidad Atómica ACID y Concurrencia FOR UPDATE en Supabase (Hallazgos H-1 y H-2)**
+  - [x] **TB-TX-01: Migración SQL 0007 con Funciones RPC Atómicas**
+    - [x] Crear `supabase/migrations/0007_funciones_transaccionales.sql` con `crear_pedido_transaccional` y `cobrar_y_entregar_transaccional`.
+    - [x] Conceder permisos de ejecución a rol `authenticated`.
+  - [x] **TB-TX-02: Refactorización Transaccional de `crearPedido` en `app/pedidos/actions.ts`**
+    - [x] Reemplazar 3 inserciones secuenciales JS por invocación atómica a `crear_pedido_transaccional`.
+    - [x] Suprimir llamadas a `.delete()` manuales bloqueadas por políticas RLS.
+  - [x] **TB-TX-03: Refactorización Concurrente de `cobrarYEntregarPedido` en `app/pedidos/actions.ts`**
+    - [x] Sustituir lectura-cálculo-inserción en memoria por `cobrar_y_entregar_transaccional` con `FOR UPDATE`.
+    - [x] Manejar idempotencia ante clics simultáneos (`ya_entregado: true`).
+  - [x] **TB-TX-04: Suite de Pruebas Unitarias TDD en `test/pedidos-transaccional.test.ts`**
+    - [x] 6/6 tests pasando: validaciones de entrada, delegación a RPCs, tolerancia a errores y bloqueo pesimista.
+  - [x] **TB-TX-05: Sincronización Mandatoria de Manual Técnico y Verificación DoD**
+    - [x] Documentar Sección 15.19 en `docs/arquitectura/manual-tecnico-sistema.md`.
+    - [x] Crear script de verificación real y controlada `scripts/verify-transaccionalidad-supabase.mjs` validando en vivo: rollback atómico de PostgreSQL, creación atómica de pedido #1013, cobro y entrega con `FOR UPDATE`, idempotencia ante clics duplicados y limpieza completa de datos de prueba con service role.
+    - [x] 64 suites de prueba pasadas, 351/351 tests en verde, 0 errores de compilación (`typecheck`) y 0 advertencias de linter.
+
+---
+
+## 📌 Backlog de Hoja de Ruta Pendiente (Próximas Fases)
+
+- [ ] **Fase 48: Extrapolación de Vista Dividida (Master-Detail) a Páginas Candidatas**
+  - [x] **Fase 48A: Vista Dividida en `/pedidos` (Propuesta 1 — Master-Detail 5:7)**
+    - [x] **TB-PED-01: Componente Ficha Viva (`app/pedidos/pedido-detalle-vivo.tsx`)**
+      - [x] Cabecera de orden con `#ORD-XXXX`, badge de estado, fecha Caracas y datos de cliente con acceso directo a WhatsApp.
+      - [x] Mini-KPIs financieros en fila compacta: Total USD (y Bs a tasa), Total Abonado y Saldo Pendiente con semántica estricta.
+      - [x] Desglose técnico de renglones/servicios con dimensiones, acabados, cantidad y subtotal.
+      - [x] Botonera operativa integrada: avance de estado (`EstadoControl`), comanda (`/comanda/[id]`), WhatsApp y auditoría/anulación para rol gerencial.
+    - [x] **TB-PED-02: Vista Dividida Interactiva (`app/pedidos/pedidos-directorio-view.tsx`)**
+      - [x] Filtro superior por estados operativos con `<Tabs variant="segmented">` (`Todos`, `Recibido`, `En Producción`, `Listo`, `Entregado`).
+      - [x] Columna izquierda (5 columnas): buscador con atajo `/`, contador dinámico de órdenes, lista vertical con `max-h-[720px]`, tarjetas compactas táctiles (`active:scale-[0.98]`) y paginación por cursor.
+      - [x] Columna derecha (7 columnas): renderizado reactivo instantáneo de la ficha viva del pedido seleccionado.
+      - [x] Adaptabilidad móvil (< 1024px): alternancia fluida de lista a detalle completo con botón táctil `← Volver a lista de órdenes`.
+    - [x] **TB-PED-03: Enriquecimiento de Consulta Server Component en `app/pedidos/page.tsx`**
+      - [x] Ampliar query Supabase para incluir `pedido_items` relacionales con sus servicios, dimensiones y acabados.
+      - [x] Integrar `<PedidosDirectorioView />` conectando roles de usuario y paginación.
+    - [x] **TB-PED-04: Suite de Pruebas Unitarias TDD (`test/pedidos-vista-dividida.test.tsx`)**
+      - [x] Test de renderizado inicial y selección automática de la primera orden.
+      - [x] Test de cambio reactivo de ficha viva al seleccionar otra orden.
+      - [x] Test de filtrado por tabs de estado operativo.
+      - [x] Test de transición móvil de lista a detalle y regreso.
+    - [x] **TB-PED-05: Verificación de Calidad DoD, Inspección Visual y Sincronización Mandatoria**
+      - [x] `npm run typecheck` (0 errores) y `npm test` (100% verde — 68 suites, 389/389 tests).
+      - [x] Validación visual en navegador en resoluciones Desktop (1536x826) y Mobile (390x844).
+      - [x] Sincronización de manuales técnico y de usuario.
+
+- [x] **Fase 48.1: Plan de Refinamiento Quirúrgico UI y Cohesión Total (Auditoría Impeccable + `/taste-design` + `/browser`)**
+  - [x] **Bloque 1 — Tokens Base, Contraste, Móvil y Enlaces Seguros (Rama `feat/unificacion-visual-bloque-1`):**
+    - [x] Unificar radio `rounded-2xl` en `PageHeader`, `CamaraEscanerModal` y ancho completo de cabeceras en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+    - [x] Actualizar `body` a `var(--font-geist-sans)` y agregar `scrollbar-gutter: stable` en `app/globals.css` + actualizar `DESIGN.md`.
+    - [x] Corregir contraste de `<Button variant="primary">` en modo oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`).
+    - [x] Corregir topbar móvil `390px`, `min-h-[100dvh]`, `scrollbar-none` en sidebar y espaciado en Navegación Rápida de `/`.
+    - [x] Añadir `tabular-nums` y ajuste móvil a `KpiCard`, wrapping en `<Tabs variant="segmented">`, y tarjetas móviles (`md:hidden`) en `/cuentas-por-cobrar` y `/dashboard/rotacion`.
+    - [x] Corregir enlaces rotos `/pedidos/[id]` → `/pedidos?q=...`, errata `"órdenes activas"`, color `info` para Bs. y etiqueta legible de período en `/dashboard`.
+    - [x] Pruebas TDD en `test/bloque-1-unificacion.test.tsx` (69 suites, 394/394 tests en verde).
+  - [x] **Bloque 2 — Rediseño y Nivelación de Pantallas Desconectadas:**
+    - [x] Migrar `/taller` (`taller-tablero.tsx`) y todos los modales artesanales (`camara-escaner-modal`, `estado-control`, `auditoria-modal`, `anular-pedido-modal`) a `<Card>`, `<Badge>`, `<Button>` y `<Modal>`.
+    - [x] Rediseñar listado de `/servicios` como tabla estructurada dentro de `<Card>` en escritorio + tarjetas apiladas móviles (`md:hidden`) y ajustar título/CTA en `/servicios/nuevo` (`"Nuevo Servicio"` / `"Registrar servicio"`).
+    - [x] Unificar `/clientes/[id]` (4ª `KpiCard`, tabla dentro de `<Card>`, badges de estado legibles), `/ayuda` (copy actualizado a v1.0.0 sin *card-in-a-card*), `/reportes/imprimir` y `/login` (`<Card>`, isotipo `AP`, `ThemeToggleButton`, `min-h-[100dvh]`).
+    - [x] Unificar formateador contable `lib/moneda.ts` (`Bs. 00.000,00` / `$0,000.00`, 2 decimales `half-up`), eliminar `card-in-a-card` en `pedido-detalle-vivo.tsx` / `bcv-sync-panel.tsx`, reemplazar `bg-blue-600` y violetas fuera de `DESIGN.md`, y limpiar `(T-015)`/`*texto*` en `/plantillas`.
+    - [x] Unificar barra de herramientas de `/dashboard` (filtros + exportación) y crear `<EmptyState />` y `<AccesoGerencialCard />` reutilizables (preservando la ausencia de `loading.tsx` definida en Fase 17).
+    - [x] Suites TDD en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx`, verificación en vivo con Browser Subagent y `impeccable detect --json` (`[]`).
+
+  - [x] **Bloque 3 — Unificación Master-Detail 5:7, Flujos P0, Sensación Nativa y Pulido Total (Rama `feat/unificacion-master-detail-bloque-3`):**
+    - [x] Primitivas y base móvil/A11y: `<KpiStrip />`, `<ToastProvider />`/`useToast`, baseline móvil en `globals.css` (`-webkit-tap-highlight-color`, `overscroll-behavior-y`, anti-zoom iOS `16px`, `@media (prefers-reduced-motion)` / `(prefers-reduced-transparency)`), cero FOUC oscuro en `layout.tsx`, `Skip to content`, focus-trap y `max-h-[75dvh]` en `<Modal>`, navegación por flechas en `<Tabs>`, `isLoading` en `<Button>`, `aria-invalid`/`role="alert"` en `<Input>`, y `CommandPalette` con filtro por rol gerencial.
+    - [x] Flujos P0 y homologación de `/pedidos` y `/clientes`: abono inline (`RegistrarAbonoModal` + `registrarAbonoPedido`), preselección `cliente_id` + Modal de Cliente Rápido (`crearClienteRapido`) en `/pedidos/nuevo`, filtro `?estado=` en servidor + conteos globales, absorción completa de historial/recurrencia/saldo en `/clientes` con redirección limpia de `/clientes/[id]`.
+    - [x] Migración a **Master-Detail 5:7** de `/servicios` (edición inline `actualizarServicioRapido` + `<Modal>` de borrado seguro reemplazando `window.confirm()` + redirección `/servicios/[id]`), `/recordatorios` (piezas en almacén + vista previa WhatsApp en vivo) y `/cuentas-por-cobrar` (filtro Aging único sin tabs duplicados + `RegistrarAbonoModal` inline + vista previa formal WA).
+    - [x] Pulido transversal de `/taller` (Toast con acción `Deshacer` en transiciones + `space-y-6`), `/` (`Centro Operativo`, KPI móvil sin truncamiento, cards gerenciales neutras), `/dashboard` y `/dashboard/rotacion` (jerarquía de CTAs, cero doble margen, `<Badge>` explícito en lugar de punto de color), `/tasas` (histórico colapsable a 10 registros `TasasHistorialCard`), `/clientes/nuevo`, `/plantillas`, `/ayuda` y `/login`.
+    - [x] Suite TDD `test/bloque-3-master-detail-y-ux.test.tsx`, `npm run typecheck`, `npm run lint`, `npm test`, `impeccable detect --json` (`[]`), `npm run build`, auditoría visual en `/browser` (Desktop `1440×900` & Mobile `390×844`) y sincronización de manuales.
+
+- [x] **Fase 49: Arquitectura de Tipos Supabase y Módulos Profundos (Plan 2)**
+  - [x] **TB-ARQ-01:** Crear `types/database.ts` con definiciones tipadas de consultas relacionales de Supabase y esquemas de tablas, joins y RPCs.
+  - [x] **TB-ARQ-02:** Reemplazar las 15 ocurrencias de `as unknown as` por tipos inferidos seguros (`.returns<T[]>()` y ampliación de DOM API para antorcha).
+  - [x] **TB-ARQ-03:** Extraer matemática de m² y precios de `pedido-form.tsx` a `lib/pedidos/calculos-renglones.ts` (Deep Module puro con 19 tests unitarios TDD).
+  - [x] **TB-ARQ-04:** Tipar eventos Realtime en `app/taller/taller-tablero.tsx` con `RealtimePostgresChangesPayload<PedidoRow>` y cliente tipado con `Database`.
+  - [x] **Criterios de Aceptación Cumplidos:**
+    - [x] 65 suites de prueba pasadas, 370/370 tests en verde en Vitest.
+    - [x] 0 errores de compilación TypeScript (`next typegen && tsc --noEmit`).
+    - [x] Cero `as any` y cero `as unknown as` en todo el código productivo (`app/` y `lib/`).
+    - [x] Documentación técnica actualizada en `docs/arquitectura/manual-tecnico-sistema.md` (Sección 15.20).
+
+- [ ] **Fase 50+: Potencia Comercial (v1.1.0)**
+  - [ ] Presupuestos y cotizaciones en PDF vectorial descargable.
+  - [ ] Pagos mixtos y multimoneda (múltiples métodos combinados por orden).
+  - [ ] Suite E2E completa en Playwright.
+
+
+
+
 
 

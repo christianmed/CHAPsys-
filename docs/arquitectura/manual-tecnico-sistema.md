@@ -1,9 +1,9 @@
 # Manual Técnico de Arquitectura e Ingeniería del Sistema (APSys)
 
 > **Documento Técnico Oficial — APSys**  
-> **Versión del Documento:** 1.0.0  
-> **Última Actualización:** 16 de Octubre de 2026  
-> **Estado:** Vigente / Rama `feat/v1.0-blindaje-tecnico`  
+> **Versión del Documento:** 1.1.0  
+> **Última Actualización:** 6 de Diciembre de 2026  
+> **Estado:** Vigente / Release `v1.1.0`  
 > **Audiencia:** Desarrolladores, Arquitectos de Software, Administradores de Base de Datos y Operaciones (DevOps).
 
 ---
@@ -250,6 +250,22 @@ Para evitar la sobrecarga de consultas sin límite en `/pedidos` y la restricci�
 - **Implementación en Rutas:**
   - `/pedidos`: Cursor sobre la columna indexada `numero_orden` (numérico decreciente).
   - `/clientes`: Cursor sobre la columna indexada `creado_en` (timestamp ISO decreciente).
+
+---
+
+### 5.6 Sistema de Contenedores de Sección y Ritmo Visual Estandarizado (`components/ui/section.tsx`)
+
+Para erradicar la deriva de espaciados verticales (*margin drift*) y garantizar consistencia visual en pantallas de escritorio y teléfonos móviles bajo las directrices de `design-taste-frontend` e `Impeccable`:
+
+#### Justificación y Principios Arquitectónicos:
+- **Separación Título → Contenido Estricta:** Bloqueada de forma inmutable a `mb-2.5 sm:mb-3` (10px a 12px), evitando que los encabezados queden despegados o arbitrariamente pegados a sus elementos hijos.
+- **Enfoque Compuesto (Compound Pattern):**
+  - **`<SectionHeader />`:** Primitiva atómica pura para encabezados contextuales, subcolumnas de grids (ej. Cockpit 8/4 cols), tarjetas complejas y modales sin inyectar contenedores `<div>` no deseados.
+  - **`<Section />`:** Contenedor semántico de primer nivel (`<section aria-labelledby="...">`) que asocia automáticamente el id del encabezado con accesibilidad ARIA e integra `<SectionHeader />` con sus hijos.
+- **Adaptabilidad Móvil (Anti-Overflow):** Flexbox adaptativo con `flex-wrap` y `gap-2.5` que previene el truncamiento o desborde horizontal de botones o badges cuando se visualiza en pantallas angostas (< 400px).
+- **Variantes Semánticas:**
+  - `default`: Tipografía en mayúsculas tenues (`text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500`) para secciones principales.
+  - `subtle`: Tipografía neutra de peso intermedio (`text-xs font-bold text-zinc-800 dark:text-zinc-200`) para subencabezados de columnas operativas internas.
 
 ---
 
@@ -596,13 +612,13 @@ En `app/globals.css`, se configuró la directiva oficial de Tailwind CSS v4 para
    - Disponible en el header móvil junto al menú hamburguesa.
    - La versión `v1.0.0` fue reubicada discretamente al pie del Sidebar junto al perfil de usuario.
 
-### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) e Iconografía
+### 13.3 Tarjetas de Taller por Estado (`lib/taller/estilos-tarjeta.ts`) con Franja Lateral (Status Stripe)
 
-El estado de la orden en el tablero de taller se comunica a través del fondo completo y el contorno de la tarjeta, manteniendo los botones 100% neutros:
+Siguiendo las directrices de Taste Skill y cromo neutro (Fase 43), las tarjetas de taller comparten una superficie neutra uniforme (`bg-white` en modo claro y `#1a1b26` en modo oscuro), concentrando la semántica operativa exclusivamente en una franja lateral izquierda de 4px (`border-l-4`) y el badge tipográfico:
 
-- **Por Iniciar (`recibido`):** Tinte azul zafiro tenue (`border-sky-200 bg-sky-50/20 dark:border-sky-900/50 dark:bg-sky-950/15`). Botón neutral `#1f202c` con icono `Play` (inicio de producción).
-- **En Producción (`en_produccion`):** Tinte ámbar noche suave (`border-amber-200 bg-amber-50/20 dark:border-amber-900/50 dark:bg-amber-950/15`). Botón neutral `#1f202c` con icono `Printer` (impresora en marcha).
-- **Listo para Retiro (`listo`):** Tinte esmeralda bosque sutil (`border-emerald-200 bg-emerald-50/20 dark:border-emerald-900/50 dark:bg-emerald-950/15`).
+- **Por Iniciar (`recibido`):** Superficie neutra con franja izquierda azul zafiro (`border-l-4 border-l-blue-500 dark:border-l-[#7aa2f7]`). Botón neutral con icono `Play`.
+- **En Producción (`en_produccion`):** Superficie neutra con franja izquierda ámbar (`border-l-4 border-l-amber-500 dark:border-l-[#e0af68]`). Botón neutral con icono `Printer`.
+- **Listo para Retiro (`listo`):** Superficie neutra con franja izquierda esmeralda (`border-l-4 border-l-emerald-500 dark:border-l-[#9ece6a]`).
   - Si tiene saldo pendiente: botón de cobro prioritario con icono `HandCoins`.
   - Si saldo es $0: botón de entrega final con icono `PackageCheck`.
 - **Aviso WhatsApp (`app/pedidos/boton-aviso-whatsapp.tsx`):** Integrado sobre superficie `#1f202c` con acento esmeralda discreto para avisar al cliente cuando su pedido esté listo.
@@ -795,4 +811,245 @@ En cumplimiento de la auditoría Impeccable & Taste Skill, las pantallas perifé
    - Secciones y tarjeta de rol activo migradas a `<Card>` y `<Button>`.
 5. **Normalización de Tasa Referencial (`app/tasas/page.tsx`):**
    - Eliminación del gradiente ornamental del encabezado, unificando la tarjeta de tasa vigente bajo el contenedor neutro `<Card>` y preservando el acento cromático al 3–5% con `<Badge variant="success">`.
+
+### 15.9 Paleta de Comandos Global Accesible (Fase 43)
+
+En cumplimiento del Horizonte 1 de ergonomía operativa, se implementó el componente canónico `CommandPalette` (`components/shell/command-palette.tsx`):
+
+1. **Atajo Global:** Escucha `keydown` para `(e.metaKey || e.ctrlKey) && e.key === "k"`, interceptando el evento del navegador con `e.preventDefault()`.
+2. **Activación Declarativa:** Disparado de forma nativa por teclado o mediante el evento global `window.dispatchEvent(new CustomEvent("open-command-palette"))` desde el botón del Sidebar o la cabecera móvil.
+3. **Búsqueda Predictiva en Memoria:** Filtra en tiempo real sobre títulos, descripciones y palabras clave (`keywords`) sin llamadas remotas a Supabase, logrando latencia < 1ms.
+4. **Navegación WAI-ARIA:** Soporta ciclo completo con `ArrowDown`, `ArrowUp`, ejecución con `Enter` y descarte con `Escape`.
+5. **Aislamiento por Rol:** Si el usuario no tiene rol `gerencial`, las opciones de configuración y catálogo restringido se omiten del índice.
+
+### 15.10 Estandarización Universal de Píldoras Segmentadas (`<Tabs />`)
+
+Para garantizar consistencia visual absoluta en todos los conmutadores de período, filtros de cobranza y pestañas del sistema:
+
+1. **Geometría Matemática Estricta:** La variante `variant="segmented"` y tamaño `size="md"` fija una altura de botón interior de exactamente 32px (`h-8 px-3.5 text-xs`), que combinada con el padding perimetral de 4px (`p-1`) y el borde de 1px genera una pista exterior idéntica de 42px en todas las pantallas (`/dashboard`, `/dashboard/rotacion`, `/cuentas-por-cobrar`, `/recordatorios`, `/plantillas`).
+2. **Superficie Semántica Tokyo Night:** Pista neutra (`border-zinc-200/80 bg-zinc-100/90 dark:border-[#24283b] dark:bg-[#16161e]`), botón inactivo con texto atenuado (`text-zinc-600 dark:text-zinc-400`) y botón activo con elevación nítida (`bg-zinc-900 text-white dark:border-[#2f3654] dark:bg-[#1f202c] dark:text-[#f8fafc]`).
+
+### 15.11 Bloqueo de Desplazamiento de Fondo en Diálogos y Modales (*Scroll Bleed Prevention*)
+
+Para erradicar la fuga de desplazamiento donde la rueda del ratón desplazaba la página web subyacente mientras un diálogo modal o paleta de comandos estaba abierta:
+
+1. **Bloqueo a Nivel de `document.body`:** Al abrir `CommandPalette`, se almacena el overflow previo y se aplica `document.body.style.overflow = "hidden"` junto a `document.body.style.overscrollBehavior = "contain"`, restaurándose limpiamente al cerrar o desmontar el componente.
+2. **Contención de Overscroll en Contenedor:** La lista de resultados incorpora `overscroll-contain`, aislando cualquier gesto de desplazamiento a la lista interna.
+
+### 15.12 Micro-Interacción Selectiva en Tarjetas (`disableScale` en `<Card />`)
+
+Para balancear la sensación táctil de Emil Kowalski (`active:scale-[0.97]`) frente a la ergonomía de lectura en listas anchas:
+
+1. **Tarjetas Compactas e Interactivas:** Mantienen `:active:scale-[0.97]` para proveer feedback físico instantáneo (ej. botones de taller, accesos directos, tarjetas KPI).
+2. **Filas de Listas y Directorios:** Aceptan `disableScale={true}` (como en `app/clientes/page.tsx`), reemplazando el hundimiento elástico por una transición suave de borde y superficie neutra (`hover:bg-zinc-50/50 dark:hover:bg-[#1f202c]/30 active:opacity-95`), evitando la sensación de "botón gigante" al hacer clic en un cliente.
+
+### 15.13 Cockpit Operativo en Tiempo Real (`app/page.tsx`)
+
+Sustituyendo el antiguo menú estático de 6 tarjetas redundantes del Home (que duplicaban la navegación persistente del Sidebar):
+
+1. **Despachos Prioritarios y Órdenes Listas:** Consulta órdenes activas (`listo`, `en_produccion`) con resolución de saldos mediante `mapearPedidosTaller`. Ofrece acciones directas a 1 clic: disparo de plantilla WhatsApp con mensaje dinámico personalizado, visualización de comanda técnica e ingreso directo al taller.
+2. **Feed de Cobranza en Vivo:** Consulta los últimos 5 abonos y cancelaciones en la tabla `pagos`, exhibiendo divisa (USD verde / Bs azul), cliente, orden vinculada y marca de tiempo formateada con `lib/fechas.ts` (`formatearFechaHoraCaracas`).
+3. **Botonera de Navegación Compacta:** Grid sobrio de 4 accesos de perfil operativo (Pedidos, Clientes, Servicios, Recordatorios) sin descripciones infladas ni sobrecarga vertical.
+
+### 15.14 Arquitectura Multi-Vista en Directorio de Clientes (`ClientesDirectorioView`)
+
+En [app/clientes/clientes-directorio-view.tsx](file:///c:/Users/medin/Documents/Proyectos/APSys-Gemini/app/clientes/clientes-directorio-view.tsx), se implementó un conmutador de 3 alternativas en vivo mediante `<Tabs variant="segmented" size="md">` con persistencia en `localStorage`:
+
+1. **Alternativa 1 (Tabla Maestro de Alta Densidad):** Estilo Linear/Stripe con columnas tabulares alineadas (Avatar con iniciales calculadas, Nombre, Teléfono con acceso directo a WhatsApp, Badge de órdenes, Gasto total en monoespaciado y botón `Ver Ficha`).
+2. **Alternativa 2 (Cuadrícula de Fichas de Contacto):** Grid responsive (`sm:grid-cols-2 lg:grid-cols-3`) con tarjetas compactas enriquecidas con badges de perfil (*Recurrente* para ≥3 órdenes, *Activo* o *Nuevo*), notas operativas y botones directos.
+3. **Alternativa 3 (Vista Dividida Master-Detail CRM):** Disposición de 2 columnas (`lg:grid-cols-12`). La columna izquierda permite selección rápida de contactos; la columna derecha mantiene un panel fijo reactivo con KPIs del cliente (Facturado, Órdenes, Ticket Promedio), notas e historial de sus últimas 5 órdenes de trabajo con badges de estado, permitiendo la exploración ágil sin recargar la página.
+
+### 15.15 Estandarización de Escala Tipográfica Universal de KPIs (`KpiCard`)
+
+Para erradicar la disparidad de tamaños tipográficos entre vistas compactas y páginas completas:
+
+1. **Prop de Tamaño Tipográfico Estricto (`size`):** En `components/ui/card.tsx`, se integró la propiedad `size?: "sm" | "md"` en `KpiCard`:
+   - `size="md"` (predeterminado): Fija el valor cuantitativo en `text-2xl sm:text-3xl font-extrabold tracking-tight`, utilizado en el Cockpit de Inicio (`app/page.tsx`), Dashboard Financiero (`app/dashboard/dashboard-view.tsx`) y Cuentas por Cobrar (`app/cuentas-por-cobrar/cuentas-view.tsx`).
+   - `size="sm"`: Fija el valor cuantitativo en `text-xl font-bold font-mono tracking-tight`, utilizado en paneles de inspección lateral, vistas divididas CRM y widgets de barra lateral.
+2. **Erradicación de Microfuentes:** Se normalizaron todas las tipografías arbitrarias `< 10px` (`text-[9px]`) elevándolas a `text-[10px]` o `text-xs` con contraste WCAG AAA para garantizar legibilidad en pantallas de alta densidad de píxeles (HiDPI / Retina).
+
+### 15.16 Vista Dividida Definitiva de Clientes, Server Action `actualizarClienteRapido` y Ergonomía Móvil
+
+1. **Consolidación de Vista Predeterminada:** La Vista Dividida (`vista = "dividida"`) se fijó como la experiencia primaria en `app/clientes/clientes-directorio-view.tsx`, permitiendo inspección continua sin transiciones destructivas de página.
+2. **Server Action `actualizarClienteRapido`:** En `app/clientes/actions.ts`, se implementó una acción optimizada para edición en caliente:
+   - Valida la entrada mediante `validarCliente(formData)`.
+   - Aplica la mutación en Supabase sobre `clientes` y registra la traza en `auditoria`.
+   - Ejecuta `revalidatePath("/clientes")` y retorna un payload `{ ok: true, mensaje: "..." }` sin disparar redirecciones de servidor (`redirect()`), permitiendo la actualización reactiva sin pérdida del foco ni del scroll.
+3. **Sincronización React 19 sin Advertencias de Hook:** La sincronización de campos de edición al cambiar de cliente seleccionado en la lista se implementó durante el ciclo de renderizado (`if (cliente.id !== prevClienteId) { setPrevClienteId(cliente.id); ... }`), erradicando dependencias cíclicas de `useEffect` y advertencias de linter (`react-hooks/set-state-in-effect`).
+4. **Ergonomía Táctil y Móvil Touch-Native (< 1024px):**
+   - **Navegación Maestro-Detalle Adaptativa:** En resoluciones `< lg`, la lista de contactos ocupa la totalidad del viewport; al pulsar un contacto, se activa el modo detalle (`detalleMovilAbierto = true`).
+   - **Botón de Retorno Táctil:** Barra superior fija con botón `← Volver a lista de contactos` dotado de `min-h-[44px]`, `touch-action: manipulation`, micro-escalado `:active:scale-[0.98]` y alto contraste.
+   - **Prevención de Zoom Safari:** Todos los campos de texto (`input`, `textarea`) utilizan `text-base sm:text-xs` (16px base en pantallas táctiles) para prevenir el zoom automático indeseado en dispositivos iOS.
+5. **Depuración de Residuos Técnicos (RF-XX):**
+   - Se sanearon todas las cadenas técnicas procedentes del PRD funcional original `(RF-03, RF-09, RF-10, RF-11, RF-12, RF-13, RF-14, RF-15, RF-16, RF-18, RF-19)` en títulos, subtítulos y modales de todo el sistema.
+
+### 15.17 Retorno Contextual Inteligente en Comanda Técnica (`/comanda/[id]?volver=...`)
+
+Para garantizar que el operador nunca sea desorientado al visualizar la comanda técnica desde diferentes puntos de trabajo del sistema:
+
+1. **Parámetro Semántico de Origen (`?volver=...`):**
+   - Al pulsar el botón de Comanda desde `/clientes` (vista dividida o historial), se genera el enlace `/comanda/[id]?volver=/clientes`.
+   - Al pulsar desde `/taller` (tablero Kanban), se genera `/comanda/[id]?volver=/taller`.
+   - Al pulsar desde el Cockpit de Inicio (`/`), se genera `/comanda/[id]?volver=/`.
+   - Al pulsar desde `/dashboard` o `/recordatorios`, se propaga su ruta respectiva.
+   - En accesos directos o sin parámetro, aplica el destino estándar `/pedidos`.
+2. **Lista Blanca y Blindaje SSR contra Redirecciones Abiertas:** En `app/comanda/[id]/comanda-vista.tsx`, el parámetro `volver` se evalúa contra un diccionario estricto (`RUTAS_RETORNO`), garantizando que destinos no autorizados o externos sean descartados automáticamente hacia `/pedidos`.
+3. **Etiquetado Dinámico de Navegación:** El botón superior izquierdo adapta su texto y destino de forma reactiva (`← Volver a Clientes`, `← Volver al Taller`, `← Volver a Inicio`, `← Volver a Pedidos`), manteniendo prefetching nativo de Next.js (`<Link />`) y compatibilidad total con impresión (`no-print`).
+
+### 15.18 Arquitectura de Comanda Técnica Dual (A4 vs Ticket 80mm) y Calibración `@media print` Dinámica
+
+Para optimizar tanto la inspección visual en pantalla como la fidelidad de transferencia a impresoras láser y térmicas:
+
+1. **Unificación de Barra de Herramientas Canónica (`aside.no-print`):**
+   - Retorno contextual implementado con `<Button variant="outline" size="sm" icon={ArrowLeft}>`.
+   - Selector de formato oficial mediante `<Tabs variant="segmented" size="md">` con geometría exacta de 42px y persistencia reactiva en cliente (`"a4"` | `"ticket"`).
+   - Botón primario canónico `<Button variant="primary" size="md" icon={Printer}>` para disparo directo del diálogo de impresión del sistema operativo.
+   - Indicador informativo de la tasa BCV oficial registrada en la orden (`tasa_bs`).
+2. **Elevación de Mesa de Trabajo Digital:**
+   - La previsualización de pantalla utiliza un plano oscuro neutro Tokyo Night (`#16161e`) sobre el que se proyecta la hoja o el ticket con sombra profunda de papel (`shadow-2xl shadow-black/50`).
+   - El cambio entre Hoja A4 y Ticket 80mm se ejecuta con transición CSS fluida (`transition-all duration-300 ease-in-out`).
+3. **Bloque de Trazabilidad Dual y Matriz Técnica:**
+   - **Trazabilidad Doble y Blindaje de Contención Vectorial:** Generación SVG vectorial sin pérdidas de Código de Barras (Code 39) para pistolas láser en mostrador/corte y Código QR para escaneo móvil con smartphone en máquinas de impresión. Ambos generadores vectoriales operan con contención elástica (`width="100%" height="100%"` y `viewBox` normalizado), eliminando desbordamientos de caja y garantizando separación nítida respecto a las leyendas y textos adyacentes en pantalla y en papel.
+   - **Matriz de Producción:** Tabla de alto contraste que desglosa servicio, cantidad, dimensiones (ancho x alto en badge monoespaciado), acabados técnicos y notas particulares.
+   - **Caja de Certeza de Cobranza:** Cálculo atómico del saldo al retiro en USD y bolívares según la tasa fijada, mostrando un sello prominente de **"TOTALMENTE CANCELADO"** si el saldo es $0.00.
+4. **Calibración CSS Dinámica de `@media print`:**
+   - Inyección dinámica en tiempo de renderizado de la directiva `@page`:
+     - Modo A4: `@page { size: A4 portrait; margin: 8mm; }`
+     - Modo Ticket: `@page { size: 80mm auto; margin: 2mm; }`
+   - Ocultamiento estricto de elementos interactivos (`.no-print { display: none !important; }`), fondo blanco puro forzado y preservación de nitidez vectorial en los códigos SVG mediante `-webkit-print-color-adjust: exact`.
+
+### 15.19 Transaccionalidad Atómica ACID y Concurrencia con Bloqueo de Fila (Migración 0007 / Hallazgos H-1 y H-2)
+
+Para garantizar la integridad estricta del modelo relacional y la seguridad del dinero en mostrador y taller:
+
+1. **Creación Atómica de Pedidos (`crear_pedido_transaccional` — H-1):**
+   - **Diagnóstico:** Anteriormente, `crearPedido` en `app/pedidos/actions.ts` ejecutaba 3 inserciones secuenciales desde JavaScript (`pedidos` -> `pedido_items` -> `pagos`). Si la inserción de renglones o del abono fallaba, el código intentaba un rollback manual con `.delete()`. Dado que la tabla `pedidos` carece intencionalmente de política RLS `DELETE` (`0002_rls.sql`), el borrado fallaba silenciosamente, dejando pedidos huérfanos sin renglones ni cobranza.
+   - **Solución Transaccional:** Se implementó la función RPC `public.crear_pedido_transaccional(...)` (`0007_funciones_transaccionales.sql`) ejecutada con `SECURITY DEFINER`. En una sola transacción nativa en PostgreSQL:
+     - Valida la existencia del cliente, la tasa y la presencia de ítems.
+     - Asigna el correlativo atómico `siguiente_numero_orden()`.
+     - Inserta la cabecera, itera e inserta cada ítem validando el catálogo de servicios, y persiste el abono inicial si aplica.
+     - Si ocurre cualquier excepción en cualquier renglón o pago, PostgreSQL ejecuta un **rollback atómico nativo**, impidiendo la creación de pedidos corruptos o desprovistos de ítems.
+
+2. **Cobro y Entrega Concurrente con Bloqueo Pesimista (`cobrar_y_entregar_transaccional` — H-2):**
+   - **Diagnóstico:** En `cobrarYEntregarPedido`, la lectura de saldo, la inserción del pago y el cambio de estado a `entregado` ocurrían en pasos separados en memoria de JavaScript sin bloqueo de base de datos. Un doble clic rápido en conexiones con lag o dos accesos simultáneos podían leer el mismo saldo y registrar cobros duplicados en caja.
+   - **Solución con Bloqueo de Fila:** Se implementó la función RPC `public.cobrar_y_entregar_transaccional(...)` (`0007_funciones_transaccionales.sql`):
+     - Bloquea exclusivamente la fila del pedido con `SELECT ... FOR UPDATE` durante los 10ms de la transacción.
+     - **Idempotencia:** Si la orden ya se encuentra en estado `entregado` (por una llamada simultánea concurrente), la función retorna de forma exitosa e idempotente (`ya_entregado: true`) sin registrar pagos redundantes.
+     - Calcula el saldo en PostgreSQL, valida que el abono en USD o Bs (según tasa congelada) cubra el monto exacto, inserta el pago en `pagos` y actualiza el pedido a `entregado` con `entregado_en = now()` en un único commit atómico.
+
+
+
+
+
+
+
+### 15.20 Arquitectura de Tipos Supabase, Deep Modules y Erradicación de Casteos Dobles (Plan 2 / Fase 49)
+
+Para garantizar la máxima solidez en tiempo de compilación y eliminar la fragilidad de tipos en consultas relacionales:
+
+1. **Esquema Canónico de Base de Datos (`types/database.ts`):**
+   - Centraliza la definición de tipos de todas las entidades de PostgreSQL (`ClienteRow`, `ServicioRow`, `PedidoRow`, `PedidoItemRow`, `PagoRow`, `AuditoriaRow`, `PerfilRow`, `TasaCambioRow`).
+   - Define el contrato estructural `Database` compatible con `@supabase/ssr` y `@supabase/postgrest-js` (incluyendo `Tables`, `Views`, `Functions`, `Enums` y `CompositeTypes`), inyectado en `createClient()` de cliente y servidor.
+   - Proporciona interfaces tipadas para consultas compuestas con joins anidados de PostgREST (`PedidoConRelaciones`, `PedidoTallerQuery`, `PedidoRotacionQuery`, `EventoAuditoriaCompleto`).
+
+2. **Erradicación Total de Dobles Casteos (`as unknown as`):**
+   - **Diagnóstico:** Existían 15 ocurrencias de dobles casteos (`as unknown as`) en 8 vistas de producción debido a que las consultas relacionales con `.select('*, clientes(...), pagos(...)')` no inferían automáticamente la forma del join.
+   - **Solución con PostgREST Nativo:** Se sustituyeron todos los dobles casteos por `.returns<T[]>()` directamente en los builders de Supabase en todas las páginas productivas (`/cuentas-por-cobrar`, `/tasas`, `/pedidos/actions`, `/recordatorios`, `/dashboard`, `/clientes`, `/clientes/[id]`, etc.).
+   - **Ampliación Tipada del DOM:** Para el control de antorcha en `app/taller/camara-escaner-modal.tsx`, se realizó una declaración de ampliación (`declare global { interface MediaTrackConstraintSet { torch?: boolean; } }`), permitiendo acceder nativamente a `track.applyConstraints` sin necesidad de forzar el sistema de tipos.
+   - **Invariante:** Cero `as any` y cero `as unknown as` en el código productivo del sistema.
+
+3. **Módulo Profundo de Cálculo Matemático (`lib/pedidos/calculos-renglones.ts`):**
+   - **Filosofía de Deep Modules (Matt Pocock):** Se desacopló por completo la matemática financiera y de taller de la interfaz gráfica de `pedido-form.tsx`.
+   - **Capacidades Puras Aisladas:**
+     - `parsearMedida`: Normaliza números con coma o punto decimal (`"1,50"` -> `1.5`), rechazando valores no numéricos o negativos.
+     - `extraerDimensionesMetros`: Parsea expresiones de texto libre típicas de imprentas/talleres (`"1.20 x 0.80"`, `"1,50 x 2,00 m"`, `"120 x 80 cm"`) convirtiendo automáticamente a metros y calculando el área en m².
+     - `calcularAreaM2`: Cálculo de área con 4 decimales de precisión para gran formato.
+     - `calcularSubtotalItem` y `calcularTotalRenglones`: Multiplicación y agregación con redondeo estricto a 2 decimales para evitar artefactos de punto flotante binario IEEE 754.
+   - **Cobertura TDD:** Suite dedicada `test/pedidos-calculos-renglones.test.ts` con 19 pruebas unitarias independientes del DOM.
+
+4. **Suscripción Tipada a Realtime en Taller:**
+   - La escucha de WebSocket en `app/taller/taller-tablero.tsx` tipa formalmente su carga útil con `RealtimePostgresChangesPayload<PedidoRow>`, garantizando consistencia en eventos de inserción y actualización en segundo plano.
+
+### 15.21 Arquitectura de Vista Dividida Master-Detail en Gestión de Pedidos (Propuesta 1 — Fase 48A)
+
+Para resolver la sobrecarga visual de listas monolíticas y unificar el patrón de diseño ya validado en el Directorio de Clientes:
+
+1. **Topología de Doble Panel Asimétrico (Grid 5:7):**
+   - **Columna Izquierda (5 columnas — Master):** Aloja el buscador rápido con captura USB (`PedidosBuscador`), selector de estados por pestañas segmentadas (`<Tabs variant="segmented">`), listado scrolleable de órdenes de trabajo (`max-h-[640px]`) y paginación por cursor (`<CursorPagination />`). Cada tarjeta de orden ofrece respuesta táctil instantánea (`active:scale-[0.98] transition-all touch-manipulation`) y resalta la selección activa con borde azul e iluminación Tokyo Night (`border-blue-500 bg-blue-50/50 dark:border-[#7aa2f7] dark:bg-[#1f202c]`).
+   - **Columna Derecha (7 columnas — Detail / Ficha Viva):** Renderiza en tiempo real `PedidoDetalleVivo` sin requerir transiciones de página ni recargas de red. Desglosa la cabecera de la orden con identificador `#ORD-XXXX`, estado operativo (`EstadoControl` en modo badge), fecha Caracas, tarjeta de cliente con acceso directo a WhatsApp, mini-KPIs financieros en tres cuadrantes (Total Orden, Abonado y Saldo Pendiente en USD y Bs a tasa congelada), matriz de renglones técnicos con medidas calculadas y acabados, y botonera operativa unificada (`Avanzar Estado`, `Comanda Técnica`, `Avisar WhatsApp` y `Auditoría/Anulación`).
+
+2. **Cero Latencia en Memoria (In-Memory Reactivity):**
+   - El Server Component en `app/pedidos/page.tsx` pre-carga en una sola consulta relacional optimizada los datos de la orden junto a sus `pedido_items` (con sus `servicios`), `pagos` y `tasas_cambio`. Al seleccionar cualquier orden de la columna izquierda o alternar entre pestañas segmentadas (`Todos`, `Recibidos`, `En Producción`, `Listos`, `Entregados`), el renderizado es inmediato (0ms de latencia de red).
+
+3. **Adaptabilidad Móvil Pura (< 1024px):**
+   - En viewports reducidos (móviles y tabletas compactas), la vista colapsa inteligentemente: muestra la lista de órdenes por defecto; al presionar una orden, se eleva la Ficha Viva a pantalla completa presentando el botón táctil `← Volver a lista de órdenes` (área táctil >= 44px), permitiendo un flujo de navegación sin desbordes ni parpadeos.
+
+### 15.22 Unificación Visual Base, Contraste de Botones y Responsividad Móvil (Bloque 1 — Fase 48.1)
+
+Para consolidar la coherencia de diseño en toda la aplicación tras la auditoría conjunta de `Impeccable`, `/taste-design` y `/browser`:
+
+1. **Estabilidad Geométrica en Cabeceras y Scroll (`PageHeader`, `globals.css`, `AppShell`):**
+   - `PageHeader` (`components/shell/page-header.tsx`) unifica su radio a `rounded-2xl` (16px) coincidiendo exactamente con la tarjeta de bienvenida en `/` (`<Card>`), y se elimina el estrechamiento de cabecera en `/servicios/nuevo`, `/servicios/[id]` y `/ayuda`.
+   - `html` aplica `scrollbar-gutter: stable;` evitando desplazamientos horizontales de `~10.4px` entre páginas largas y cortas.
+   - `body` hereda `var(--font-geist-sans)` en `app/globals.css`, garantizando tipografía consistente incluso en rutas standalone (`/comanda/[id]`, `/reportes/imprimir`).
+2. **Contraste de Acciones Primarias en Modo Oscuro (`Button`):**
+   - `Button variant="primary"` (`components/ui/button.tsx`) adopta contraste invertido en oscuro (`dark:bg-[#f8fafc] dark:text-[#16161e]`), distinguiendo claramente las acciones principales sobre superficies `#1a1b26`.
+3. **Responsividad Móvil sin Desbordamientos (`390px`):**
+   - El header móvil de `AppShell` (`min-h-[100dvh]`) oculta la píldora secundaria EUR debajo de `sm:` manteniendo el botón hamburguesa siempre visible; el `<nav>` lateral usa `scrollbar-none`.
+   - `<Tabs variant="segmented">` utiliza `flex-wrap sm:inline-flex sm:flex-nowrap`, impidiendo recortes horizontales de filtros en pantallas estrechas.
+   - `/cuentas-por-cobrar` y `/dashboard/rotacion` incorporan listados en tarjetas (`md:hidden`) junto a las tablas de escritorio (`hidden md:block`) y aplican `font-mono tabular-nums` en montos.
+   - `KpiCard` incorpora `tabular-nums` y escala móvil ajustada (`text-[10px] sm:text-xs`, `text-xl sm:text-2xl`) preservando `truncate` anti-estrés.
+   10. Reparados los enlaces rotos `/pedidos/[id]` en historial de clientes y cuentas por cobrar apuntando a `/pedidos?q=${numero_orden}`.
+
+### 15.23 Rediseño y Nivelación Visual de Pantallas Desconectadas (Bloque 2 — Fase 48.1)
+
+Para cerrar la brecha estética y estructural entre módulos legados y el sistema canónico (`DESIGN.md` — Tokyo Night & Editorial Light):
+
+1. **Módulo Puro de Moneda Contable (`lib/moneda.ts`):**
+   - Introduce `redondearMonedaHalfUp(valor)`, `formatearMonedaBs(valor)` (`"Bs. 35.071,90"`) y `formatearMonedaUSD(valor)` (`"$1,250.50"`) con precisión estricta de 2 decimales (*half-up*).
+   - `lib/cobranzas/cuentas-por-cobrar.ts` re-exporta estas funciones evitando implementaciones duplicadas; aplicado uniformemente en `/pedidos`, `/dashboard`, `/recordatorios`, `/reportes/imprimir`, `/clientes/[id]`, `/clientes` y `/`.
+2. **Primitivas Compartidas (`EmptyState` y `AccesoGerencialCard`):**
+   - `components/ui/empty-state.tsx`: reemplaza bloques artesanales *card-in-a-card* vacíos en `/taller`, `/pedidos`, `/clientes`, `/servicios`, `/dashboard` y `/recordatorios`.
+   - `components/shell/acceso-gerencial-card.tsx`: centraliza el aviso de acceso reservado para rol gerencial consumido en `/dashboard`, `/dashboard/rotacion` y `/cuentas-por-cobrar`.
+3. **Tablero de Taller y Unificación Total de Modales (`<Modal />`):**
+   - `app/taller/taller-tablero.tsx` abandona clases `zinc` de bajo contraste, limpia el texto de desarrollo en cabecera (`En vivo`), alinea la franja de filtros segmentados y estructura los ítems con divisores horizontales (`divide-y`) y `<EmptyState />`.
+   - `AuditoriaModal`, `AnularPedidoModal`, `EstadoControl` (`app/pedidos/`) y `CamaraEscanerModal` (`app/taller/`) migran a `<Modal />` accesible con foco, cierre por `Escape` y botones `<Button />`.
+4. **Nivelación de Catálogo, Historial, Login y Pantallas Auxiliares:**
+   - `/servicios` (`app/servicios/page.tsx`) y `/servicios/nuevo` (`app/servicios/servicio-form.tsx`): tabla estructurada en `<Card>` en escritorio + lista apilada en móvil (`md:hidden`), título `"Nuevo Servicio"` y botón `"Registrar servicio"`.
+   - `/clientes`, `/clientes/[id]` y `/pedidos`: erradica `bg-blue-600` y tonos violeta fuera de `DESIGN.md`, sustituye mini-KPIs manuales por `<KpiCard size="sm">`, usa `<Input>` / `<Alert>` y mapea estados técnicos (`en_produccion` → `En Producción`).
+   - `/ayuda`, `/plantillas`, `/tasas`, `/dashboard`, `/reportes/imprimir` y `/login`: limpia copy a `v1.0.0`, remueve `(T-015)`/`(T-016)` y asteriscos literales en vista previa WhatsApp (`<strong>`), unifica toolbar de período + exportación en `/dashboard`, añade `md:hidden` en detalle de pagos, habilita soporte Dark Mode `#16161e` en `/reportes/imprimir` y dota a `/login` de `<Card>`, isotipo `AP`, `ThemeToggleButton` y `min-h-[100dvh]`.
+5. **Homologación de Hover Oscuro y Alturas de Selectores (`CustomSelect`, `PedidoForm`, `TallerTablero`):**
+   - `TallerTablero` (`Revertir a recibido` y `Reabrir a taller`), `CuentasView` (botones móviles `Cobrar WA` / `Abonar`), `AppShell` (navegación inferior móvil) y `DESIGN_SYSTEM.buttonSecondary` explicitan `dark:hover:text-[#f8fafc]` / `dark:hover:bg-[#252b42]` evitando pérdida de contraste al pasar el cursor en modo oscuro.
+   - `PedidoForm` unifica `CustomSelect` de Cliente y Servicio a `size="lg"` (`h-11` / `44px`), igualando la altura de los campos `Dimensiones`, `Cantidad`, `Acabados`, `Precio unit.` y el selector `Moneda`, mientras `CustomSelect variant="header"` estandariza `h-9` (`36px`) y `w-full` en móvil sin truncamiento de `160px`.
+6. **Verificación Integral:**
+   - Pruebas unitarias en `test/bloque-2-fundacion-y-taller.test.tsx` y `test/bloque-2-polish.test.tsx` (`71` suites / `407` tests aprobados), `tsc` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`) e inspección en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+
+### 15.24 Expansión Master-Detail 5:7, Primitivas de UX Nativa y Flujos P0 (Bloque 3 — Fase 48.2)
+
+Consolidación arquitectónica tras la auditoría multi-experto (`Impeccable`, `design-taste-frontend`, `emil-design-eng`, `mobile-native`, `frontend-ui-engineering` y `/browser`):
+
+1. **Nuevas Primitivas Canónicas y Fundaciones Móvil / A11y:**
+   - `components/ui/kpi-strip.tsx` (`<KpiStrip />`): franja métrica plana con divisores de `1px` (`divide-x`) para paneles inspectores 7/12, erradicando el antipatrón *card-in-a-card* dentro de `<Card>`.
+   - `components/ui/toast.tsx` (`<ToastProvider />`, `useToast`): sistema liviano de notificaciones sin dependencias externas integrado en `AppProviders`, con soporte para botones de reversión inmediata (`action: { label: "Deshacer", onClick }`).
+   - `app/globals.css` y `app/layout.tsx`: supresión de FOUC oscuro mediante clase `dark` en SSR + script `beforeInteractive` determinista, `viewportFit: "cover"`, `interactiveWidget: "resizes-content"`, `themeColor` sincronizado en `ThemeProvider`, enlace accesible *Saltar al contenido principal* (`#main-content`), `touch-action: manipulation`, anti-zoom iOS `16px` bajo `@media (pointer: coarse)`, animaciones CSS reales en GPU (`.apsys-modal-in`, `.apsys-popover-in`, `.apsys-toast-in`) y soporte para `prefers-reduced-motion` y `prefers-reduced-transparency`.
+   - Endurecimiento A11y de `<Modal>` (focus-trap con `Tab`, retorno de foco, `max-h-[75dvh]`, `overscroll-contain`), `<Tabs>` (flechas `ArrowLeft`/`ArrowRight`/`Home`/`End`), `<Button>` (`isLoading` + `aria-busy` + detección automática de enlaces externos `https://` con `target="_blank" rel="noopener noreferrer"`), `<Input>` (`useId`, `aria-invalid`, `aria-describedby`, `role="alert"`), `<Alert>` (sin salto de encabezados `h4` y contraste WCAG AA en modo claro/oscuro) y `CommandPalette` (filtrado por `rolRequerido: "gerencial"`).
+2. **Cierre de Flujos P0 en Pedidos y Clientes:**
+   - `app/pedidos/actions.ts` (`registrarAbonoPedido`) + `app/pedidos/registrar-abono-modal.tsx`: permite abonar en USD o Bs. directamente desde la Ficha Viva de `/pedidos` y desde el inspector de `/cuentas-por-cobrar` sin salir de la pantalla.
+   - `app/clientes/actions.ts` (`crearClienteRapido` + detección de teléfono duplicado `avisoDuplicado`) integrado en el `<Modal>` inline de `/pedidos/nuevo` (`PedidoForm`) con soporte para preselección vía `?cliente_id=`.
+   - `app/pedidos/page.tsx`: soporte server-side para `?estado=` y `?id=` con conteos globales (`conteosServidor`).
+   - `app/clientes/clientes-directorio-view.tsx` + `app/clientes/[id]/page.tsx`: absorbe badge de recurrencia (`VIP`, `Recurrente`, `Nuevo`, `Inactivo`), `Saldo por Cobrar` real en `<KpiStrip columns={4}>` y expansión del historial completo (`> 8` órdenes); `/clientes/[id]` redirige limpiamente a `/clientes?id=[id]`.
+3. **Migración Master-Detail 5:7 en Servicios, Recordatorios y Cuentas por Cobrar:**
+   - `/servicios` (`app/servicios/servicios-directorio-view.tsx`, `app/servicios/actions.ts` `actualizarServicioRapido`, `app/servicios/servicio-form.tsx`): grilla 5:7 con búsqueda, pestañas `Todos / Activos / Inactivos`, edición inline para gerencia, reemplazo de `window.confirm()` por `<Modal>` de borrado definitivo y redirección `/servicios/[id]` → `/servicios?id=[id]`.
+   - `/recordatorios` (`app/recordatorios/page.tsx`, `app/recordatorios/recordatorios-panel.tsx`): grilla 5:7 con consulta enriquecida de `pedido_items` (piezas almacenadas) y vista previa formateada del mensaje de WhatsApp en tiempo real.
+   - `/cuentas-por-cobrar` (`app/cuentas-por-cobrar/cuentas-view.tsx`): elimina la barra duplicada de `<Tabs>` conservando un único selector interactivo Aging, e incorpora inspector 7/12 con `<KpiStrip>`, vista previa formal de cobranza WhatsApp y `<RegistrarAbonoModal />` inline.
+4. **Pulido Transversal de Pantallas Complementarias:**
+   - `/taller`: Toast con acción `Deshacer` (5.5s) en avances y retrocesos de estado + `space-y-6` + `<Button>` canónico para cámara.
+   - `/`, `/dashboard`, `/dashboard/rotacion`: título operativo `Centro Operativo`, jerarquía clara de CTA único (`Filtrar` en `variant="secondary"`), eliminación de `mb-8` redundante y sustitución de puntos solo-color por `<Badge>` explícito en rotación.
+   - `/tasas`: `app/tasas/tasas-historial-card.tsx` colapsa el histórico a 10 filas iniciales con botón expandible; mejora de contraste en banners y encabezados `h2`.
+   - `/clientes/nuevo`, `/plantillas`, `/ayuda`, `/login`: alineación horizontal de botones en formularios, `<Button variant="outline">` para restablecer plantilla y unificación de español neutro (`"Ingresa tu correo y tu contraseña."`).
+5. **Verificación y Pruebas:**
+   - Nueva suite `test/bloque-3-master-detail-y-ux.test.tsx` (`72` suites / `417` tests en Vitest), `tsc --noEmit` (0 errores), ESLint limpio, `impeccable detect --json` (`[]`), `next build` exitoso e inspección visual en vivo Desktop (`1440×900`) y Móvil (`390×844`).
+
+
+
 

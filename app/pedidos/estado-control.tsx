@@ -8,7 +8,10 @@ import {
   PackageCheck,
   Play,
 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
+import { Modal } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
 import {
   obtenerSiguienteEstadoSugerido,
   type EstadoPedido,
@@ -80,6 +83,8 @@ export function EstadoControl({
   anulado = false,
   modo = "completo",
 }: Props) {
+  const { toast } = useToast();
+  const motivoId = useId();
   const [pendiente, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [mostrarModalCancelar, setMostrarModalCancelar] = useState(false);
@@ -92,10 +97,28 @@ export function EstadoControl({
 
   const handleAvanzar = (nuevo: EstadoPedido) => {
     setError(null);
+    const estadoPrevio = estadoActual;
     startTransition(async () => {
       const res = await cambiarEstadoPedido(pedidoId, nuevo);
       if (!res.ok && res.error) {
         setError(res.error);
+      } else {
+        const metaNuevo = ESTADO_CONFIG[nuevo];
+        toast({
+          variant: "success",
+          title: `Estado actualizado a ${metaNuevo?.label ?? nuevo}`,
+          action:
+            nuevo !== "entregado"
+              ? {
+                  label: "Deshacer",
+                  onClick: () => {
+                    startTransition(async () => {
+                      await cambiarEstadoPedido(pedidoId, estadoPrevio);
+                    });
+                  },
+                }
+              : undefined,
+        });
       }
     });
   };
@@ -204,72 +227,70 @@ export function EstadoControl({
       </div>
 
       {error ? (
-        <p className="text-right text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="text-right text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       ) : null}
 
       {/* Modal para ingresar motivo de cancelación obligatoria (RF-16 / T-013) */}
-      {mostrarModalCancelar ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
-              <Ban className="size-5" />
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                Cancelar pedido
-              </h3>
-            </div>
-
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              La anulación de una orden de producción es irreversible y requiere
-              un motivo justificado para la auditoría.
-            </p>
-
-            <form onSubmit={handleConfirmarCancelar} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                  Motivo obligatorio de anulación
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Ej: Archivo defectuoso, cliente no aprobó prueba de color..."
-                  value={motivoCancelacion}
-                  onChange={(e) => setMotivoCancelacion(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-300 bg-white p-2.5 text-xs text-zinc-900 focus-visible:border-zinc-500 focus-visible:ring-2 focus-visible:ring-zinc-900/10 focus-visible:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMostrarModalCancelar(false);
-                    setMotivoCancelacion("");
-                  }}
-                  className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                >
-                  Volver
-                </button>
-                <button
-                  type="submit"
-                  disabled={pendiente || !motivoCancelacion.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700 disabled:opacity-60"
-                >
-                  {pendiente ? (
-                    <LoaderCircle className="size-3 animate-spin" />
-                  ) : null}
-                  Confirmar anulación
-                </button>
-              </div>
-            </form>
+      <Modal
+        isOpen={mostrarModalCancelar}
+        onClose={() => {
+          setMostrarModalCancelar(false);
+          setMotivoCancelacion("");
+        }}
+        maxWidth="sm"
+        title={
+          <span className="flex items-center gap-2 text-[#a83246] dark:text-[#f7768e]">
+            <Ban className="size-4" />
+            <span>Cancelar pedido</span>
+          </span>
+        }
+        description="La anulación de una orden de producción es irreversible y requiere un motivo justificado para la auditoría."
+      >
+        <form onSubmit={handleConfirmarCancelar} className="space-y-4">
+          <div>
+            <label
+              htmlFor={motivoId}
+              className="mb-1 block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              Motivo obligatorio de anulación
+            </label>
+            <textarea
+              id={motivoId}
+              rows={3}
+              required
+              placeholder="Ej: Archivo defectuoso, cliente no aprobó prueba de color..."
+              value={motivoCancelacion}
+              onChange={(e) => setMotivoCancelacion(e.target.value)}
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-900 focus:border-[#7aa2f7] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#7aa2f7] dark:border-[#24283b] dark:bg-[#16161e] dark:text-[#f8fafc]"
+            />
           </div>
-        </div>
-      ) : null}
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setMostrarModalCancelar(false);
+                setMotivoCancelacion("");
+              }}
+            >
+              Volver
+            </Button>
+            <Button
+              type="submit"
+              variant="danger"
+              size="sm"
+              disabled={pendiente || !motivoCancelacion.trim()}
+            >
+              {pendiente ? <LoaderCircle className="size-3 animate-spin" /> : null}
+              Confirmar anulación
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

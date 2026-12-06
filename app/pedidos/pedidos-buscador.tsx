@@ -75,11 +75,13 @@ export function PedidosBuscador({ valorInicial = "" }: Props) {
       <div className="relative flex items-center">
         <Input
           ref={inputRef}
-          type="text"
+          type="search"
+          enterKeyHint="search"
+          aria-label="Buscar pedidos por número de orden, cliente o código de comanda"
           icon={ScanBarcode}
           value={termino}
           onChange={(e) => setTermino(e.target.value)}
-          placeholder="Buscar por N° orden (#1001), cliente o escanear comanda... (Atajo: /)"
+          placeholder="Buscar por N° orden (#1001), cliente o escanear comanda... (/)"
           className="pr-20 text-sm"
           sizeVariant="lg"
         />
@@ -90,7 +92,7 @@ export function PedidosBuscador({ valorInicial = "" }: Props) {
               type="button"
               onClick={limpiarBusqueda}
               aria-label="Limpiar búsqueda"
-              className="inline-flex size-7 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
+              className="inline-flex size-8 items-center justify-center rounded-xl text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] dark:hover:bg-[#1f202c] dark:hover:text-[#f8fafc]"
             >
               <X className="size-3.5" />
             </button>
@@ -100,7 +102,7 @@ export function PedidosBuscador({ valorInicial = "" }: Props) {
             type="submit"
             disabled={pendiente}
             aria-label="Buscar pedido"
-            className="inline-flex size-7 items-center justify-center rounded-lg bg-zinc-900 text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-[#1f202c] dark:border dark:border-[#2f3654] dark:text-[#f8fafc] dark:hover:bg-[#252b42]"
+            className="inline-flex size-8 items-center justify-center rounded-xl bg-zinc-900 text-white transition-colors hover:bg-zinc-800 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7aa2f7] disabled:opacity-60 dark:bg-[#f8fafc] dark:text-[#16161e] dark:hover:bg-zinc-200"
           >
             <Search className="size-3.5" />
           </button>
