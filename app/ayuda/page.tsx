@@ -44,7 +44,7 @@ export default async function AyudaPage() {
       <div className="space-y-6">
         <PageHeader
           title="Guía Rápida de Uso"
-          description="Manual operativo por perfil para el personal del taller de imprenta (v1.0.0)."
+          description="Manual operativo por perfil para el personal del taller de imprenta (v1.1.0)."
         />
 
         {/* Banner de perfil actual */}

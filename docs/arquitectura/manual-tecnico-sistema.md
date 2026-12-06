@@ -1,9 +1,9 @@
 # Manual Técnico de Arquitectura e Ingeniería del Sistema (APSys)
 
 > **Documento Técnico Oficial — APSys**  
-> **Versión del Documento:** 1.0.0  
-> **Última Actualización:** 16 de Octubre de 2026  
-> **Estado:** Vigente / Rama `feat/v1.0-blindaje-tecnico`  
+> **Versión del Documento:** 1.1.0  
+> **Última Actualización:** 6 de Diciembre de 2026  
+> **Estado:** Vigente / Release `v1.1.0`  
 > **Audiencia:** Desarrolladores, Arquitectos de Software, Administradores de Base de Datos y Operaciones (DevOps).
 
 ---

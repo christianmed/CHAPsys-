@@ -251,7 +251,7 @@ export function AppShell({
           <div className="mt-2 flex items-center justify-between px-2 text-[10px] font-mono text-zinc-400 dark:text-zinc-500">
             <span>APSys Taller</span>
             <span className="rounded bg-zinc-100 px-1.5 py-0.5 dark:bg-[#1f202c] dark:text-zinc-400">
-              v1.0.0
+              v1.1.0
             </span>
           </div>
         </div>

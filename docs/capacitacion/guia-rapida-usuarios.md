@@ -1,7 +1,7 @@
 # Guía Rápida de Uso de APSys por Perfil
 
 **Sistema:** APSys — Taller de Gráfica & Impresión  
-**Versión:** 1.0.0  
+**Versión:** 1.1.0  
 **Audiencia:** Personal de Mostrador, Operarios de Taller y Gerencia
 
 ---
